@@ -897,14 +897,19 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.exists_hausdorffDist_le"
     gives the bound $R$. Both images are bounded, so the Hausdorff distance is finite. -/)]
   Metric.HasSlimTrianglesWith.exists_hausdorffDist_le
 
-/-! ## The Gromov boundary
+/-! ## Schreier graphs and ends
 
 Blueprint nodes for milestone M9. None is formalized yet.
 -/
 
+/-! ## The Gromov boundary
+
+Blueprint nodes for milestone M10. None is formalized yet.
+-/
+
 /-! ## Quasi-isometry invariance of the Gromov boundary
 
-Blueprint nodes for milestone M10, and the lemma on Gromov products and geodesics in
+Blueprint nodes for milestone M11, and the lemma on Gromov products and geodesics in
 `Coarse/Topology/MetricSpace/Hyperbolic.lean`.
 -/
 
@@ -925,3 +930,13 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add"
     2\delta$, which bounds the distance from $p$ to $S$. This is the step (b) of the proof of
     Lemma~\ref{Metric.HasSlimTrianglesWith.isHyperbolicWith}. -/)]
   Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add
+
+/-! ## Houghton groups and permutational wreath products
+
+Blueprint nodes for milestone M12. None is formalized yet.
+-/
+
+/-! ## Derivations of group algebras
+
+Blueprint nodes for milestone M13. None is formalized yet.
+-/

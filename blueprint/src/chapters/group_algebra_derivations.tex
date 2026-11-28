@@ -1,0 +1,29 @@
+\chapter{Derivations of group algebras}
+\label{chap:group-algebra-derivations}
+
+Milestone M13. A derivation of an associative algebra $A$ is a linear map $D$ with
+$D(ab) = D(a)\,b + a\,D(b)$, and the inner derivations are the maps $a \mapsto ca - ac$. For the
+group algebra $k[G]$ of a group $G$ over a field $k$, the map $d \mapsto (g \mapsto d(g)\,g^{-1})$
+identifies the derivations with the crossed homomorphisms $G \to k[G]$ for the conjugation action,
+and the inner derivations with the principal ones; so the outer derivations are the first
+cohomology of the conjugation representation (Arutyunov--Mishchenko, Theorem 4;
+Naianzin--Arutyunov, Remark 2.15). The conjugation representation is the permutation
+representation of the conjugation action, and it splits over the conjugacy classes. For finitely
+generated $G$ the outer derivations split accordingly, and the class of $u$ contributes
+$H^1(G, k[G/C_G(u)])$. Restricting a cocycle to a subgroup $H$ and reading its coefficient at the
+coset $H$ gives a linear map $H^1(G, k[G/H]) \to \operatorname{Hom}(H, k)$, whose image is the
+space of admissible characters. Let $G$ be finitely generated, $H$ of infinite index, and let the
+Schreier graph of $G/H$ (Chapter~\ref{chap:schreier-graphs}) have finitely many ends, $e$. Then
+the kernel of this map has dimension $e - 1$, so $\dim H^1(G, k[G/H])$ is $e - 1$ plus the
+dimension of the admissible characters (Houghton, Theorem 1; Naianzin--Arutyunov,
+Proposition 2.10).
+
+\paragraph{Differences from the references.} The references describe derivations by additive
+functions on the morphisms of the conjugation groupoid (Arutyunov--Mishchenko). This chapter uses
+the equivalent description by crossed homomorphisms, which Mathlib's group cohomology supports;
+the groupoid form is not formalized. Admissible characters are defined for any subgroup $H$; the
+references' space of admissible characters of $u$ is the case $H = C_G(u)$.
+
+Mathlib's derivations are defined for commutative algebras only. How derivations of a
+noncommutative algebra and the conjugation representation are encoded is design decision D35,
+open; the nodes of this chapter are not implemented until it is decided.
