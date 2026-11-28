@@ -5,7 +5,7 @@ Authors: Dmitry Kaysin
 -/
 module
 
-public import Coarse.Geometry.Group.WordMetric
+public import Mathlib.Geometry.Group.WordMetric
 public import Mathlib.Combinatorics.SimpleGraph.Cayley
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 

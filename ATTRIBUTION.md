@@ -32,15 +32,6 @@ reading it, is not listed.
   `IsCoarselyClose`, the set predicates are in `CoarseSpace`), API lemmas renamed or made public,
   Mathlib style applied
 
-### mathlib4 #44853
-
-- **Source**: <https://github.com/leanprover-community/mathlib4/pull/44853>, commit `279e410`
-- **Licence**: Apache 2.0
-- **Original authors**: Hang Lu Su (files), Dmitry Kaysin (PR changes)
-- **Copied**: `Mathlib/GroupTheory/Generators.lean`, `Mathlib/Geometry/Group/WordProd.lean` and
-  `Mathlib/Geometry/Group/WordMetric.lean` as patched by the PR, to the same paths under `Coarse/`
-- **Changes**: imports point to the copies instead of Mathlib
-
 ### mathlib4 #44958
 
 - **Source**: <https://github.com/leanprover-community/mathlib4/pull/44958>, commit `885510a`
@@ -54,7 +45,7 @@ reading it, is not listed.
 ### mathlib4 #45132
 
 - **Source**: <https://github.com/leanprover-community/mathlib4/pull/45132>, commit `9812fde`
-  (stacked on #44853)
+  (stacked on #44853, whose `Mathlib/Geometry/Group/CayleySimpleGraph.lean` it includes)
 - **Licence**: Apache 2.0
 - **Original authors**: Dmitry Kaysin
 - **Copied**: `Mathlib/Geometry/Group/CayleySimpleGraph.lean` and
@@ -83,20 +74,10 @@ reading it, is not listed.
 - **Copied**: `Mathlib/Geometry/Group/Hyperbolic.lean`, to the same path under `Coarse/`
 - **Changes**: imports point to the copies; the PR's other edits to Mathlib files are not copied
 
-### Mathlib `Presentation`
-
-- **Source**: <https://github.com/leanprover-community/mathlib4>,
-  `Mathlib/GroupTheory/Presentation.lean`, commit `10dc788`
-- **Licence**: Apache 2.0
-- **Original authors**: Hang Lu Su, Valerio Proietti
-- **Copied**: the file, to `Coarse/GroupTheory/Presentation.lean`
-- **Changes**: imports the copy of `Generators`, so that it builds alongside the #44853 copies
-
 ### mathlib4 #42005
 
 - **Source**: <https://github.com/leanprover-community/mathlib4/pull/42005>, commit `f11990d`
 - **Licence**: Apache 2.0
 - **Original authors**: Hang Lu Su, Justus Springer
 - **Copied**: `Mathlib/Geometry/Group/DehnFunction.lean`, to the same path under `Coarse/`
-- **Changes**: imports the copy of `Presentation` instead of Mathlib's;
-  `Set.ne_empty_iff_nonempty` replaces the deprecated `Set.nonempty_iff_ne_empty`
+- **Changes**: `Set.ne_empty_iff_nonempty` replaces the deprecated `Set.nonempty_iff_ne_empty`

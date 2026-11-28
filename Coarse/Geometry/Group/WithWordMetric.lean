@@ -5,7 +5,7 @@ Authors: Dmitry Kaysin
 -/
 module
 
-public import Coarse.Geometry.Group.WordMetric
+public import Mathlib.Geometry.Group.WordMetric
 public import Mathlib.Algebra.Group.TransferInstance
 public import Mathlib.Analysis.Normed.Group.Basic
 public import Mathlib.Topology.MetricSpace.IsometricSMul

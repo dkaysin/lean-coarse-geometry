@@ -5,7 +5,7 @@ Authors: Hang Lu Su, Katerina Hristova
 -/
 module
 
-public import Coarse.Geometry.Group.WordMetric
+public import Mathlib.Geometry.Group.WordMetric
 public import Coarse.Topology.MetricSpace.Hyperbolic
 
 /-!

@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Set.Finite.List
 public import Mathlib.GroupTheory.FreeGroup.Reduce
-public import Coarse.GroupTheory.Presentation
+public import Mathlib.GroupTheory.Presentation
 
 /-!
 # Dehn functions

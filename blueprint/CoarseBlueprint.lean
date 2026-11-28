@@ -11,7 +11,7 @@ import Coarse.Geometry.Group.Hyperbolic
 import Coarse.Geometry.Group.HyperbolicGenerators
 import Coarse.Geometry.Group.SvarcMilnor
 import Coarse.Geometry.Group.WithWordMetric
-import Coarse.Geometry.Group.WordMetric
+import Mathlib.Geometry.Group.WordMetric
 import Coarse.Geometry.Group.WordMetricBounds
 import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
@@ -170,10 +170,10 @@ attribute [blueprint "Metric.QuasiIsometric.refl"
 
 /-! ## Word metrics
 
-Blueprint nodes for `Coarse/GroupTheory/Generators.lean` and
-`Coarse/Geometry/Group/{WordMetric, CayleySimpleGraph}.lean` (milestone M2; copies of open Mathlib
-pull requests), and for `Coarse/Geometry/Group/{WithWordMetric, WordMetricBounds}.lean`
-(milestone M2).
+Blueprint nodes for Mathlib's `Mathlib/GroupTheory/Generators.lean` and
+`Mathlib/Geometry/Group/WordMetric.lean`, for `Coarse/Geometry/Group/CayleySimpleGraph.lean` (a
+copy of an open Mathlib pull request), and for
+`Coarse/Geometry/Group/{WithWordMetric, WordMetricBounds}.lean` (milestone M2).
 -/
 
 attribute [blueprint "Group.Generators"
