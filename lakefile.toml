@@ -13,13 +13,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "LeanArchitect"
 git = "https://github.com/hanwenzhu/LeanArchitect.git"
-rev = "v4.36.0-rc1"
+rev = "v4.37.0-rc1"
 
 # Last, so that Mathlib's versions of shared dependencies (batteries) take precedence.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "10dc7882b0311638b63e9aad5506f2cfcf4e61b8"
+rev = "2e28b0fae98fcf4d2eefa18bddfc7462e7981f0b"
 
 [[lean_lib]]
 name = "Coarse"

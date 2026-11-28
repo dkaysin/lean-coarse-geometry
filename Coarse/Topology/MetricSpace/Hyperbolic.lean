@@ -104,7 +104,7 @@ theorem of_isometry {f : X → Y} (h : IsHyperbolicWith Y δ) (hf : Isometry f) 
 /-- A subspace of a δ-hyperbolic space is δ-hyperbolic. -/
 @[grind .]
 theorem subtype (h : IsHyperbolicWith X δ) (p : X → Prop) : IsHyperbolicWith (Subtype p) δ :=
-  h.of_isometry isometry_subtype_coe
+  h.of_isometry isometry_subtypeVal
 
 end IsHyperbolicWith
 

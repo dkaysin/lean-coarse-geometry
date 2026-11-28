@@ -188,7 +188,7 @@ lemma exists_isConjRelDecomp_length_eq_area (h : P.area w ≠ ⊤) :
     ∃ l, P.IsConjRelDecomp w l ∧ (l.length : ℕ∞) = P.area w := by
   have hne : ((fun l : List (FreeGroup α) ↦ (l.length : ℕ∞)) ''
       {l | P.IsConjRelDecomp w l}).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     rintro he
     exact h (by rw [area, he, sInf_empty])
   exact csInf_mem hne

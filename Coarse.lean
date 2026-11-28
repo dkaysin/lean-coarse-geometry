@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import Coarse.Basic.Rel
 public import Coarse.Combinatorics.SimpleGraph.Cayley

@@ -48,7 +48,8 @@ reading it, is not listed.
 - **Original authors**: Dmitry Kaysin
 - **Copied**: the code the PR adds to `Mathlib/Combinatorics/SimpleGraph/Cayley.lean`, to
   `Coarse/Combinatorics/SimpleGraph/Cayley.lean`
-- **Changes**: in a file of its own, with the PR's import changes applied there
+- **Changes**: in a file of its own, with the PR's import changes applied there; `open scoped
+  Pointwise` for `s⁻¹`, which Mathlib scoped after the commit copied (#45154)
 
 ### mathlib4 #45132
 
@@ -70,7 +71,8 @@ reading it, is not listed.
 - **Original authors**: Hang Lu Su, Katerina Hristova
 - **Copied**: `Mathlib/Topology/MetricSpace/Hyperbolic.lean`, to the same path under `Coarse/`
 - **Changes**: a local `attribute [grind =] Bornology.isBounded_univ` replaces the PR's edit to
-  `Mathlib/Topology/Bornology/Basic.lean`; our section "Slim triangles" is added at the end
+  `Mathlib/Topology/Bornology/Basic.lean`; our section "Slim triangles" is added at the end;
+  `isometry_subtypeVal` replaces the deprecated `isometry_subtype_coe`
 
 ### mathlib4 #44339
 
@@ -96,4 +98,5 @@ reading it, is not listed.
 - **Licence**: Apache 2.0
 - **Original authors**: Hang Lu Su, Justus Springer
 - **Copied**: `Mathlib/Geometry/Group/DehnFunction.lean`, to the same path under `Coarse/`
-- **Changes**: imports the copy of `Presentation` instead of Mathlib's
+- **Changes**: imports the copy of `Presentation` instead of Mathlib's;
+  `Set.ne_empty_iff_nonempty` replaces the deprecated `Set.nonempty_iff_ne_empty`
