@@ -14,3 +14,5 @@
 /blueprint/src/*.paux
 # Python
 __pycache__
+# Scratch files: statement checks and design experiments, kept out of the repository:
+/scratch/
