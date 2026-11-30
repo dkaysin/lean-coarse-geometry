@@ -4,20 +4,20 @@
 Milestone M10. Schreier graphs of group actions, as Mathlib's quivers
 \texttt{Quiver.SchreierGraph} with labelled arrows $x \to s \cdot x$, and the number of ends of
 their underlying simple graphs. The number of ends of a graph is the supremum, over finite sets $K$
-of vertices, of the number of infinite components of the complement of $K$
-(Naianzin--Arutyunov, Definition 1.2); for a connected locally finite graph it is the number of
+of vertices, of the number of infinite components of the complement of $K$, as for spaces in
+Dru\c{t}u--Kapovich (Definition 9.3); for a connected locally finite graph it is the number of
 Mathlib's ends. The number of ends of the Schreier graph of the cosets $G/H$ does not depend on the
-finite generating family (Scott, Lemma 1.1). The conjugacy diagram of an element $u$, the Schreier
+finite generating family (Geoghegan, \S13.5). The conjugacy diagram of an element $u$, the Schreier
 graph of the conjugation action on the class of $u$, is the Schreier graph of the cosets of the
 centraliser of $u$ (Naianzin--Arutyunov, Proposition 1.4). Functions on the vertices that change
 across finitely many edges, modulo finitely supported functions, form a space whose dimension is
-the number of ends (Scott, Lemma 1.1). The Cayley graph of Chapter~\ref{chap:word-metric} is the
+the number of ends (Geoghegan, Proposition 13.4.11). The Cayley graph of Chapter~\ref{chap:word-metric} is the
 Schreier graph of the group acting on itself by right multiplication.
 
 \paragraph{Differences from the references.} L\"oh defines the ends of a geodesic space by proper
 rays (Definition 8.2.1) and proves their invariance under quasi-isometries (Proposition 8.2.8). This
 chapter works with graphs: ends are counted through components of complements of finite vertex
-sets, as in Mathlib and in Naianzin--Arutyunov, and invariance is proved for bijections that move
+sets, as in Mathlib and in Dru\c{t}u--Kapovich, and invariance is proved for bijections that move
 adjacent vertices a bounded distance, which is what a change of generators gives. For a connected
 locally finite graph the two notions of ends agree; that comparison is not formalized. The sources
 use right actions and right cosets $H\backslash G$; this chapter uses left actions and left cosets
@@ -26,3 +26,32 @@ labels and reversed arrows, so a value carried along an arrow changes sign. Noth
 ends, distances and the components of a graph do not see the orientation.
 
 The choice of Schreier graphs, the conventions and the encodings are design decision D33.
+
+\section*{Schreier graphs}
+
+\inputleannode{Quiver.SchreierGraph.toSimpleGraph}
+
+\inputleannode{Quiver.SchreierGraph.ConjDiagram}
+
+\inputleannode{Quiver.SchreierGraph.conjDiagramIso}
+
+\inputleannode{Quiver.SchreierGraph.mulCayleyIso}
+
+\section*{The number of ends}
+
+\inputleannode{SimpleGraph.numEnds}
+
+\inputleannode{SimpleGraph.numEnds_eq_card_end}
+
+\inputleannode{SimpleGraph.numEnds_eq_of_equiv}
+
+\inputleannode{Quiver.SchreierGraph.numEnds_quotient_eq}
+
+This number is the number of ends of the pair $(G, H)$. It is not given a definition here: the
+statement above is what is used.
+
+\section*{Almost constant functions}
+
+\inputleannode{SimpleGraph.almostConst}
+
+\inputleannode{SimpleGraph.finrank_almostConst_quotient}
