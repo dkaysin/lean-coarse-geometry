@@ -39,10 +39,6 @@ A *`(c, b)`-quasi-geodesic segment* is the image of a `(c, b)`-quasi-geodesic.
   `c * δ + b ≤ r`.
 * `Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith`: a geodesic space is `(r, r⁻¹, 1)`-coarsely
   geodesic for every `r > 0`.
-* `Metric.IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpaceWith`: a `(c, b)`-quasi-geodesic space is
-  `(c + b, c, c * b + 1)`-coarsely geodesic.
-* `Metric.IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpaceWith`: an `(r, L, C)`-coarsely geodesic
-  space is a `(max (max r L) 1, max r (C + 1))`-quasi-geodesic space.
 * `Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace`: the coarsely geodesic spaces are the
   quasi-geodesic spaces.
 
@@ -162,13 +158,14 @@ theorem IsQuasiGeodesicWith.exists_isCoarseGeodesicWith {c b r δ : ℝ≥0} {γ
     _ ≤ (c * dist x x' + c * b) / δ + 1 := by gcongr
     _ = ↑(c / δ) * dist x x' + ↑(c * b / δ + 1) := by push_cast; ring
 
-/-- A `(c, b)`-quasi-geodesic space is `(c + b, c, c * b + 1)`-coarsely geodesic. -/
-theorem IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpaceWith {c b : ℝ≥0}
-    (h : IsQuasiGeodesicSpaceWith X c b) : IsCoarselyGeodesicSpaceWith X (c + b) c (c * b + 1) :=
-  fun x x' ↦ by
-    -- Sample a quasi-geodesic at parameters at most `1` apart.
+/-- A `(c, b)`-quasi-geodesic space is coarsely geodesic. -/
+theorem IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpace {c b : ℝ≥0}
+    (h : IsQuasiGeodesicSpaceWith X c b) : IsCoarselyGeodesicSpace X :=
+  -- Sample a quasi-geodesic at parameters at most `1` apart.
+  have h' : IsCoarselyGeodesicSpaceWith X (c + b) c (c * b + 1) := fun x x' ↦ by
     obtain ⟨γ, t, t', hγ⟩ := h x x'
     simpa using hγ.exists_isCoarseGeodesicWith (r := c + b) one_pos (by simp)
+  h'.isCoarselyGeodesicSpace
 
 /-- A geodesic space is `(r, r⁻¹, 1)`-coarsely geodesic for every `r > 0`. -/
 theorem IsGeodesicSpace.isCoarselyGeodesicSpaceWith (X : Type*) [PseudoMetricSpace X]
@@ -182,12 +179,10 @@ theorem IsGeodesicSpace.isCoarselyGeodesicSpaceWith (X : Type*) [PseudoMetricSpa
 instance IsGeodesicSpace.isCoarselyGeodesicSpace [IsGeodesicSpace X] : IsCoarselyGeodesicSpace X :=
   (IsGeodesicSpace.isCoarselyGeodesicSpaceWith X one_pos).isCoarselyGeodesicSpace
 
-/-- An `(r, L, C)`-coarsely geodesic space is a `(max (max r L) 1, max r (C + 1))`-quasi-geodesic
-space. -/
-theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpaceWith {r L C : ℝ≥0}
-    (h : IsCoarselyGeodesicSpaceWith X r L C) :
-    IsQuasiGeodesicSpaceWith X (max (max r L) 1) (max r (C + 1)) := by
-  intro x x'
+/-- An `(r, L, C)`-coarsely geodesic space is a quasi-geodesic space. -/
+theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace {r L C : ℝ≥0}
+    (h : IsCoarselyGeodesicSpaceWith X r L C) : IsQuasiGeodesicSpace X := by
+  refine ⟨max (max r L) 1, max r (C + 1), fun x x' ↦ ?_⟩
   -- Take a shortest chain `x = x₀, …, xₙ = x'` and the step function `s ↦ x_⌊s⌋₊` on `[0, n]`.
   obtain ⟨q, -⟩ := h x x'
   obtain ⟨p, hp⟩ := q.reachable.exists_walk_length_eq_dist
@@ -215,37 +210,30 @@ theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpaceWith {r L C : ℝ≥0}
       ← natCast_floor_eq_intCast_floor hs', NNReal.coe_one, one_mul, mul_one] at h₁ h₂
     exact ⟨h₁, h₂⟩
   have hγ {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) p.length) : ⌊s⌋₊ ≤ p.length := Nat.floor_le_of_le hs.2
-  -- The step function is `(r, r)`-coarse Lipschitz and `(L, C + 1)`-coarse antilipschitz.
-  have hc : (1 : ℝ) ≤ max (max r L) 1 := by exact_mod_cast le_max_right _ _
-  have hrc : (r : ℝ) ≤ max (max r L) 1 := by
-    exact_mod_cast (le_max_left _ _).trans (le_max_left _ _)
-  have hLc : (L : ℝ) ≤ max (max r L) 1 := by
-    exact_mod_cast (le_max_right _ _).trans (le_max_left _ _)
-  have hrb : (r : ℝ) ≤ max r (C + 1) := by exact_mod_cast le_max_left _ _
-  have hCb : (C : ℝ) + 1 ≤ max r (C + 1) := by exact_mod_cast le_max_right _ _
-  refine ⟨fun s ↦ p.getVert ⌊s⌋₊, 0, p.length, ⟨Nat.cast_nonneg _, by simp, by simp,
-    fun s hs s' hs' ↦ ?_, fun s hs s' hs' ↦ ?_⟩⟩
-  · calc dist (p.getVert ⌊s⌋₊) (p.getVert ⌊s'⌋₊) ≤ r * |(⌊s⌋₊ : ℝ) - ⌊s'⌋₊| :=
-          (hidx _ _ (hγ hs) (hγ hs')).1
-      _ ≤ r * (|s - s'| + 1) := by gcongr; exact (hfl hs.1 hs'.1).1
-      _ ≤ ↑(max (max r L) 1) * |s - s'| + ↑(max r (C + 1)) := by
-          rw [mul_add, mul_one]; gcongr
-  · have hd := (hidx _ _ (hγ hs) (hγ hs')).2
-    calc |s - s'| ≤ |(⌊s⌋₊ : ℝ) - ⌊s'⌋₊| + 1 := (hfl hs.1 hs'.1).2
-      _ ≤ L * dist (p.getVert ⌊s⌋₊) (p.getVert ⌊s'⌋₊) + (C + 1) := by linarith
-      _ ≤ ↑(max (max r L) 1) * dist (p.getVert ⌊s⌋₊) (p.getVert ⌊s'⌋₊) +
-          ↑(max (max r L) 1) * ↑(max r (C + 1)) := by
-          gcongr
-          calc (C : ℝ) + 1 ≤ max r (C + 1) := hCb
-            _ = 1 * max r (C + 1) := (one_mul _).symm
-            _ ≤ _ := by gcongr
+  -- On `[0, n]` the step function is `(r, r)`-coarse Lipschitz and `(L, C + 1)`-coarse
+  -- antilipschitz.
+  set γ : ℝ → X := fun s ↦ p.getVert ⌊s⌋₊ with hγdef
+  have h₁ : CoarseLipschitzWith r r ((Set.Icc (0 : ℝ) p.length).domRestrict γ) := fun s s' ↦ by
+    calc dist (p.getVert ⌊(s : ℝ)⌋₊) (p.getVert ⌊(s' : ℝ)⌋₊)
+        ≤ r * |(⌊(s : ℝ)⌋₊ : ℝ) - ⌊(s' : ℝ)⌋₊| := (hidx _ _ (hγ s.prop) (hγ s'.prop)).1
+      _ ≤ r * (|(s : ℝ) - s'| + 1) := by gcongr; exact (hfl s.prop.1 s'.prop.1).1
+      _ = r * dist s s' + r := by rw [Subtype.dist_eq, Real.dist_eq]; ring
+  have h₂ : CoarseAntilipschitzWith L (C + 1) ((Set.Icc (0 : ℝ) p.length).domRestrict γ) :=
+    fun s s' ↦ by
+      have hd := (hidx _ _ (hγ s.prop) (hγ s'.prop)).2
+      have hs := (hfl s.prop.1 s'.prop.1).2
+      rw [Subtype.dist_eq, Real.dist_eq]
+      push_cast
+      change _ ≤ L * dist (p.getVert ⌊(s : ℝ)⌋₊) (p.getVert ⌊(s' : ℝ)⌋₊) + _
+      linarith
+  exact ⟨γ, 0, p.length, isQuasiGeodesicWith_iff.2
+    ⟨Nat.cast_nonneg _, by simp [hγdef], by simp [hγdef], h₂.isQuasiIsometricEmbeddingWith h₁⟩⟩
 
 /-- A pseudometric space is coarsely geodesic if and only if it is a quasi-geodesic space.
 
 [C. Löh, *Geometric Group Theory*][loeh2017], Definition 5.3.4. -/
 theorem isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace :
     IsCoarselyGeodesicSpace X ↔ IsQuasiGeodesicSpace X :=
-  ⟨fun ⟨_, _, _, h⟩ ↦ ⟨_, _, h.isQuasiGeodesicSpaceWith⟩,
-   fun ⟨_, _, h⟩ ↦ h.isCoarselyGeodesicSpaceWith.isCoarselyGeodesicSpace⟩
+  ⟨fun ⟨_, _, _, h⟩ ↦ h.isQuasiGeodesicSpace, fun ⟨_, _, h⟩ ↦ h.isCoarselyGeodesicSpace⟩
 
 end Metric

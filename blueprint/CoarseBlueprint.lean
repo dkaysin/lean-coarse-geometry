@@ -332,12 +332,7 @@ attribute [blueprint "Metric.IsQuasiGeodesicWith"
 attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
   (title := /-- Coarsely geodesic and quasi-geodesic spaces -/)
   (statement := /-- A pseudometric space is coarsely geodesic if and only if it is a quasi-geodesic
-    space. More precisely:
-    \begin{itemize}
-      \item a $(c, b)$-quasi-geodesic space is $(c + b, c, c b + 1)$-coarsely geodesic;
-      \item an $(r, L, C)$-coarsely geodesic space is a
-            $(\max\{r, L, 1\}, \max\{r, C + 1\})$-quasi-geodesic space.
-    \end{itemize} -/)
+    space. -/)
   (proof := /-- \emph{Quasi-geodesics give chains.} A $(c, b)$-quasi-geodesic from $x$ to $x'$
     gives a $(c + b)$-chain from $x$ to $x'$ that is a $(c, c b + 1)$-coarse geodesic, by
     Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith} with $\delta = 1$.
@@ -352,14 +347,16 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
     and $|s - s'|$ differ by at most $1$, since $\lfloor s \rfloor - \lfloor s' \rfloor$ and
     $s - s'$ differ by less than $1$. So on $[0, n]$,
     $d(\gamma s, \gamma s') \le r\,|s - s'| + r$ and
-    $|s - s'| \le L\,d(\gamma s, \gamma s') + C + 1$, which with $c = \max\{r, L, 1\}$ and
-    $b = \max\{r, C + 1\}$ are the two bounds of a $(c, b)$-quasi-geodesic ($c \ge 1$ gives
-    $C + 1 \le c b$).
+    $|s - s'| \le L\,d(\gamma s, \gamma s') + C + 1$. So the restriction of $\gamma$ to $[0, n]$
+    is $(r, r)$-coarse Lipschitz and $(L, C + 1)$-coarse antilipschitz, with constants that do
+    not depend on $x$ and $x'$, hence a $(c, b)$-quasi-isometric embedding for $c, b$ that do not
+    depend on them either (the last remark of
+    Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}).
 
     The equivalence follows from the two parts. -/)]
   Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace
-  Metric.IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpaceWith
-  Metric.IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpaceWith
+  Metric.IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpace
+  Metric.IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace
 
 /-! ## The Švarc–Milnor lemma
 
