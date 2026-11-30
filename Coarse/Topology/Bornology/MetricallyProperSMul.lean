@@ -34,8 +34,8 @@ sets.
 
 * `isMetricallyProperSMul_of_properlyDiscontinuousSMul`: a properly discontinuous action on a
   proper metric space is metrically proper.
-* `isMetricallyProperSMul_of_finite`, `IsMetricallyProperSMul.subgroup`: actions of finite groups,
-  and restrictions of metrically proper actions to subgroups, are metrically proper.
+* `IsMetricallyProperSMul.subgroup`: the restriction of a metrically proper action to a subgroup
+  is metrically proper.
 * `isCoboundedSMul_of_compactSpace_quotient`: an isometric action with compact orbit space is
   cobounded.
 * `IsCoboundedSMul.of_finiteIndex`: a subgroup of finite index of a group acting isometrically and
@@ -91,12 +91,6 @@ instance isMetricallyProperSMul_of_properlyDiscontinuousSMul {G X : Type*} [SMul
   (ProperlyDiscontinuousSMul.finite_disjoint_inter_image hs.isCompact_closure
     hs.isCompact_closure).subset fun _g ⟨x, hx, hx'⟩ ↦
       ⟨x, Set.smul_set_mono subset_closure hx, subset_closure hx'⟩⟩
-
-/-- Every action of a finite group is metrically proper. -/
-@[to_additive /-- Every additive action of a finite group is metrically proper. -/]
-instance isMetricallyProperSMul_of_finite {G X : Type*} [Finite G] [SMul G X] [Bornology X] :
-    IsMetricallyProperSMul G X :=
-  ⟨fun _ _ ↦ Set.toFinite _⟩
 
 /-- The restriction of a metrically proper action to a subgroup is metrically proper. -/
 @[to_additive /-- The restriction of a metrically proper additive action to a subgroup is

@@ -8,7 +8,6 @@ module
 public import Coarse.Topology.MetricSpace.CoarseAntilipschitz
 public import Coarse.Topology.MetricSpace.CoarseLipschitz
 public import Coarse.Topology.MetricSpace.FiniteDistance
-public import Mathlib.Topology.MetricSpace.Cover
 
 /-!
 # Quasi-isometric embeddings and quasi-isometries
@@ -62,8 +61,7 @@ A quasi-isometry is defined by the existence of a quasi-inverse, and not as a qu
 embedding with quasi-dense range; `Metric.isQuasiIsometry_iff_quasiDenseRange` relates the two.
 
 `Metric.QuasiDenseRange f` is stated with `dist`. It says that `Set.range f` is a `C`-cover of the
-whole space for some `C`, in the sense of `Metric.IsCover`, which is stated with `edist`; see
-`Metric.quasiDenseRange_iff_exists_isCover`.
+whole space for some `C`, in the sense of Mathlib's `Metric.IsCover`, which is stated with `edist`.
 
 ## References
 
@@ -84,7 +82,7 @@ open scoped NNReal
 namespace Metric
 
 variable {α β : Type*} [PseudoMetricSpace α] [PseudoMetricSpace β]
-  {c b c' b' L₁ C₁ L₂ C₂ : ℝ≥0} {f : α → β}
+  {c b L₁ C₁ L₂ C₂ : ℝ≥0} {f : α → β}
 
 /-! ### Quasi-isometric embeddings -/
 
@@ -98,12 +96,6 @@ structure IsQuasiIsometricEmbeddingWith (c b : ℝ≥0) (f : α → β) : Prop w
   coarseLipschitzWith : CoarseLipschitzWith c b f
   /-- The lower bound: `dist x y ≤ c * dist (f x) (f y) + c * b`. -/
   coarseAntilipschitzWith : CoarseAntilipschitzWith c (c * b) f
-
-/-- A `(c, b)`-quasi-isometric embedding is a `(c', b')`-quasi-isometric embedding for `c ≤ c'`
-and `b ≤ b'`. -/
-theorem IsQuasiIsometricEmbeddingWith.mono (hf : IsQuasiIsometricEmbeddingWith c b f)
-    (hc : c ≤ c') (hb : b ≤ b') : IsQuasiIsometricEmbeddingWith c' b' f :=
-  ⟨hf.coarseLipschitzWith.mono hc hb, hf.coarseAntilipschitzWith.mono hc (by gcongr)⟩
 
 /-- A map `f` between pseudometric spaces is a **quasi-isometric embedding** if it is a
 `(c, b)`-quasi-isometric embedding for some constants `c` and `b`.
@@ -240,16 +232,6 @@ that every point of the codomain is within distance `c` of a point of the range 
 [C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.1.10. -/
 def QuasiDenseRange {ι : Type*} (f : ι → β) : Prop :=
   ∃ c : ℝ≥0, ∀ y, ∃ x, dist (f x) y ≤ c
-
-/-- A map has quasi-dense range if and only if its range is a `c`-cover of the whole codomain for
-some constant `c`. -/
-lemma quasiDenseRange_iff_exists_isCover {ι : Type*} {f : ι → β} :
-    QuasiDenseRange f ↔ ∃ c : ℝ≥0, IsCover c Set.univ (Set.range f) := by
-  refine exists_congr fun c ↦ ⟨fun h y _ ↦ ?_, fun h y ↦ ?_⟩
-  · obtain ⟨x, hx⟩ := h y
-    exact ⟨f x, Set.mem_range_self x, by simpa [edist_dist, dist_comm] using hx⟩
-  · obtain ⟨_, ⟨x, rfl⟩, hx⟩ := h (Set.mem_univ y)
-    exact ⟨x, by simpa [edist_dist, dist_comm] using hx⟩
 
 /-- If `f` is a `(c, b)`-quasi-isometric embedding and `f ∘ g` is within `D` of the identity,
 then `g` is a `(max c 1, max c 1 * (2 * D + b))`-quasi-isometric embedding.
