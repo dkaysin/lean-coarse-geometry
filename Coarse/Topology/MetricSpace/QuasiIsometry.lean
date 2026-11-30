@@ -38,8 +38,8 @@ with quasi-dense range.
 
 ## Main statements
 
-* `Metric.IsQuasiIsometricEmbeddingWith.comp`: the composition of two quasi-isometric embeddings
-  is a quasi-isometric embedding, with explicit constants.
+* `Metric.IsQuasiIsometricEmbedding.comp`: the composition of two quasi-isometric embeddings is a
+  quasi-isometric embedding.
 * `Metric.IsQuasiIsometry.comp`: the composition of two quasi-isometries is a quasi-isometry.
 * `Metric.isQuasiIsometry_iff_quasiDenseRange`: a map is a quasi-isometry if and only if it is a
   quasi-isometric embedding with quasi-dense range.
@@ -53,9 +53,12 @@ The lower bound of a `(c, b)`-quasi-isometric embedding is stated without divisi
 subtraction, as `Metric.CoarseAntilipschitzWith c (c * b) f`. For `c ≠ 0` this is equivalent to
 `c⁻¹ * dist x y - b ≤ dist (f x) (f y)`, see `Metric.coarseAntilipschitzWith_iff_inv_mul_sub_le`.
 
-The constants `c` and `b` have type `ℝ≥0` and are not required to be positive. Since the lower
-bound has the additive constant `c * b`, constants are merged and composed with `max c 1` in
-place of `c` where the natural constant is only correct for `1 ≤ c`.
+The constants `c` and `b` have type `ℝ≥0` and are not required to be positive. One pair of
+constants summarises the four constants of the two bounds, so no pair is canonical for a
+composition or for a map whose two bounds are given separately.
+`Metric.CoarseAntilipschitzWith.isQuasiIsometricEmbeddingWith` is the one statement that chooses a
+pair. The other statements are about `Metric.IsQuasiIsometricEmbedding`, with no constants, and
+their proofs compose the two bounds separately.
 
 A quasi-isometry is defined by the existence of a quasi-inverse, and not as a quasi-isometric
 embedding with quasi-dense range; `Metric.isQuasiIsometry_iff_quasiDenseRange` relates the two.
@@ -125,26 +128,6 @@ theorem CoarseAntilipschitzWith.isQuasiIsometricEmbedding
     IsQuasiIsometricEmbedding f :=
   ⟨_, _, hf.isQuasiIsometricEmbeddingWith hf'⟩
 
-/-- The composition of a `(c₂, b₂)`-quasi-isometric embedding with a `(c₁, b₁)`-quasi-isometric
-embedding is a `(max c₂ 1 * c₁, max c₂ 1 * b₁ + b₂)`-quasi-isometric embedding. For `1 ≤ c₂`
-these are the constants `(c₂ * c₁, c₂ * b₁ + b₂)` of the composed upper bounds. -/
-theorem IsQuasiIsometricEmbeddingWith.comp {γ : Type*} [PseudoMetricSpace γ] {g : β → γ}
-    {c₁ b₁ c₂ b₂ : ℝ≥0} (hg : IsQuasiIsometricEmbeddingWith c₂ b₂ g)
-    (hf : IsQuasiIsometricEmbeddingWith c₁ b₁ f) :
-    IsQuasiIsometricEmbeddingWith (max c₂ 1 * c₁) (max c₂ 1 * b₁ + b₂) (g ∘ f) := by
-  have h₁ : (1 : ℝ≥0) ≤ max c₂ 1 := le_max_right _ _
-  have h₂ : c₂ ≤ max c₂ 1 := le_max_left _ _
-  refine ⟨(hg.coarseLipschitzWith.comp hf.coarseLipschitzWith).mono (by gcongr) (by gcongr),
-    (hg.coarseAntilipschitzWith.comp hf.coarseAntilipschitzWith).mono ?_ ?_⟩
-  · rw [mul_comm]
-    gcongr
-  · calc c₁ * (c₂ * b₂) + c₁ * b₁
-        ≤ c₁ * (max c₂ 1 * b₂) + c₁ * (max c₂ 1 * (max c₂ 1 * b₁)) := by
-          gcongr
-          calc b₁ = 1 * (1 * b₁) := by simp
-            _ ≤ max c₂ 1 * (max c₂ 1 * b₁) := by gcongr
-      _ = max c₂ 1 * c₁ * (max c₂ 1 * b₁ + b₂) := by ring
-
 /-- The composition of two quasi-isometric embeddings is a quasi-isometric embedding.
 
 [C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.1.11 (4). -/
@@ -153,7 +136,8 @@ theorem IsQuasiIsometricEmbedding.comp {γ : Type*} [PseudoMetricSpace γ] {g : 
     IsQuasiIsometricEmbedding (g ∘ f) :=
   let ⟨_, _, hg⟩ := hg
   let ⟨_, _, hf⟩ := hf
-  ⟨_, _, hg.comp hf⟩
+  (hg.coarseAntilipschitzWith.comp hf.coarseAntilipschitzWith).isQuasiIsometricEmbedding
+    (hg.coarseLipschitzWith.comp hf.coarseLipschitzWith)
 
 /-- Postcomposition with an `(L, C)`-coarse Lipschitz map preserves finite distance: distance `D`
 becomes `L * D + C`.
@@ -233,13 +217,19 @@ that every point of the codomain is within distance `c` of a point of the range 
 def QuasiDenseRange {ι : Type*} (f : ι → β) : Prop :=
   ∃ c : ℝ≥0, ∀ y, ∃ x, dist (f x) y ≤ c
 
-/-- If `f` is a `(c, b)`-quasi-isometric embedding and `f ∘ g` is within `D` of the identity,
-then `g` is a `(max c 1, max c 1 * (2 * D + b))`-quasi-isometric embedding.
+namespace IsQuasiIsometricEmbedding
+
+variable {g : β → α}
+
+/-- If `f` is a quasi-isometric embedding and `f ∘ g` has finite distance from the identity,
+then `g` is a quasi-isometric embedding.
 
 [C. Löh, *Geometric Group Theory*][loeh2017], proof of Proposition 5.1.10. -/
-lemma IsQuasiIsometricEmbeddingWith.of_dist_comp_le {g : β → α} {D : ℝ≥0}
-    (hf : IsQuasiIsometricEmbeddingWith c b f) (hD : ∀ y, dist (f (g y)) y ≤ D) :
-    IsQuasiIsometricEmbeddingWith (max c 1) (max c 1 * (2 * D + b)) g := by
+lemma of_hasFiniteDist_comp_id (hf : IsQuasiIsometricEmbedding f)
+    (hfg : HasFiniteDist (f ∘ g) id) : IsQuasiIsometricEmbedding g := by
+  obtain ⟨c, b, hf⟩ := hf
+  obtain ⟨D, hD⟩ := hfg
+  replace hD : ∀ y, dist (f (g y)) y ≤ D := hD
   -- `dist (f (g y)) (f (g y'))` and `dist y y'` differ by at most `2 * D`.
   have h₁ : CoarseLipschitzWith c (c * (2 * D + b)) g := fun y y' ↦ by
     have h := dist_triangle4 (f (g y)) y y' (f (g y'))
@@ -251,25 +241,7 @@ lemma IsQuasiIsometricEmbeddingWith.of_dist_comp_le {g : β → α} {D : ℝ≥0
     grw [h, dist_comm y, hD y, hD y', hf.coarseLipschitzWith (g y) (g y')]
     push_cast
     exact le_of_eq (by ring)
-  have hM : 1 ≤ max c 1 := le_max_right c 1
-  refine ⟨h₁.mono (le_max_left c 1) (by gcongr; exact le_max_left c 1),
-    h₂.mono (le_max_left c 1) ?_⟩
-  calc 2 * D + b = 1 * (1 * (2 * D + b)) := by simp
-    _ ≤ max c 1 * (max c 1 * (2 * D + b)) := by gcongr
-
-namespace IsQuasiIsometricEmbedding
-
-variable {g : β → α}
-
-/-- If `f` is a quasi-isometric embedding and `f ∘ g` has finite distance from the identity,
-then `g` is a quasi-isometric embedding.
-
-[C. Löh, *Geometric Group Theory*][loeh2017], proof of Proposition 5.1.10. -/
-lemma of_hasFiniteDist_comp_id (hf : IsQuasiIsometricEmbedding f)
-    (hfg : HasFiniteDist (f ∘ g) id) : IsQuasiIsometricEmbedding g :=
-  let ⟨_, _, hf⟩ := hf
-  let ⟨_, hD⟩ := hfg
-  ⟨_, _, hf.of_dist_comp_le hD⟩
+  exact h₂.isQuasiIsometricEmbedding h₁
 
 /-- If `f` is a quasi-isometric embedding and `f ∘ g` has finite distance from the identity, then
 so does `g ∘ f`.

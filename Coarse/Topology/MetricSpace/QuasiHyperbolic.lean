@@ -23,8 +23,9 @@ for all `c, b`, its `(c, b)`-quasi-geodesic triangles are uniformly slim.
 
 ## Main statements
 
-* `Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp`: a quasi-isometric embedding
-  maps quasi-geodesics to quasi-geodesics.
+* `Metric.IsQuasiIsometricEmbedding.exists_isQuasiGeodesicWith_comp`: a quasi-isometric embedding
+  maps `(c, b)`-quasi-geodesics to `(c', b')`-quasi-geodesics, for constants `c'` and `b'` that do
+  not depend on the quasi-geodesic.
 * `Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic`: a coarsely geodesic space with a
   quasi-isometric embedding into a quasi-hyperbolic space is quasi-hyperbolic.
 
@@ -83,25 +84,32 @@ class IsQuasiHyperbolic (X : Type*) [PseudoMetricSpace X] : Prop
 
 section QuasiIsometricEmbedding
 
-variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] {c₀ b₀ : ℝ≥0} {f : X → Y}
+variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] {f : X → Y}
 
-/-- A `(c₀, b₀)`-quasi-isometric embedding maps `(c, b)`-quasi-geodesics to
-`(max c₀ 1 * c, max c₀ 1 * b + b₀)`-quasi-geodesics. -/
-theorem IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp
-    (hf : IsQuasiIsometricEmbeddingWith c₀ b₀ f) {c b : ℝ≥0} {γ : ℝ → X} {t t' : ℝ} {x x' : X}
-    (hγ : IsQuasiGeodesicWith c b γ t t' x x') :
-    IsQuasiGeodesicWith (max c₀ 1 * c) (max c₀ 1 * b + b₀) (f ∘ γ) t t' (f x) (f x') := by
-  obtain ⟨hle, hl, hr, h⟩ := isQuasiGeodesicWith_iff.1 hγ
-  exact isQuasiGeodesicWith_iff.2 ⟨hle, by simp [hl], by simp [hr], hf.comp h⟩
+/-- A quasi-isometric embedding maps `(c, b)`-quasi-geodesics to `(c', b')`-quasi-geodesics, for
+constants `c'` and `b'` that do not depend on the quasi-geodesic. -/
+theorem IsQuasiIsometricEmbedding.exists_isQuasiGeodesicWith_comp
+    (hf : IsQuasiIsometricEmbedding f) (c b : ℝ≥0) :
+    ∃ c' b' : ℝ≥0, ∀ ⦃γ : ℝ → X⦄ ⦃t t' : ℝ⦄ ⦃x x' : X⦄, IsQuasiGeodesicWith c b γ t t' x x' →
+      IsQuasiGeodesicWith c' b' (f ∘ γ) t t' (f x) (f x') := by
+  obtain ⟨c₀, b₀, hf⟩ := hf
+  -- The restriction of `γ` to `[t, t']` is a quasi-isometric embedding: compose the two bounds.
+  exact ⟨_, _, fun γ t t' x x' hγ ↦
+    let ⟨hle, hl, hr, h⟩ := isQuasiGeodesicWith_iff.1 hγ
+    isQuasiGeodesicWith_iff.2 ⟨hle, by simp [hl], by simp [hr],
+      (hf.coarseAntilipschitzWith.comp h.coarseAntilipschitzWith).isQuasiIsometricEmbeddingWith
+        (hf.coarseLipschitzWith.comp h.coarseLipschitzWith)⟩⟩
 
-/-- The image of a `(c, b)`-quasi-geodesic segment under a `(c₀, b₀)`-quasi-isometric embedding
-is a `(max c₀ 1 * c, max c₀ 1 * b + b₀)`-quasi-geodesic segment. -/
-theorem IsQuasiIsometricEmbeddingWith.isQuasiGeodesicSegmentWith_image
-    (hf : IsQuasiIsometricEmbeddingWith c₀ b₀ f) {c b : ℝ≥0} {s : Set X} {x x' : X}
-    (hs : IsQuasiGeodesicSegmentWith c b s x x') :
-    IsQuasiGeodesicSegmentWith (max c₀ 1 * c) (max c₀ 1 * b + b₀) (f '' s) (f x) (f x') := by
-  obtain ⟨γ, t, t', hγ, rfl⟩ := hs
-  exact ⟨f ∘ γ, t, t', hf.isQuasiGeodesicWith_comp hγ, by rw [Set.image_comp]⟩
+/-- A quasi-isometric embedding maps `(c, b)`-quasi-geodesic segments to `(c', b')`-quasi-geodesic
+segments, for constants `c'` and `b'` that do not depend on the segment. -/
+theorem IsQuasiIsometricEmbedding.exists_isQuasiGeodesicSegmentWith_image
+    (hf : IsQuasiIsometricEmbedding f) (c b : ℝ≥0) :
+    ∃ c' b' : ℝ≥0, ∀ ⦃s : Set X⦄ ⦃x x' : X⦄, IsQuasiGeodesicSegmentWith c b s x x' →
+      IsQuasiGeodesicSegmentWith c' b' (f '' s) (f x) (f x') := by
+  obtain ⟨c', b', h⟩ := hf.exists_isQuasiGeodesicWith_comp c b
+  refine ⟨c', b', ?_⟩
+  rintro _ x x' ⟨γ, t, t', hγ, rfl⟩
+  exact ⟨f ∘ γ, t, t', h hγ, by rw [Set.image_comp]⟩
 
 /-- A coarsely geodesic space with a quasi-isometric embedding into a quasi-hyperbolic space is
 quasi-hyperbolic.
@@ -109,14 +117,12 @@ quasi-hyperbolic.
 [C. Löh, *Geometric Group Theory*][loeh2017], Proposition 7.2.9. -/
 theorem IsQuasiIsometricEmbedding.isQuasiHyperbolic (hf : IsQuasiIsometricEmbedding f)
     [IsCoarselyGeodesicSpace X] [IsQuasiHyperbolic Y] : IsQuasiHyperbolic X := by
-  obtain ⟨c₀, b₀, hf⟩ := hf
   refine { exists_hasSlimQuasiGeodesicTrianglesWith := fun c b ↦ ?_ }
-  obtain ⟨δ, hδ⟩ := IsQuasiHyperbolic.exists_hasSlimQuasiGeodesicTrianglesWith (X := Y)
-    (max c₀ 1 * c) (max c₀ 1 * b + b₀)
+  obtain ⟨c', b', hseg⟩ := hf.exists_isQuasiGeodesicSegmentWith_image c b
+  obtain ⟨c₀, b₀, hf⟩ := hf
+  obtain ⟨δ, hδ⟩ := IsQuasiHyperbolic.exists_hasSlimQuasiGeodesicTrianglesWith (X := Y) c' b'
   refine ⟨c₀ * δ + c₀ * b₀, fun x y z s₁ s₂ s₃ h₁ h₂ h₃ p hp ↦ ?_⟩
-  obtain ⟨q', hq', hpq'⟩ := hδ (hf.isQuasiGeodesicSegmentWith_image h₁)
-    (hf.isQuasiGeodesicSegmentWith_image h₂) (hf.isQuasiGeodesicSegmentWith_image h₃) (f p)
-    (Set.mem_image_of_mem f hp)
+  obtain ⟨q', hq', hpq'⟩ := hδ (hseg h₁) (hseg h₂) (hseg h₃) (f p) (Set.mem_image_of_mem f hp)
   rw [← Set.image_union] at hq'
   obtain ⟨q, hq, rfl⟩ := hq'
   refine ⟨q, hq, ?_⟩
