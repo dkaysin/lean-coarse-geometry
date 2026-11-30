@@ -81,6 +81,18 @@ class IsCoboundedSMul (G X : Type*) [SMul G X] [Bornology X] : Prop where
   exists_isBounded_iUnion_smul_eq_univ (G X) :
     ∃ s : Set X, Bornology.IsBounded s ∧ ⋃ g : G, g • s = Set.univ
 
+/-- For a cobounded action, every point `x₀` lies in a bounded set `s` such that every point lies
+in a translate of `s`. -/
+@[to_additive /-- For a cobounded additive action, every point `x₀` lies in a bounded set `s` such
+that every point lies in a translate of `s`. -/]
+theorem IsCoboundedSMul.exists_isBounded_forall_mem_smul (G : Type*) {X : Type*} [SMul G X]
+    [Bornology X] [IsCoboundedSMul G X] (x₀ : X) :
+    ∃ s : Set X, Bornology.IsBounded s ∧ x₀ ∈ s ∧ ∀ y, ∃ g : G, y ∈ g • s := by
+  obtain ⟨s, hs, hcov⟩ := exists_isBounded_iUnion_smul_eq_univ G X
+  refine ⟨insert x₀ s, hs.insert x₀, s.mem_insert x₀, fun y ↦ ?_⟩
+  obtain ⟨g, hg⟩ := Set.mem_iUnion.1 (hcov ▸ Set.mem_univ y)
+  exact ⟨g, Set.smul_set_mono (Set.subset_insert x₀ s) hg⟩
+
 /-- A properly discontinuous action on a proper metric space is metrically proper: bounded sets
 have compact closures. -/
 @[to_additive /-- A properly discontinuous additive action on a proper metric space is metrically
@@ -134,3 +146,35 @@ instance IsCoboundedSMul.of_finiteIndex {G X : Type*} [Group G] [PseudoMetricSpa
   · rw [hk, mul_inv_rev, inv_inv, mul_smul, Set.smul_mem_smul_set_iff]
     exact hg
   · simp [Subgroup.smul_def]
+
+section CompHom
+
+variable {G H X : Type*} [Group G] [Group H] [MulAction H X] [Bornology X] (f : G →* H)
+
+/-- If `G` acts through a homomorphism `f : G →* H` with finite kernel, and the action of `H` is
+metrically proper, then so is the action of `G`. -/
+theorem IsMetricallyProperSMul.compHom [IsMetricallyProperSMul H X] [Finite f.ker] :
+    letI := MulAction.compHom X f
+    IsMetricallyProperSMul G X := by
+  let := MulAction.compHom X f
+  -- `{g | (g • s ∩ s).Nonempty}` is the preimage under `f` of a finite set, and the fibres of `f`
+  -- are cosets of its kernel.
+  refine ⟨fun s hs ↦ (finite_setOf_smul_inter_nonempty H s hs).preimage' fun h _ ↦ ?_⟩
+  rcases (f ⁻¹' {h}).eq_empty_or_nonempty with he | ⟨g, hg⟩
+  · simp [he]
+  refine (Set.finite_range fun k : f.ker ↦ g * k).subset fun x hx ↦
+    ⟨⟨g⁻¹ * x, by simp_all [MonoidHom.mem_ker]⟩, mul_inv_cancel_left g x⟩
+
+/-- If `G` acts through a surjective homomorphism `f : G →* H`, and the action of `H` is cobounded,
+then so is the action of `G`. -/
+theorem IsCoboundedSMul.compHom [IsCoboundedSMul H X] (hf : Function.Surjective f) :
+    letI := MulAction.compHom X f
+    IsCoboundedSMul G X := by
+  let := MulAction.compHom X f
+  obtain ⟨s, hs, hcov⟩ := exists_isBounded_iUnion_smul_eq_univ H X
+  refine ⟨s, hs, Set.eq_univ_of_forall fun x ↦ ?_⟩
+  obtain ⟨h, hh⟩ := Set.mem_iUnion.1 (hcov ▸ Set.mem_univ x)
+  obtain ⟨g, rfl⟩ := hf h
+  exact Set.mem_iUnion.2 ⟨g, hh⟩
+
+end CompHom

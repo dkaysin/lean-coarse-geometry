@@ -8,6 +8,7 @@ module
 public import Coarse.Topology.MetricSpace.CoarseAntilipschitz
 public import Coarse.Topology.MetricSpace.CoarseLipschitz
 public import Coarse.Topology.MetricSpace.FiniteDistance
+public import Mathlib.Topology.MetricSpace.Isometry
 
 /-!
 # Quasi-isometric embeddings and quasi-isometries
@@ -40,6 +41,7 @@ with quasi-dense range.
 
 * `Metric.IsQuasiIsometricEmbedding.comp`: the composition of two quasi-isometric embeddings is a
   quasi-isometric embedding.
+* `Isometry.isQuasiIsometricEmbeddingWith`: an isometry is a `(1, 0)`-quasi-isometric embedding.
 * `Metric.IsQuasiIsometry.comp`: the composition of two quasi-isometries is a quasi-isometry.
 * `Metric.isQuasiIsometry_iff_quasiDenseRange`: a map is a quasi-isometry if and only if it is a
   quasi-isometric embedding with quasi-dense range.
@@ -139,15 +141,16 @@ theorem IsQuasiIsometricEmbedding.comp {γ : Type*} [PseudoMetricSpace γ] {g : 
   (hg.coarseAntilipschitzWith.comp hf.coarseAntilipschitzWith).isQuasiIsometricEmbedding
     (hg.coarseLipschitzWith.comp hf.coarseLipschitzWith)
 
-/-- Postcomposition with an `(L, C)`-coarse Lipschitz map preserves finite distance: distance `D`
-becomes `L * D + C`.
+/-- An isometry is a `(1, 0)`-quasi-isometric embedding. -/
+theorem _root_.Isometry.isQuasiIsometricEmbeddingWith (hf : Isometry f) :
+    IsQuasiIsometricEmbeddingWith 1 0 f where
+  coarseLipschitzWith := hf.lipschitzWith.coarseLipschitzWith
+  coarseAntilipschitzWith := by simpa using hf.antilipschitzWith.coarseAntilipschitzWith
 
-[C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.1.11 (3). -/
-theorem HasFiniteDist.comp_left {ι γ : Type*} [PseudoMetricSpace γ] {g : β → γ} {k k' : ι → β}
-    (h : HasFiniteDist k k') (hg : CoarseLipschitzWith L₁ C₁ g) :
-    HasFiniteDist (g ∘ k) (g ∘ k') :=
-  let ⟨D, hD⟩ := h
-  ⟨L₁ * D + C₁, fun x ↦ by grw [Function.comp_apply, Function.comp_apply, hg (k x), hD]; simp⟩
+/-- An isometry is a quasi-isometric embedding. -/
+theorem _root_.Isometry.isQuasiIsometricEmbedding (hf : Isometry f) :
+    IsQuasiIsometricEmbedding f :=
+  ⟨1, 0, hf.isQuasiIsometricEmbeddingWith⟩
 
 /-! ### Quasi-isometries -/
 
@@ -187,9 +190,7 @@ namespace QuasiIsometric
 /-- Every pseudometric space is quasi-isometric to itself. -/
 @[refl]
 theorem refl (α : Type*) [PseudoMetricSpace α] : QuasiIsometric α α :=
-  have h : IsQuasiIsometricEmbedding (id : α → α) :=
-    ⟨1, 0, LipschitzWith.id.coarseLipschitzWith, by
-      simpa using AntilipschitzWith.id.coarseAntilipschitzWith⟩
+  have h := (isometry_id (α := α)).isQuasiIsometricEmbedding
   ⟨id, h, id, h, .rfl, .rfl⟩
 
 /-- Being quasi-isometric is symmetric. -/
@@ -216,6 +217,16 @@ that every point of the codomain is within distance `c` of a point of the range 
 [C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.1.10. -/
 def QuasiDenseRange {ι : Type*} (f : ι → β) : Prop :=
   ∃ c : ℝ≥0, ∀ y, ∃ x, dist (f x) y ≤ c
+
+/-- A surjective map has quasi-dense range. -/
+theorem _root_.Function.Surjective.quasiDenseRange {ι : Type*} {g : ι → β}
+    (hg : Function.Surjective g) : QuasiDenseRange g :=
+  ⟨0, fun y ↦ let ⟨x, hx⟩ := hg y; ⟨x, by simp [hx]⟩⟩
+
+/-- A quasi-isometry has quasi-dense range. -/
+theorem IsQuasiIsometry.quasiDenseRange (hf : IsQuasiIsometry f) : QuasiDenseRange f :=
+  let ⟨_, g, _, _, c, hc⟩ := hf
+  ⟨c, fun y ↦ ⟨g y, hc y⟩⟩
 
 namespace IsQuasiIsometricEmbedding
 
@@ -268,7 +279,7 @@ embedding with quasi-dense range.
 theorem isQuasiIsometry_iff_quasiDenseRange :
     IsQuasiIsometry f ↔ IsQuasiIsometricEmbedding f ∧ QuasiDenseRange f := by
   constructor
-  · exact fun ⟨hf, g, _, _, c, hc⟩ ↦ ⟨hf, c, fun y ↦ ⟨g y, hc y⟩⟩
+  · exact fun hf ↦ ⟨hf.isQuasiIsometricEmbedding, hf.quasiDenseRange⟩
   · intro h
     obtain ⟨hf, c, hc⟩ := h
     constructor
@@ -284,9 +295,8 @@ theorem isQuasiIsometry_iff_quasiDenseRange :
 theorem isQuasiIsometry_of_bilipschitz {K₁ K₂ : ℝ≥0} (hf₁ : AntilipschitzWith K₁ f)
     (hf₂ : LipschitzWith K₂ f) (hf : Function.Surjective f) : IsQuasiIsometry f :=
   isQuasiIsometry_iff_quasiDenseRange.2
-    ⟨hf₁.coarseAntilipschitzWith.isQuasiIsometricEmbedding hf₂.coarseLipschitzWith, 0, fun y ↦
-      let ⟨x, hx⟩ := hf y
-      ⟨x, by simp [hx]⟩⟩
+    ⟨hf₁.coarseAntilipschitzWith.isQuasiIsometricEmbedding hf₂.coarseLipschitzWith,
+      hf.quasiDenseRange⟩
 
 /-- A coarse Lipschitz map with a coarse Lipschitz quasi-inverse is a quasi-isometry: if `f` and
 `g` are coarse Lipschitz and both composites have finite distance from the identity, then `f` is a

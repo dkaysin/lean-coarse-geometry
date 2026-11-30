@@ -5,6 +5,7 @@ Authors: Dmitry Kaysin
 -/
 module
 
+public import Coarse.Topology.Bornology.MetricallyProperSMul
 public import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
 public import Coarse.Topology.CoarseSpace.Metric.Basic
 public import Coarse.Topology.MetricSpace.QuasiIsometry
@@ -25,6 +26,8 @@ quasi-isometric embeddings are coarse maps and quasi-isometries are coarse equiv
 * `Metric.IsQuasiIsometricEmbedding.isCoarseMap`: a quasi-isometric embedding is a coarse map.
 * `Metric.IsQuasiIsometry.exists_coarseEquiv`: a quasi-isometry is the map of a coarse
   equivalence.
+* `IsCoboundedSMul.exists_isCoarselyBounded_forall_mem_smul`: a cobounded action gives the
+  covering hypothesis of `mulOrbitCoarseEquiv`, the coarse Švarc–Milnor lemma.
 
 ## Implementation notes
 
@@ -39,7 +42,7 @@ coarse space, controlled map, coarse map, coarse equivalence, quasi-isometry, co
 @[expose] public section
 
 open CoarseSpace
-open scoped NNReal
+open scoped NNReal Pointwise
 
 namespace Metric
 
@@ -88,5 +91,14 @@ theorem IsQuasiIsometry.exists_coarseEquiv (hf : IsQuasiIsometry f) : ∃ e : α
   obtain ⟨⟨_, _, hf⟩, g, ⟨_, _, hg⟩, hgf, hfg⟩ := hf
   exact ⟨⟨f, g, hf.coarseLipschitzWith.isControlledMap, hg.coarseLipschitzWith.isControlledMap,
     isCoarselyClose_iff_hasFiniteDist.2 hfg, isCoarselyClose_iff_hasFiniteDist.2 hgf⟩, rfl⟩
+
+/-- For a cobounded action on a pseudometric space, every point `x₀` lies in a coarsely bounded set
+`S` such that every point lies in a translate of `S`: the hypotheses `hS`, `hx₀` and `hf` of
+`mulOrbitCoarseEquiv`. -/
+theorem _root_.IsCoboundedSMul.exists_isCoarselyBounded_forall_mem_smul (G : Type*) [SMul G α]
+    [IsCoboundedSMul G α] (x₀ : α) :
+    ∃ S : Set α, IsCoarselyBounded S ∧ x₀ ∈ S ∧ ∀ x, ∃ g : G, x ∈ g • S := by
+  obtain ⟨S, hS, hx₀, h⟩ := IsCoboundedSMul.exists_isBounded_forall_mem_smul G x₀
+  exact ⟨S, isCoarselyBounded_iff_isBounded.2 hS, hx₀, h⟩
 
 end Metric

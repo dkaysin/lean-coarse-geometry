@@ -118,6 +118,11 @@ to `x'`. -/
 def IsGeodesicSegment (s : Set X) (x x' : X) : Prop :=
   ∃ (γ : ℝ → X) (t t' : ℝ), IsGeodesic γ t t' x x' ∧ γ '' Set.Icc t t' = s
 
+/-- The image of a geodesic from `x` to `x'` is a geodesic segment from `x` to `x'`. -/
+theorem IsGeodesic.isGeodesicSegment {γ : ℝ → X} {t t' : ℝ} {x x' : X}
+    (hγ : IsGeodesic γ t t' x x') : IsGeodesicSegment (γ '' Set.Icc t t') x x' :=
+  ⟨γ, t, t', hγ, rfl⟩
+
 namespace IsGeodesicSegment
 
 variable {s : Set X} {x x' : X}
@@ -173,7 +178,7 @@ class IsGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop where
 /-- In a geodesic space, any two points are joined by a geodesic segment. -/
 theorem IsGeodesicSpace.exists_isGeodesicSegment [IsGeodesicSpace X] (x x' : X) :
     ∃ s : Set X, IsGeodesicSegment s x x' :=
-  let ⟨γ, t, t', hγ⟩ := exists_isGeodesic x x'
-  ⟨_, γ, t, t', hγ, rfl⟩
+  let ⟨_, _, _, hγ⟩ := exists_isGeodesic x x'
+  ⟨_, hγ.isGeodesicSegment⟩
 
 end Metric

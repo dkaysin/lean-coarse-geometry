@@ -9,9 +9,10 @@ public import Coarse.Topology.MetricSpace.QuasiIsometry
 public import Mathlib.Topology.Instances.Int
 
 /-!
-# Quasi-isometric embeddings of common spaces
+# The floor function as a quasi-isometric embedding
 
-This file collects quasi-isometric embeddings between common spaces, with explicit constants.
+The floor `ℝ → ℤ` moves each real number by less than `1`, so it is a `(1, 1)`-quasi-isometric
+embedding.
 
 ## Main statements
 

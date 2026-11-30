@@ -7,10 +7,14 @@ module
 
 import Architect
 import Coarse.Combinatorics.Quiver.ConjDiagram
+import Coarse.Combinatorics.Quiver.SchreierGraph.Ends
+import Coarse.Combinatorics.SimpleGraph.Ends.AlmostConst
+import Coarse.Geometry.Group.CayleyGraphMetric
 import Coarse.Geometry.Group.CayleySimpleGraph
 import Coarse.Geometry.Group.Hyperbolic
 import Coarse.Geometry.Group.HyperbolicGenerators
 import Coarse.Geometry.Group.SvarcMilnor
+import Coarse.Geometry.Group.SvarcMilnorCoarse
 import Coarse.Geometry.Group.WithWordMetric
 import Mathlib.Geometry.Group.WordMetric
 import Coarse.Geometry.Group.WordMetricBounds
@@ -19,6 +23,7 @@ import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
 import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry
 import Coarse.Topology.CoarseSpace.Metric.SvarcMilnor
 import Coarse.Topology.MetricSpace.BoundedGeometry
+import Coarse.Topology.MetricSpace.HyperbolicInvariance
 import Coarse.Topology.MetricSpace.QuasiGeodesic
 import Coarse.Topology.MetricSpace.QuasiGeodesicStability
 import Coarse.Topology.MetricSpace.QuasiHyperbolic
@@ -223,8 +228,10 @@ attribute [blueprint "Group.Generators.finite_setOf_wordLength_le" (latexEnv := 
 
 /-! ## Coarsely geodesic spaces and quasi-geodesics
 
-Blueprint nodes for `Coarse/Topology/MetricSpace/{CoarselyGeodesic, QuasiGeodesic}.lean` and the
-word-metric instance in `Coarse/Geometry/Group/WordMetricBounds.lean` (milestone M3).
+Blueprint nodes for `Coarse/Combinatorics/SimpleGraph/Metric.lean`,
+`Coarse/Topology/MetricSpace/{CoarselyGeodesic, QuasiGeodesic}.lean`,
+`Coarse/Analysis/Normed/Module/CoarselyGeodesic.lean` and the word-metric instance in
+`Coarse/Geometry/Group/WordMetricBounds.lean` (milestone M3).
 -/
 
 attribute [blueprint "Metric.ripsGraph"
@@ -245,31 +252,34 @@ attribute [blueprint "Metric.IsCoarselyConnectedSpaceWith"
 
 attribute [blueprint "Metric.IsCoarselyGeodesicSpaceWith"
   (title := /-- Coarsely geodesic space -/)
-  (statement := /-- An $r$-chain from $x$ to $x'$ is an \emph{$(L, C)$-coarse geodesic} if it has
-    at most $L\,d(x, x') + C$ steps. Unlike a geodesic or a quasi-geodesic, a part of a coarse
-    geodesic need not be one: only the total number of steps is bounded. A pseudometric space $X$
-    is \emph{$(r, L, C)$-coarsely geodesic} if any two points are joined by an $r$-chain that is
-    an $(L, C)$-coarse geodesic (Cornulier--de la Harpe, Def.~3.B.1 (c), ``large-scale
-    geodesic''), and \emph{coarsely geodesic} if it is $(r, L, C)$-coarsely geodesic for some
-    $r, L, C$. -/)]
-  Metric.IsCoarselyGeodesicSpaceWith Metric.IsCoarseGeodesicWith Metric.IsCoarselyGeodesicSpace
+  (statement := /-- A pseudometric space $X$ is \emph{$(r, L, C)$-coarsely geodesic} if any two
+    points $x, x'$ are joined by an $r$-chain with at most $L\,d(x, x') + C$ steps
+    (Cornulier--de la Harpe, Def.~3.B.1 (c), ``large-scale geodesic''), and \emph{coarsely
+    geodesic} if it is $(r, L, C)$-coarsely geodesic for some $r, L, C$. Unlike a geodesic or a
+    quasi-geodesic, a part of such a chain need not be one: only the total number of steps is
+    bounded. -/)]
+  Metric.IsCoarselyGeodesicSpaceWith Metric.IsCoarselyGeodesicSpace
 
 attribute [blueprint "SimpleGraph.Walk.dist_le_mul_length" (latexEnv := "lemma")
   (title := /-- Maps along walks -/)
   (statement := /-- If a map $\varphi$ from the vertices of a graph to a pseudometric space moves
     adjacent vertices by at most $K$, then $d(\varphi(u), \varphi(v)) \le K n$ for every walk of
     length $n$ from $u$ to $v$. More generally, $d(\varphi(x_i), \varphi(x_j)) \le K (j - i)$ for
-    the vertices $x_i, x_j$ at positions $i \le j$ of a walk. -/)
+    the vertices $x_i, x_j$ at positions $i \le j$ of a walk. On a connected graph, it follows
+    that $d(\varphi(u), \varphi(v)) \le K\,d_\Gamma(u, v)$ for the graph distance $d_\Gamma$ (the
+    chain principle). -/)
   (proof := /-- Induction on the walk, with the triangle inequality at each step. For positions
-    $i \le j$, apply this to the subwalk from $x_i$ to $x_j$. -/)]
+    $i \le j$, apply this to the subwalk from $x_i$ to $x_j$. For the graph distance, apply it to
+    a shortest walk. -/)]
   SimpleGraph.Walk.dist_le_mul_length
-  SimpleGraph.Walk.dist_getVert_le_mul
+  SimpleGraph.Walk.dist_getVert_le_mul SimpleGraph.Connected.dist_le_mul_dist
 
-attribute [blueprint "Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith" (latexEnv := "lemma")
-  (title := /-- Coarse geodesics from quasi-geodesics -/)
+attribute [blueprint "Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le"
+  (latexEnv := "lemma")
+  (title := /-- Chains from quasi-geodesics -/)
   (statement := /-- Let $\gamma$ be a $(c, b)$-quasi-geodesic from $x$ to $x'$, and let
-    $\delta > 0$ with $c \delta + b \le r$. Then there is an $r$-chain from $x$ to $x'$ that is a
-    $(c / \delta, c b / \delta + 1)$-coarse geodesic. -/)
+    $\delta > 0$ with $c \delta + b \le r$. Then there is an $r$-chain from $x$ to $x'$ with at
+    most $(c / \delta)\,d(x, x') + c b / \delta + 1$ steps. -/)
   (proof := /-- Let $\gamma$ be defined on $[t, t']$ and $n = \lceil (t' - t) / \delta \rceil$, so
     that $n < (t' - t) / \delta + 1$. The points $\gamma(\min\{t + k \delta, t'\})$,
     $k = 0, \dots, n$, run from $\gamma(t) = x$ to $\gamma(t') = x'$ with parameters at most
@@ -277,7 +287,7 @@ attribute [blueprint "Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith" (l
     $c \delta + b \le r$: with repeated points dropped (the Rips graph has no loops), they form
     an $r$-chain with at most $n$ steps. The lower bound of $\gamma$ at $t$ and $t'$ gives
     $t' - t \le c\,d(x, x') + c b$, so $n \le (c / \delta)\,d(x, x') + c b / \delta + 1$. -/)]
-  Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith
+  Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le
 
 attribute [blueprint "Metric.IsCoarselyGeodesicSpaceWith.coarseLipschitzWith" (latexEnv := "lemma")
   (title := /-- Bounded steps, cf.\ Dru\c{t}u--Kapovich, Lem.~8.8 -/)
@@ -303,8 +313,8 @@ attribute [blueprint "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith" (latex
     $r > 0$. -/)
   (proof := /-- A geodesic from $x$ to $x'$ is a $(1, 0)$-quasi-geodesic, an isometric map
     being $1$-Lipschitz and $1$-antilipschitz, and
-    Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith} with $\delta = r$ gives an
-    $r$-chain from $x$ to $x'$ that is a $(1/r, 1)$-coarse geodesic. -/)]
+    Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le} with $\delta = r$
+    gives an $r$-chain from $x$ to $x'$ with at most $d(x, x') / r + 1$ steps. -/)]
   Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith
 
 attribute [blueprint "Group.Generators.isCoarselyGeodesicSpaceWith" (latexEnv := "lemma")
@@ -335,8 +345,8 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
   (statement := /-- A pseudometric space is coarsely geodesic if and only if it is a quasi-geodesic
     space. -/)
   (proof := /-- \emph{Quasi-geodesics give chains.} A $(c, b)$-quasi-geodesic from $x$ to $x'$
-    gives a $(c + b)$-chain from $x$ to $x'$ that is a $(c, c b + 1)$-coarse geodesic, by
-    Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith} with $\delta = 1$.
+    gives a $(c + b)$-chain from $x$ to $x'$ with at most $c\,d(x, x') + c b + 1$ steps, by
+    Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le} with $\delta = 1$.
 
     \emph{Chains give quasi-geodesics.} Let $d_r$ be the distance of the Rips graph at scale $r$.
     Take a walk $x = x_0, \dots, x_n = x'$ in it of length $n = d_r(x, x')$; it is shortest, so for
@@ -361,7 +371,9 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
 
 /-! ## The Švarc–Milnor lemma
 
-Blueprint nodes for milestone M4: the hypotheses on the action, the lemma and its corollaries.
+Blueprint nodes for milestone M4, in `Coarse/Topology/Bornology/MetricallyProperSMul.lean` and
+`Coarse/Geometry/Group/SvarcMilnor.lean`: the hypotheses on the action, the lemma and its
+corollaries.
 -/
 
 /-! ### Hypotheses on the action
@@ -580,7 +592,7 @@ attribute [blueprint "Int.quasiIsometric_pi_euclideanSpace" (latexEnv := "coroll
 
 Blueprint nodes for `Coarse/Topology/CoarseSpace/` (milestone M5; a copy of S. Ghobash's
 coarse-space library), and for our `Coarse/Topology/CoarseSpace/Metric/QuasiIsometry.lean`, which
-relates it to the metric notions of M1.
+relates it to the metric notions of M1, and `Coarse/Geometry/Group/SvarcMilnorCoarse.lean`.
 -/
 
 attribute [blueprint "CoarseSpace"
@@ -652,6 +664,17 @@ attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
     (Lemma~\ref{Metric.isControlled_iff}). -/)]
   Metric.IsQuasiIsometry.exists_coarseEquiv
 
+attribute [blueprint "Group.Generators.exists_coarseEquiv_smul_const" (latexEnv := "corollary")
+  (title := /-- \v{S}varc--Milnor lemma, coarse form -/)
+  (statement := /-- For a group acting isometrically, metrically properly and coboundedly on a
+    coarsely geodesic pseudometric space, the orbit map $g \mapsto g \cdot x_0$ from the word
+    metric of a finite generating family is the map of a coarse equivalence for the metric coarse
+    structures. -/)
+  (proof := /-- The orbit map is a quasi-isometry
+    (Theorem~\ref{Group.Generators.isQuasiIsometry_smul_const}), hence the map of a coarse
+    equivalence (Lemma~\ref{Metric.IsQuasiIsometry.exists_coarseEquiv}). -/)]
+  Group.Generators.exists_coarseEquiv_smul_const
+
 /-! ## Uniformly discrete spaces and bounded geometry
 
 Blueprint nodes for milestone M6: the metric nodes in
@@ -709,9 +732,8 @@ attribute [blueprint "Metric.CoarseLipschitzWith.exists_lipschitzWith" (latexEnv
 /-! ## Definitions of hyperbolicity
 
 Blueprint nodes for `Coarse/Topology/MetricSpace/Hyperbolic.lean` and
-`Coarse/Geometry/Group/Hyperbolic.lean` (copies of open Mathlib pull requests, the first with our
-section on slim triangles), and for `Coarse/Topology/MetricSpace/Geodesic.lean` and
-`Coarse/Topology/MetricSpace/QuasiHyperbolic.lean` (milestone M7).
+`Coarse/Geometry/Group/Hyperbolic.lean` (copies of open Mathlib pull requests), and for
+`Coarse/Topology/MetricSpace/{Geodesic, SlimTriangles, QuasiHyperbolic}.lean` (milestone M7).
 -/
 
 attribute [blueprint "Metric.IsHyperbolicWith"
@@ -911,8 +933,7 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.exists_hausdorffDist_le"
 
 /-! ## Quasi-isometry invariance of hyperbolicity
 
-Blueprint nodes for milestone M9: the consequences of stability in
-`Coarse/Topology/MetricSpace/QuasiGeodesicStability.lean` and
+Blueprint nodes for milestone M9, in `Coarse/Topology/MetricSpace/HyperbolicInvariance.lean` and
 `Coarse/Geometry/Group/HyperbolicGenerators.lean`.
 -/
 
@@ -963,8 +984,10 @@ attribute [blueprint "Group.Generators.isHyperbolic_iff"
 
 /-! ## Schreier graphs and ends
 
-Blueprint nodes for milestone M10, in `Coarse/Combinatorics/Quiver/{SchreierGraph, OrbitDiagram,
-ConjDiagram}.lean` and `Coarse/Combinatorics/SimpleGraph/Ends.lean`.
+Blueprint nodes for milestone M10, in `Coarse/Combinatorics/SimpleGraph/{WithDist, Ends/NumEnds,
+Ends/AlmostConst}.lean`, `Coarse/Combinatorics/Quiver/{SchreierGraph, SchreierGraph/Metric,
+SchreierGraph/Ends, OrbitDiagram, ConjDiagram}.lean` and
+`Coarse/Geometry/Group/CayleyGraphMetric.lean`.
 -/
 
 attribute [blueprint "Quiver.SchreierGraph.toSimpleGraph"
@@ -977,13 +1000,13 @@ attribute [blueprint "Quiver.SchreierGraph.toSimpleGraph"
     every vertex has finitely many neighbours. If the action is transitive, $V$ is nonempty and
     $\iota(S)$ generates $M$, the simple graph is connected. -/)
   (proof := /-- The neighbours of $x$ are among the points $\iota(s) \cdot x$ and
-    $\iota(s)^{-1} \cdot x$, $s \in S$. For connectedness, every $g$ in the subgroup generated by
-    $\iota(S)$, which is $M$, moves each vertex $x$ to a vertex reachable from $x$, by induction
-    on $g$ in the generated subgroup: $x$ and $\iota(s) \cdot x$ are equal or adjacent, and
-    reachability is transitive and symmetric. By transitivity of the action, every $y$ is
-    $g \cdot x$ for some $g$. -/)]
+    $\iota(s)^{-1} \cdot x$, $s \in S$. For connectedness, Mathlib's \texttt{reachable\_iff} says
+    that $x$ and $y$ are joined by a path in the symmetrification of the quiver if and only if
+    $g \cdot x = y$ for some $g$ in the subgroup generated by $\iota(S)$, which is $M$; and such a
+    $g$ exists by transitivity. A path in the symmetrification gives a walk in the simple graph,
+    and conversely: arrows between distinct vertices are edges, and loops are dropped. -/)]
   Quiver.SchreierGraph.toSimpleGraph Quiver.SchreierGraph.finite_neighborSet
-  Quiver.SchreierGraph.connected_toSimpleGraph
+  Quiver.SchreierGraph.reachable_toSimpleGraph_iff Quiver.SchreierGraph.connected_toSimpleGraph
 
 attribute [blueprint "Quiver.SchreierGraph.mulCayleyIso" (latexEnv := "lemma")
   (title := /-- Cayley graphs are Schreier graphs -/)
@@ -1059,31 +1082,53 @@ attribute [blueprint "SimpleGraph.numEnds_eq_card_end"
     components. -/)]
   SimpleGraph.numEnds_eq_card_end
 
-attribute [blueprint "SimpleGraph.numEnds_eq_of_equiv"
-  (title := /-- Invariance of the number of ends, cf.\ Dru\c{t}u--Kapovich Lem.~9.5 -/)
-  (statement := /-- Let $\Gamma$ and $\Lambda$ be connected locally finite graphs and
-    $e \colon \Gamma \to \Lambda$ a bijection of their vertex sets such that adjacent vertices of
-    $\Gamma$ go to vertices at distance at most $C$ in $\Lambda$, and adjacent vertices of
-    $\Lambda$ go to vertices at distance at most $C$ in $\Gamma$ under $e^{-1}$. Then $\Gamma$ and
-    $\Lambda$ have the same number of ends. -/)
-  (proof := /-- By symmetry it suffices to show that the number of ends of $\Lambda$ is at least
-    that of $\Gamma$. Along a geodesic, the hypotheses give $d(e x, e y) \le C\,d(x, y)$ and
-    $d(e^{-1} w, e^{-1} w') \le C\,d(w, w')$. Let $K$ be a finite set of vertices of $\Gamma$ whose
-    complement has infinite components $C_1, \dots, C_m$. Let $L$ be the set of vertices of
-    $\Lambda$ within $C^2$ of $e(K)$, and $K_1$ the set of vertices of $\Gamma$ within $C^2$ of
-    $e^{-1}(L)$; both are finite, as the graphs are locally finite. The complement of $K_1$ has
-    finitely many components, so each $C_i$ contains an infinite component $D_i$ of it.
+attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
+  (statement := /-- The vertices of a connected graph $\Gamma$, with the graph distance
+    $d_\Gamma(u, v)$, the least length of a walk from $u$ to $v$, form a metric space. In Lean the
+    metric lives on a copy \texttt{G.WithDist} of the vertex set, as the word metric lives on
+    \texttt{P.WithWordMetric}. If $\Gamma$ is also locally finite, its balls are finite. -/)
+  (proof := /-- The graph distance is symmetric, vanishes exactly on the diagonal of a connected
+    graph, and satisfies the triangle inequality by concatenating walks. A ball of radius $r + 1$
+    lies in the union of the ball of radius $r$ with the neighbourhoods of its vertices, which is
+    finite by induction. -/)]
+  SimpleGraph.WithDist SimpleGraph.WithDist.instMetricSpace
+  SimpleGraph.Connected.finite_setOf_dist_le
 
-    The image $e(D_i)$ lies in one component $E_i$ of the complement of $L$: adjacent $x, y \in
-    D_i$ give $e x$ and $e y$ joined by a path of length at most $C$, and a vertex $w$ of that path
-    in $L$ would give $d(x, e^{-1} w) \le C^2$, so $x \in K_1$. As $e$ is injective, $E_i$ is
-    infinite. The $E_i$ are distinct: a path from $E_i$ to $E_j$ in the complement of $L$ maps
-    under $e^{-1}$ to points whose consecutive images are joined by paths of length at most $C$ in
-    $\Gamma$; a point $p$ of such a path in $K$, within $C$ of $e^{-1} w$, would give
-    $d(w, e p) \le C^2$, so $w \in L$. So these paths avoid $K$, and $C_i = C_j$. Hence the
-    complement of $L$ has at least $m$ infinite components. This is the argument of Dru\c{t}u and
-    Kapovich's Lemma 9.5 for graphs, with $e^{-1}$ as the quasi-inverse. -/)]
-  SimpleGraph.numEnds_eq_of_equiv
+attribute [blueprint "SimpleGraph.numEnds_eq_of_isQuasiIsometry"
+  (title := /-- Invariance of the number of ends, cf.\ Dru\c{t}u--Kapovich Lem.~9.5 -/)
+  (statement := /-- Connected locally finite graphs whose graph metrics are quasi-isometric have
+    the same number of ends. -/)
+  (proof := /-- Let $f \colon \Gamma \to \Lambda$ be a quasi-isometry with quasi-inverse $g$. On
+    vertices, $f$ and $g$ move adjacent vertices at most $C$ apart, and $g \circ f$ and $f \circ g$
+    are within $A$ of the identities. By symmetry it suffices to show that the number of ends of
+    $\Lambda$ is at least that of $\Gamma$. Let $K$ be a finite set of vertices of $\Gamma$, $L$
+    the vertices of $\Lambda$ within a radius $R$ of $f(K)$, and $K_1$ those of $\Gamma$ within $R$
+    of $g(L)$, for $R$ large in terms of $C$ and $A$; both are finite, the graphs being locally
+    finite. Then $f$ maps each component of the complement of $K_1$ into one component of the
+    complement of $L$, and $g$ maps each component of the complement of $L$ into one component of
+    the complement of $K$: a walk of length at most $C$ between the images of adjacent vertices
+    stays far from the removed set. The composite sends a component of the complement of $K_1$
+    to the component of the complement of $K$ containing it, as $g(f(x))$ is joined to $x$ by a
+    walk of length at most $A$ that avoids $K$. Each infinite component of the complement of $K$
+    contains an infinite component of the complement of $K_1$, whose image under $f$ is infinite,
+    since the fibres of $f$ lie in balls of radius $A$ about the points of $g(\Lambda)$. This gives
+    an injection from the infinite components of the complement of $K$ into those of the
+    complement of $L$. This is the argument of Dru\c{t}u and Kapovich's Lemma 9.5 for graphs. -/)]
+  SimpleGraph.numEnds_eq_of_isQuasiIsometry
+
+attribute [blueprint "Quiver.SchreierGraph.isQuasiIsometry_congr" (latexEnv := "lemma")
+  (title := /-- Change of generators for Schreier graphs -/)
+  (statement := /-- Let $M$ act on $V$, and let $\iota \colon S \to M$ and $\kappa \colon T \to M$
+    be finite families that generate $M$, with connected Schreier graphs. The identity of $V$ is a
+    quasi-isometry from the graph metric of the Schreier graph of $\iota$ to that of $\kappa$. -/)
+  (proof := /-- In a connected Schreier graph, each element of the subgroup generated by the labels
+    moves every vertex by a bounded distance, by induction on the generated subgroup and the
+    triangle inequality. Each $\iota(s)$ lies in the group generated by $\kappa$, and $S$ is
+    finite, so the vertices of an edge for $\iota$ are at distance at most some $A$ for $\kappa$,
+    and conversely with some $B$. By the chain principle
+    (Lemma~\ref{SimpleGraph.Walk.dist_le_mul_length}) the identity is Lipschitz in both
+    directions. -/)]
+  Quiver.SchreierGraph.isQuasiIsometry_congr
 
 attribute [blueprint "Quiver.SchreierGraph.numEnds_quotient_eq"
   (title := /-- Ends of a pair of groups, cf.\ Geoghegan \S13.5 -/)
@@ -1092,17 +1137,23 @@ attribute [blueprint "Quiver.SchreierGraph.numEnds_quotient_eq"
     of $\iota$ and of $\kappa$ acting on $G / H$ have the same number of ends. -/)
   (proof := /-- Both graphs are connected and locally finite
     (Definition~\ref{Quiver.SchreierGraph.toSimpleGraph}), since $G$ acts transitively on
-    $G / H$. Each $\iota(s)$ is a product of at most $C$ elements of $\kappa(T)$ and their inverses,
-    as $S$ is finite and $\kappa(T)$ generates $G$; acting by the letters of that product one by
-    one joins $x$ to $\iota(s) \cdot x$ by a walk of length at most $C$ in the graph of $\kappa$.
-    So adjacent vertices for $\iota$ are at distance at most $C$ for $\kappa$, and conversely with
-    the roles exchanged. Apply Theorem~\ref{SimpleGraph.numEnds_eq_of_equiv} to the identity of
-    $G / H$. The bound $C$ comes from induction on the generated subgroup: in a connected
-    Schreier graph, each element of the subgroup generated by the labels moves every vertex by a
-    bounded distance, by the triangle inequality. Geoghegan defines the number of ends of the
-    pair $(G, H)$ as that of the coset graph and obtains its independence from the generators
-    through the cohomology of the end; this proof is combinatorial. -/)]
+    $G / H$. Their graph metrics are quasi-isometric through the identity of $G / H$
+    (Lemma~\ref{Quiver.SchreierGraph.isQuasiIsometry_congr}), so they have the same number of ends
+    (Theorem~\ref{SimpleGraph.numEnds_eq_of_isQuasiIsometry}). Geoghegan defines the number of
+    ends of the pair $(G, H)$ as that of the coset graph and obtains its independence from the
+    generators through the cohomology of the end; this proof is combinatorial. -/)]
   Quiver.SchreierGraph.numEnds_quotient_eq
+
+attribute [blueprint "Group.Generators.isometry_toWithDist_cayleySimpleGraph"
+  (latexEnv := "lemma")
+  (title := /-- The Cayley graph metric is the word metric -/)
+  (statement := /-- The Cayley graph of a generating family $P$ is connected, and the identity of
+    the group is an isometry from the word metric of $P$ to the graph metric of the Cayley
+    graph. -/)
+  (proof := /-- A word for $g^{-1} h$ gives a walk from $g$ to $h$. The distances agree by
+    Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}. -/)]
+  Group.Generators.isometry_toWithDist_cayleySimpleGraph
+  Group.Generators.connected_cayleySimpleGraph
 
 attribute [blueprint "SimpleGraph.almostConst"
   (title := /-- Almost constant functions -/)

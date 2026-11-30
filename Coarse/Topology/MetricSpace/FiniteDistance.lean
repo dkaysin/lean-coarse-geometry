@@ -5,6 +5,7 @@ Authors: Dmitry Kaysin
 -/
 module
 
+public import Coarse.Topology.MetricSpace.CoarseLipschitz
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 /-!
@@ -23,6 +24,8 @@ up to finite distance.
 
 * `Metric.HasFiniteDist.refl`, `Metric.HasFiniteDist.symm`, `Metric.HasFiniteDist.trans`:
   having finite distance is an equivalence relation on maps.
+* `Metric.HasFiniteDist.comp_left`: postcomposition with a coarse Lipschitz map preserves finite
+  distance.
 
 ## Implementation notes
 
@@ -78,6 +81,16 @@ theorem comp_right {γ : Type*} (h : HasFiniteDist f g) (k : γ → α) :
     HasFiniteDist (f ∘ k) (g ∘ k) :=
   let ⟨c, hc⟩ := h
   ⟨c, fun x ↦ hc (k x)⟩
+
+/-- Postcomposition with an `(L, C)`-coarse Lipschitz map preserves finite distance: distance `D`
+becomes `L * D + C`.
+
+[C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.1.11 (3). -/
+theorem comp_left {ι γ : Type*} [PseudoMetricSpace γ] {g : β → γ} {k k' : ι → β} {L C : ℝ≥0}
+    (h : HasFiniteDist k k') (hg : CoarseLipschitzWith L C g) :
+    HasFiniteDist (g ∘ k) (g ∘ k') :=
+  let ⟨D, hD⟩ := h
+  ⟨L * D + C, fun x ↦ by grw [Function.comp_apply, Function.comp_apply, hg (k x), hD]; simp⟩
 
 end HasFiniteDist
 

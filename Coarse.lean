@@ -1,20 +1,27 @@
 module -- shake: keep-all -- deprecated_module: ignore
 
+public import Coarse.Analysis.Normed.Module.CoarselyGeodesic
 public import Coarse.Basic.Rel
 public import Coarse.Combinatorics.Quiver.ConjDiagram
 public import Coarse.Combinatorics.Quiver.OrbitDiagram
 public import Coarse.Combinatorics.Quiver.SchreierGraph
+public import Coarse.Combinatorics.Quiver.SchreierGraph.Ends
+public import Coarse.Combinatorics.Quiver.SchreierGraph.Metric
 public import Coarse.Combinatorics.SimpleGraph.Cayley
-public import Coarse.Combinatorics.SimpleGraph.Ends
+public import Coarse.Combinatorics.SimpleGraph.Ends.AlmostConst
+public import Coarse.Combinatorics.SimpleGraph.Ends.NumEnds
 public import Coarse.Combinatorics.SimpleGraph.Metric
 public import Coarse.Combinatorics.SimpleGraph.Paths
+public import Coarse.Combinatorics.SimpleGraph.WithDist
 public import Coarse.Data.List.Chain
+public import Coarse.Geometry.Group.CayleyGraphMetric
 public import Coarse.Geometry.Group.CayleySimpleGraph
 public import Coarse.Geometry.Group.DehnFunction
 public import Coarse.Geometry.Group.Hyperbolic
 public import Coarse.Geometry.Group.HyperbolicGenerators
 public import Coarse.Geometry.Group.ReducedWord
 public import Coarse.Geometry.Group.SvarcMilnor
+public import Coarse.Geometry.Group.SvarcMilnorCoarse
 public import Coarse.Geometry.Group.WithWordMetric
 public import Coarse.Geometry.Group.WordMetricBounds
 public import Coarse.Topology.Bornology.MetricallyProperSMul
@@ -32,9 +39,11 @@ public import Coarse.Topology.MetricSpace.CoarselyGeodesic
 public import Coarse.Topology.MetricSpace.FiniteDistance
 public import Coarse.Topology.MetricSpace.Geodesic
 public import Coarse.Topology.MetricSpace.Hyperbolic
+public import Coarse.Topology.MetricSpace.HyperbolicInvariance
 public import Coarse.Topology.MetricSpace.IsometricSMul
 public import Coarse.Topology.MetricSpace.QuasiGeodesic
 public import Coarse.Topology.MetricSpace.QuasiGeodesicStability
 public import Coarse.Topology.MetricSpace.QuasiHyperbolic
 public import Coarse.Topology.MetricSpace.QuasiIsometry
-public import Coarse.Topology.MetricSpace.QuasiIsometry.Examples
+public import Coarse.Topology.MetricSpace.QuasiIsometry.Floor
+public import Coarse.Topology.MetricSpace.SlimTriangles

@@ -32,7 +32,13 @@ reading it, is not listed.
   `IsCoarselyClose`, the set predicates are in `CoarseSpace`), API lemmas renamed or made public,
   Mathlib style applied
 - **Not copied**: `Coarse/Topology/CoarseSpace/Metric/QuasiIsometry.lean`, which relates the
-  library to quasi-isometries, is this project's own
+  library to quasi-isometries, is this project's own, and so is
+  `Coarse/Geometry/Group/SvarcMilnorCoarse.lean`
+- **Known differences from `CONVENTIONS.md`**, kept as copied (recorded 2026-11-30): `CoarseEquiv`
+  has a `CoeFun` instance only, not `FunLike`/`EquivLike` (§7); the metric instance of
+  `UniformlyControlledSMul` is in `Algebra/UniformlyControlledSMul.lean`, which therefore imports
+  `Metric/Basic.lean`; `Metric/SvarcMilnor.lean` holds the non-metric `mulOrbitCoarseEquiv` next
+  to its metric specialisation
 
 ### mathlib4 #44958
 
@@ -64,8 +70,9 @@ reading it, is not listed.
 - **Original authors**: Hang Lu Su, Katerina Hristova
 - **Copied**: `Mathlib/Topology/MetricSpace/Hyperbolic.lean`, to the same path under `Coarse/`
 - **Changes**: a local `attribute [grind =] Bornology.isBounded_univ` replaces the PR's edit to
-  `Mathlib/Topology/Bornology/Basic.lean`; our section "Slim triangles" is added at the end;
-  `isometry_subtypeVal` replaces the deprecated `isometry_subtype_coe`
+  `Mathlib/Topology/Bornology/Basic.lean`; `isometry_subtypeVal` replaces the deprecated
+  `isometry_subtype_coe`. Our section on slim triangles, added at the end of the copy until
+  2026-11-30, is now `Coarse/Topology/MetricSpace/SlimTriangles.lean`
 
 ### mathlib4 #44339
 
