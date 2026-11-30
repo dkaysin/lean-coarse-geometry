@@ -14,8 +14,8 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 A walk whose length is the distance between its endpoints is shortest between any two of its
 vertices. A map that moves adjacent vertices by at most `K` moves the endpoints of a walk by at
-most `K` times its length, and so, on a connected graph, any two vertices by at most `K` times
-their distance (the chain principle). In a connected locally finite graph, balls are finite.
+most `K` times its length, and so any two vertices joined by a walk by at most `K` times their
+distance (the chain principle). In a preconnected locally finite graph, balls are finite.
 
 ## Main statements
 
@@ -23,10 +23,10 @@ their distance (the chain principle). In a connected locally finite graph, balls
   vertices at positions `i ≤ j` are at distance `j - i`.
 * `SimpleGraph.Walk.dist_le_mul_length`: a map moving adjacent vertices by at most `K` moves the
   endpoints of a walk by at most `K` times its length.
-* `SimpleGraph.Connected.dist_le_mul_dist`: on a connected graph, such a map moves any two vertices
-  by at most `K` times their distance.
-* `SimpleGraph.Connected.finite_setOf_dist_le`: in a connected locally finite graph, balls are
-  finite.
+* `SimpleGraph.Reachable.dist_le_mul_dist`: such a map moves two vertices joined by a walk by at
+  most `K` times their distance.
+* `SimpleGraph.Preconnected.finite_setOf_dist_le`: in a preconnected locally finite graph, balls
+  are finite.
 
 ## Implementation notes
 
@@ -82,13 +82,13 @@ theorem _root_.SimpleGraph.Walk.dist_getVert_le_mul {V X : Type*} [PseudoMetricS
     SimpleGraph.Walk.drop_getVert, Nat.add_sub_cancel' hij,
     min_eq_left (by omega)] at h
 
-/-- On a connected graph, a map that moves adjacent vertices by at most `K` moves any two vertices
-by at most `K` times their distance. -/
-theorem _root_.SimpleGraph.Connected.dist_le_mul_dist {V X : Type*} [PseudoMetricSpace X]
-    {G : SimpleGraph V} (hG : G.Connected) {φ : V → X} {K : ℝ}
-    (hφ : ∀ u v, G.Adj u v → dist (φ u) (φ v) ≤ K) (u v : V) :
+/-- A map that moves adjacent vertices by at most `K` moves two vertices joined by a walk by at
+most `K` times their distance. -/
+theorem _root_.SimpleGraph.Reachable.dist_le_mul_dist {V X : Type*} [PseudoMetricSpace X]
+    {G : SimpleGraph V} {u v : V} (huv : G.Reachable u v) {φ : V → X} {K : ℝ}
+    (hφ : ∀ u v, G.Adj u v → dist (φ u) (φ v) ≤ K) :
     dist (φ u) (φ v) ≤ K * G.dist u v := by
-  obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist u v
+  obtain ⟨p, hp⟩ := huv.exists_walk_length_eq_dist
   rw [← hp]
   exact p.dist_le_mul_length hφ
 
@@ -98,12 +98,13 @@ namespace SimpleGraph
 
 variable {V : Type*} (G : SimpleGraph V)
 
-/-- In a connected locally finite graph, balls are finite. -/
-theorem Connected.finite_setOf_dist_le [G.LocallyFinite] (hG : G.Connected) (u : V) (r : ℕ) :
+/-- In a preconnected locally finite graph, balls are finite. -/
+theorem Preconnected.finite_setOf_dist_le [G.LocallyFinite] (hG : G.Preconnected) (u : V)
+    (r : ℕ) :
     {v | G.dist u v ≤ r}.Finite := by
   suffices h : ∀ r : ℕ, {v | ∃ p : G.Walk v u, p.length ≤ r}.Finite by
     refine (h r).subset fun v hv ↦ ?_
-    obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist v u
+    obtain ⟨p, hp⟩ := (hG v u).exists_walk_length_eq_dist
     exact ⟨p, hp ▸ G.dist_comm ▸ hv⟩
   intro r
   induction r with

@@ -185,30 +185,6 @@ theorem IsQuasiIsometry.comp {γ : Type*} [PseudoMetricSpace γ] {g : β → γ}
     obtain ⟨_, _, hg⟩ := hg
     exact ((hff'.comp_right g').comp_left hg.coarseLipschitzWith).trans hgg'
 
-namespace QuasiIsometric
-
-/-- Every pseudometric space is quasi-isometric to itself. -/
-@[refl]
-theorem refl (α : Type*) [PseudoMetricSpace α] : QuasiIsometric α α :=
-  have h := (isometry_id (α := α)).isQuasiIsometricEmbedding
-  ⟨id, h, id, h, .rfl, .rfl⟩
-
-/-- Being quasi-isometric is symmetric. -/
-@[symm]
-theorem symm (h : QuasiIsometric α β) : QuasiIsometric β α :=
-  let ⟨f, hf, g, hg, hgf, hfg⟩ := h
-  ⟨g, hg, f, hf, hfg, hgf⟩
-
-/-- Being quasi-isometric is transitive. -/
-@[trans]
-theorem trans {γ : Type*} [PseudoMetricSpace γ] (h₁ : QuasiIsometric α β)
-    (h₂ : QuasiIsometric β γ) : QuasiIsometric α γ :=
-  let ⟨_, hf⟩ := h₁
-  let ⟨_, hg⟩ := h₂
-  ⟨_, hg.comp hf⟩
-
-end QuasiIsometric
-
 /-! ### Quasi-dense range -/
 
 /-- A map `f` into a pseudometric space has **quasi-dense range** if there is a constant `c` such
@@ -242,14 +218,14 @@ lemma of_hasFiniteDist_comp_id (hf : IsQuasiIsometricEmbedding f)
   obtain ⟨D, hD⟩ := hfg
   replace hD : ∀ y, dist (f (g y)) y ≤ D := hD
   -- `dist (f (g y)) (f (g y'))` and `dist y y'` differ by at most `2 * D`.
-  have h₁ : CoarseLipschitzWith c (c * (2 * D + b)) g := fun y y' ↦ by
+  have h₁ : CoarseLipschitzWith c (c * (2 * D + b)) g := .of_dist_le fun y y' ↦ by
     have h := dist_triangle4 (f (g y)) y y' (f (g y'))
-    grw [hf.coarseAntilipschitzWith (g y) (g y'), h, hD y, dist_comm y', hD y']
+    grw [hf.coarseAntilipschitzWith.le_mul_dist (g y) (g y'), h, hD y, dist_comm y', hD y']
     push_cast
     exact le_of_eq (by ring)
-  have h₂ : CoarseAntilipschitzWith c (2 * D + b) g := fun y y' ↦ by
+  have h₂ : CoarseAntilipschitzWith c (2 * D + b) g := .of_le_mul_dist fun y y' ↦ by
     have h := dist_triangle4 y (f (g y)) (f (g y')) y'
-    grw [h, dist_comm y, hD y, hD y', hf.coarseLipschitzWith (g y) (g y')]
+    grw [h, dist_comm y, hD y, hD y', hf.coarseLipschitzWith.dist_le (g y) (g y')]
     push_cast
     exact le_of_eq (by ring)
   exact h₂.isQuasiIsometricEmbedding h₁
@@ -266,7 +242,7 @@ lemma hasFiniteDist_comp_id (hf : IsQuasiIsometricEmbedding f)
   -- `f (g (f x))` is within `D` of `f x`, so the lower bound puts `g (f x)` near `x`.
   refine ⟨c * D + c * b, fun x ↦ ?_⟩
   simp only [Function.comp_apply, id_eq]
-  grw [dist_comm, hf.coarseAntilipschitzWith x (g (f x)), dist_comm, hD (f x)]
+  grw [dist_comm, hf.coarseAntilipschitzWith.le_mul_dist x (g (f x)), dist_comm, hD (f x)]
   push_cast
   exact le_rfl
 
@@ -291,6 +267,11 @@ theorem isQuasiIsometry_iff_quasiDenseRange :
       · exact hf.hasFiniteDist_comp_id hfg
       · exact hfg
 
+/-- A surjective isometry is a quasi-isometry. -/
+theorem _root_.Isometry.isQuasiIsometry (hf : Isometry f) (hs : Function.Surjective f) :
+    IsQuasiIsometry f :=
+  isQuasiIsometry_iff_quasiDenseRange.2 ⟨hf.isQuasiIsometricEmbedding, hs.quasiDenseRange⟩
+
 /-- A surjective bilipschitz map is a quasi-isometry. -/
 theorem isQuasiIsometry_of_bilipschitz {K₁ K₂ : ℝ≥0} (hf₁ : AntilipschitzWith K₁ f)
     (hf₂ : LipschitzWith K₂ f) (hf : Function.Surjective f) : IsQuasiIsometry f :=
@@ -311,11 +292,34 @@ theorem CoarseLipschitzWith.isQuasiIsometry {g : β → α}
   obtain ⟨D', hD'⟩ := hfg
   simp only [Function.comp_apply, id_eq] at hD hD'
   -- `x` and `y` are within `D` of `g (f x)` and `g (f y)`, which `g` keeps close.
-  have hlower : CoarseAntilipschitzWith L₂ (C₂ + 2 * D) f := fun x y ↦ by
-    grw [dist_triangle4 x (g (f x)) (g (f y)) y, dist_comm x, hD x, hD y, hg (f x) (f y)]
+  have hlower : CoarseAntilipschitzWith L₂ (C₂ + 2 * D) f := .of_le_mul_dist fun x y ↦ by
+    grw [dist_triangle4 x (g (f x)) (g (f y)) y, dist_comm x, hD x, hD y, hg.dist_le (f x) (f y)]
     push_cast
     linarith
   exact isQuasiIsometry_iff_quasiDenseRange.2
     ⟨hlower.isQuasiIsometricEmbedding hf, D', fun y ↦ ⟨g y, hD' y⟩⟩
+
+namespace QuasiIsometric
+
+/-- Every pseudometric space is quasi-isometric to itself. -/
+@[refl]
+theorem refl (α : Type*) [PseudoMetricSpace α] : QuasiIsometric α α :=
+  ⟨id, isometry_id.isQuasiIsometry Function.surjective_id⟩
+
+/-- Being quasi-isometric is symmetric. -/
+@[symm]
+theorem symm (h : QuasiIsometric α β) : QuasiIsometric β α :=
+  let ⟨f, hf, g, hg, hgf, hfg⟩ := h
+  ⟨g, hg, f, hf, hfg, hgf⟩
+
+/-- Being quasi-isometric is transitive. -/
+@[trans]
+theorem trans {γ : Type*} [PseudoMetricSpace γ] (h₁ : QuasiIsometric α β)
+    (h₂ : QuasiIsometric β γ) : QuasiIsometric α γ :=
+  let ⟨_, hf⟩ := h₁
+  let ⟨_, hg⟩ := h₂
+  ⟨_, hg.comp hf⟩
+
+end QuasiIsometric
 
 end Metric

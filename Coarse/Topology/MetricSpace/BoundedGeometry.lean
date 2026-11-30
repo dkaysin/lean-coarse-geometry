@@ -93,7 +93,7 @@ theorem CoarseLipschitzWith.exists_lipschitzWith [DiscreteUniformity X] {L C : �
   have hC : (C : ℝ) ≤ C / ε * dist x y := by
     calc (C : ℝ) = C / ε * ε := by field_simp
       _ ≤ C / ε * dist x y := by gcongr; exact h x y hxy
-  have := hf x y
+  have := hf.dist_le x y
   rw [Real.coe_toNNReal _ (by positivity), add_mul]
   linarith
 
@@ -111,7 +111,7 @@ theorem CoarseAntilipschitzWith.exists_antilipschitzWith [DiscreteUniformity Y] 
   have hC : (C : ℝ) ≤ C / ε * dist (f x) (f y) := by
     calc (C : ℝ) = C / ε * ε := by field_simp
       _ ≤ C / ε * dist (f x) (f y) := by gcongr; exact h _ _ (hinj.ne hxy)
-  have := hf x y
+  have := hf.le_mul_dist x y
   rw [Real.coe_toNNReal _ (by positivity), add_mul]
   linarith
 

@@ -53,17 +53,9 @@ theorem IsHyperbolicWith.isHyperbolic [Finite ι] {P : Generators G ι} {δ : �
     (h : P.IsHyperbolicWith δ) : Group.IsHyperbolic G := by
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin ι
   set Q := P.reindex e.symm.surjective
-  -- Each generator of one family is a generator of the other, so the word lengths agree.
-  have h₁ (i : ι) : Q.wordLength (P.val i) ≤ 1 := by
-    simpa [Q] using Q.wordLength_wordProd_le [(e i, true)]
-  have h₂ (i : Fin n) : P.wordLength (Q.val i) ≤ 1 := by
-    simpa [Q] using P.wordLength_wordProd_le [(e.symm i, true)]
-  have hQP (g : G) : Q.wordLength g = P.wordLength g :=
-    le_antisymm (by simpa using P.wordLength_le_mul_wordLength Q h₁ g)
-      (by simpa using Q.wordLength_le_mul_wordLength P h₂ g)
   refine ⟨n, Q, δ, (isHyperbolicWith_iff_withWordMetric Q).2 ?_⟩
   exact ((isHyperbolicWith_iff_withWordMetric P).1 h).of_isometry (f := WithWordMetric.congr Q P)
-    (Isometry.of_dist_eq fun x y ↦ by simp [WithWordMetric.dist_eq, hQP])
+    (Isometry.of_dist_eq fun x y ↦ by simp [WithWordMetric.dist_eq, Q])
 
 /-- A group is hyperbolic if and only if its word metric for a given finite generating family
 `P` is `δ`-hyperbolic for some `δ`. -/

@@ -13,7 +13,8 @@ import Coarse.Geometry.Group.CayleyGraphMetric
 import Coarse.Geometry.Group.CayleySimpleGraph
 import Coarse.Geometry.Group.Hyperbolic
 import Coarse.Geometry.Group.HyperbolicGenerators
-import Coarse.Geometry.Group.SvarcMilnor
+import Coarse.Geometry.Group.SvarcMilnor.Corollaries
+import Coarse.Geometry.Group.SvarcMilnor.Int
 import Coarse.Geometry.Group.SvarcMilnorCoarse
 import Coarse.Geometry.Group.WithWordMetric
 import Mathlib.Geometry.Group.WordMetric
@@ -228,10 +229,11 @@ attribute [blueprint "Group.Generators.finite_setOf_wordLength_le" (latexEnv := 
 
 /-! ## Coarsely geodesic spaces and quasi-geodesics
 
-Blueprint nodes for `Coarse/Combinatorics/SimpleGraph/Metric.lean`,
+Blueprint nodes for `Coarse/Combinatorics/SimpleGraph/{Metric, WithDist}.lean`,
 `Coarse/Topology/MetricSpace/{CoarselyGeodesic, QuasiGeodesic}.lean`,
-`Coarse/Analysis/Normed/Module/CoarselyGeodesic.lean` and the word-metric instance in
-`Coarse/Geometry/Group/WordMetricBounds.lean` (milestone M3).
+`Coarse/Analysis/Normed/Module/CoarselyGeodesic.lean`, the word-metric instance in
+`Coarse/Geometry/Group/WordMetricBounds.lean` and `Coarse/Geometry/Group/CayleyGraphMetric.lean`
+(milestone M3).
 -/
 
 attribute [blueprint "Metric.ripsGraph"
@@ -265,14 +267,43 @@ attribute [blueprint "SimpleGraph.Walk.dist_le_mul_length" (latexEnv := "lemma")
   (statement := /-- If a map $\varphi$ from the vertices of a graph to a pseudometric space moves
     adjacent vertices by at most $K$, then $d(\varphi(u), \varphi(v)) \le K n$ for every walk of
     length $n$ from $u$ to $v$. More generally, $d(\varphi(x_i), \varphi(x_j)) \le K (j - i)$ for
-    the vertices $x_i, x_j$ at positions $i \le j$ of a walk. On a connected graph, it follows
-    that $d(\varphi(u), \varphi(v)) \le K\,d_\Gamma(u, v)$ for the graph distance $d_\Gamma$ (the
-    chain principle). -/)
+    the vertices $x_i, x_j$ at positions $i \le j$ of a walk. For vertices $u, v$ joined by a
+    walk, it follows that $d(\varphi(u), \varphi(v)) \le K\,d_\Gamma(u, v)$ for the graph distance
+    $d_\Gamma$ (the chain principle). -/)
   (proof := /-- Induction on the walk, with the triangle inequality at each step. For positions
     $i \le j$, apply this to the subwalk from $x_i$ to $x_j$. For the graph distance, apply it to
     a shortest walk. -/)]
   SimpleGraph.Walk.dist_le_mul_length
-  SimpleGraph.Walk.dist_getVert_le_mul SimpleGraph.Connected.dist_le_mul_dist
+  SimpleGraph.Walk.dist_getVert_le_mul SimpleGraph.Reachable.dist_le_mul_dist
+
+attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
+  (statement := /-- Let $\Gamma$ be a graph in which any two vertices are joined by a walk
+    (\emph{preconnected}, in Mathlib's terms). The graph distance $d_\Gamma(u, v)$, the least
+    length of a walk from $u$ to $v$, is a metric on its vertices. In Lean the metric lives on a
+    copy \texttt{G.WithDist} of the vertex set, as the word metric lives on
+    \texttt{P.WithWordMetric}. The graph metric is $(1, 1, 0)$-coarsely geodesic, and an
+    isomorphism of graphs is an isometry of their graph metrics. If $\Gamma$ is also locally
+    finite, its balls are finite. -/)
+  (proof := /-- The graph distance is symmetric, vanishes exactly on the diagonal of a preconnected
+    graph, and satisfies the triangle inequality by concatenating walks. A shortest walk from $u$
+    to $v$ is a $1$-chain with $d_\Gamma(u, v)$ steps, and an isomorphism maps walks to walks of
+    the same length. A ball of radius $r + 1$ lies in the union of the ball of radius $r$ with the
+    neighbourhoods of its vertices, which is finite by induction. -/)]
+  SimpleGraph.WithDist SimpleGraph.WithDist.instMetricSpace
+  SimpleGraph.WithDist.isCoarselyGeodesicSpaceWith SimpleGraph.Iso.isometry_withDist
+  SimpleGraph.Preconnected.finite_setOf_dist_le
+
+attribute [blueprint "Group.Generators.isometry_toWithDist_cayleySimpleGraph"
+  (latexEnv := "lemma")
+  (title := /-- The Cayley graph metric is the word metric -/)
+  (statement := /-- The Cayley graph of a generating family $P$ is connected, and the identity of
+    the group is an isometry from the word metric of $P$ to the graph metric of the Cayley
+    graph. -/)
+  (proof := /-- The Cayley graph of a generating set is connected (Mathlib's
+    \texttt{SimpleGraph.connected\_mulCayley\_iff}). The distances agree by
+    Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}. -/)]
+  Group.Generators.isometry_toWithDist_cayleySimpleGraph
+  Group.Generators.connected_cayleySimpleGraph
 
 attribute [blueprint "Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le"
   (latexEnv := "lemma")
@@ -372,8 +403,8 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
 /-! ## The Švarc–Milnor lemma
 
 Blueprint nodes for milestone M4, in `Coarse/Topology/Bornology/MetricallyProperSMul.lean` and
-`Coarse/Geometry/Group/SvarcMilnor.lean`: the hypotheses on the action, the lemma and its
-corollaries.
+`Coarse/Geometry/Group/{SvarcMilnor, SvarcMilnor/Corollaries, SvarcMilnor/Int}.lean`: the
+hypotheses on the action, the lemma and its corollaries.
 -/
 
 /-! ### Hypotheses on the action
@@ -441,7 +472,7 @@ attribute [blueprint "Group.Generators.WithWordMetric.isMetricallyProperSMul" (l
 
 /-! ### The lemma
 
-Nodes in `Coarse/Geometry/Group/SvarcMilnor.lean`.
+Nodes in `Coarse/Geometry/Group/{SvarcMilnor, SvarcMilnor/Corollaries}.lean`.
 -/
 
 attribute [blueprint "Group.fg_of_isCoboundedSMul"
@@ -522,7 +553,7 @@ attribute [blueprint "Group.fg_of_properlyDiscontinuousSMul" (latexEnv := "corol
 
 /-! ### Corollaries
 
-Nodes in `Coarse/Geometry/Group/{WordMetricBounds, SvarcMilnor}.lean`.
+Nodes in `Coarse/Geometry/Group/{WordMetricBounds, SvarcMilnor/Corollaries, SvarcMilnor/Int}.lean`.
 -/
 
 attribute [blueprint "Group.Generators.WithWordMetric.isQuasiIsometry_congr"
@@ -984,10 +1015,9 @@ attribute [blueprint "Group.Generators.isHyperbolic_iff"
 
 /-! ## Schreier graphs and ends
 
-Blueprint nodes for milestone M10, in `Coarse/Combinatorics/SimpleGraph/{WithDist, Ends/NumEnds,
-Ends/AlmostConst}.lean`, `Coarse/Combinatorics/Quiver/{SchreierGraph, SchreierGraph/Metric,
-SchreierGraph/Ends, OrbitDiagram, ConjDiagram}.lean` and
-`Coarse/Geometry/Group/CayleyGraphMetric.lean`.
+Blueprint nodes for milestone M10, in `Coarse/Combinatorics/SimpleGraph/Ends/{NumEnds,
+AlmostConst}.lean` and `Coarse/Combinatorics/Quiver/{SchreierGraph, SchreierGraph/Metric,
+SchreierGraph/Ends, OrbitDiagram, ConjDiagram}.lean`.
 -/
 
 attribute [blueprint "Quiver.SchreierGraph.toSimpleGraph"
@@ -1038,8 +1068,9 @@ attribute [blueprint "Quiver.orbitDiagramIso" (latexEnv := "theorem")
     the cosets of the stabiliser. It is equivariant: it takes $h \cdot (g \cdot u)$ to
     $h g \operatorname{Stab}(u)$. An equivariant bijection takes the arrow labelled $s$ from $x$ to
     $\iota(s) \cdot x$ to the arrow labelled $s$ from its image to $\iota(s) \cdot$ its image,
-    and its inverse does the same; so it preserves adjacency in both directions. -/)]
-  Quiver.orbitDiagramIso
+    and its inverse does the same; so it is an isomorphism of the simple graphs of the Schreier
+    graphs. -/)]
+  Quiver.orbitDiagramIso Quiver.SchreierGraph.isoOfEquiv
 
 attribute [blueprint "Quiver.ConjDiagram"
   (title := /-- Conjugacy diagram, cf.\ Naianzin--Arutyunov Def.~1.1 -/)
@@ -1082,21 +1113,10 @@ attribute [blueprint "SimpleGraph.numEnds_eq_card_end"
     components. -/)]
   SimpleGraph.numEnds_eq_card_end
 
-attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
-  (statement := /-- The vertices of a connected graph $\Gamma$, with the graph distance
-    $d_\Gamma(u, v)$, the least length of a walk from $u$ to $v$, form a metric space. In Lean the
-    metric lives on a copy \texttt{G.WithDist} of the vertex set, as the word metric lives on
-    \texttt{P.WithWordMetric}. If $\Gamma$ is also locally finite, its balls are finite. -/)
-  (proof := /-- The graph distance is symmetric, vanishes exactly on the diagonal of a connected
-    graph, and satisfies the triangle inequality by concatenating walks. A ball of radius $r + 1$
-    lies in the union of the ball of radius $r$ with the neighbourhoods of its vertices, which is
-    finite by induction. -/)]
-  SimpleGraph.WithDist SimpleGraph.WithDist.instMetricSpace
-  SimpleGraph.Connected.finite_setOf_dist_le
-
 attribute [blueprint "SimpleGraph.numEnds_eq_of_isQuasiIsometry"
   (title := /-- Invariance of the number of ends, cf.\ Dru\c{t}u--Kapovich Lem.~9.5 -/)
-  (statement := /-- Connected locally finite graphs whose graph metrics are quasi-isometric have
+  (statement := /-- Preconnected locally finite graphs whose graph metrics are quasi-isometric have
+    the same number of ends. In particular, isomorphic preconnected locally finite graphs have
     the same number of ends. -/)
   (proof := /-- Let $f \colon \Gamma \to \Lambda$ be a quasi-isometry with quasi-inverse $g$. On
     vertices, $f$ and $g$ move adjacent vertices at most $C$ apart, and $g \circ f$ and $f \circ g$
@@ -1114,16 +1134,17 @@ attribute [blueprint "SimpleGraph.numEnds_eq_of_isQuasiIsometry"
     since the fibres of $f$ lie in balls of radius $A$ about the points of $g(\Lambda)$. This gives
     an injection from the infinite components of the complement of $K$ into those of the
     complement of $L$. This is the argument of Dru\c{t}u and Kapovich's Lemma 9.5 for graphs. -/)]
-  SimpleGraph.numEnds_eq_of_isQuasiIsometry
+  SimpleGraph.numEnds_eq_of_isQuasiIsometry SimpleGraph.Iso.numEnds_eq
 
 attribute [blueprint "Quiver.SchreierGraph.isQuasiIsometry_congr" (latexEnv := "lemma")
   (title := /-- Change of generators for Schreier graphs -/)
   (statement := /-- Let $M$ act on $V$, and let $\iota \colon S \to M$ and $\kappa \colon T \to M$
-    be finite families that generate $M$, with connected Schreier graphs. The identity of $V$ is a
-    quasi-isometry from the graph metric of the Schreier graph of $\iota$ to that of $\kappa$. -/)
-  (proof := /-- In a connected Schreier graph, each element of the subgroup generated by the labels
-    moves every vertex by a bounded distance, by induction on the generated subgroup and the
-    triangle inequality. Each $\iota(s)$ lies in the group generated by $\kappa$, and $S$ is
+    be finite families, each of which lies in the subgroup generated by the other, with
+    preconnected Schreier graphs. The identity of $V$ is a quasi-isometry from the graph metric of
+    the Schreier graph of $\iota$ to that of $\kappa$. -/)
+  (proof := /-- In a preconnected Schreier graph, each element of the subgroup generated by the
+    labels moves every vertex by a bounded distance, by induction on the generated subgroup and
+    the triangle inequality. Each $\iota(s)$ lies in the group generated by $\kappa$, and $S$ is
     finite, so the vertices of an edge for $\iota$ are at distance at most some $A$ for $\kappa$,
     and conversely with some $B$. By the chain principle
     (Lemma~\ref{SimpleGraph.Walk.dist_le_mul_length}) the identity is Lipschitz in both
@@ -1143,17 +1164,6 @@ attribute [blueprint "Quiver.SchreierGraph.numEnds_quotient_eq"
     ends of the pair $(G, H)$ as that of the coset graph and obtains its independence from the
     generators through the cohomology of the end; this proof is combinatorial. -/)]
   Quiver.SchreierGraph.numEnds_quotient_eq
-
-attribute [blueprint "Group.Generators.isometry_toWithDist_cayleySimpleGraph"
-  (latexEnv := "lemma")
-  (title := /-- The Cayley graph metric is the word metric -/)
-  (statement := /-- The Cayley graph of a generating family $P$ is connected, and the identity of
-    the group is an isometry from the word metric of $P$ to the graph metric of the Cayley
-    graph. -/)
-  (proof := /-- A word for $g^{-1} h$ gives a walk from $g$ to $h$. The distances agree by
-    Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}. -/)]
-  Group.Generators.isometry_toWithDist_cayleySimpleGraph
-  Group.Generators.connected_cayleySimpleGraph
 
 attribute [blueprint "SimpleGraph.almostConst"
   (title := /-- Almost constant functions -/)

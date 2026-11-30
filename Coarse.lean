@@ -21,6 +21,8 @@ public import Coarse.Geometry.Group.Hyperbolic
 public import Coarse.Geometry.Group.HyperbolicGenerators
 public import Coarse.Geometry.Group.ReducedWord
 public import Coarse.Geometry.Group.SvarcMilnor
+public import Coarse.Geometry.Group.SvarcMilnor.Corollaries
+public import Coarse.Geometry.Group.SvarcMilnor.Int
 public import Coarse.Geometry.Group.SvarcMilnorCoarse
 public import Coarse.Geometry.Group.WithWordMetric
 public import Coarse.Geometry.Group.WordMetricBounds

@@ -70,7 +70,18 @@ theorem coarseAntilipschitzWith_iff_inv_mul_sub_le (hL : L ≠ 0) :
   simp only [CoarseAntilipschitzWith, NNReal.coe_mul, sub_le_iff_le_add, inv_mul_le_iff₀ hL',
     mul_add]
 
+/-- A map satisfying `dist x y ≤ L * dist (f x) (f y) + C` for all `x` and `y` is
+`(L, C)`-coarse antilipschitz. -/
+theorem CoarseAntilipschitzWith.of_le_mul_dist (h : ∀ x y, dist x y ≤ L * dist (f x) (f y) + C) :
+    CoarseAntilipschitzWith L C f :=
+  h
+
 namespace CoarseAntilipschitzWith
+
+/-- The bound of an `(L, C)`-coarse antilipschitz map. -/
+theorem le_mul_dist (hf : CoarseAntilipschitzWith L C f) (x y : α) :
+    dist x y ≤ L * dist (f x) (f y) + C :=
+  hf x y
 
 /-- An `(L, C)`-coarse antilipschitz map is `(L', C')`-coarse antilipschitz for `L ≤ L'` and
 `C ≤ C'`. -/
@@ -88,5 +99,6 @@ protected theorem comp (hg : CoarseAntilipschitzWith L₂ C₂ g)
   linarith
 
 end CoarseAntilipschitzWith
+
 
 end Metric

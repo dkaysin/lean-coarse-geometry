@@ -126,7 +126,7 @@ theorem IsQuasiIsometricEmbedding.isQuasiHyperbolic (hf : IsQuasiIsometricEmbedd
   rw [← Set.image_union] at hq'
   obtain ⟨q, hq, rfl⟩ := hq'
   refine ⟨q, hq, ?_⟩
-  have := hf.coarseAntilipschitzWith p q
+  have := hf.coarseAntilipschitzWith.le_mul_dist p q
   push_cast at this
   nlinarith [c₀.coe_nonneg]
 

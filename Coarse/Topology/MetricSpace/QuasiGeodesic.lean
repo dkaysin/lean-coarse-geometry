@@ -88,9 +88,11 @@ theorem isQuasiGeodesicWith_iff {c b : ℝ≥0} {γ : ℝ → X} {t t' : ℝ} {x
     IsQuasiGeodesicWith c b γ t t' x x' ↔ t ≤ t' ∧ γ t = x ∧ γ t' = x' ∧
       IsQuasiIsometricEmbeddingWith c b ((Set.Icc t t').domRestrict γ) :=
   ⟨fun ⟨hle, hl, hr, h₁, h₂⟩ ↦
-    ⟨hle, hl, hr, fun s s' ↦ h₁ s s.prop s' s'.prop, fun s s' ↦ h₂ s s.prop s' s'.prop⟩,
+    ⟨hle, hl, hr, .of_dist_le fun s s' ↦ h₁ s s.prop s' s'.prop,
+      .of_le_mul_dist fun s s' ↦ h₂ s s.prop s' s'.prop⟩,
    fun ⟨hle, hl, hr, h₁, h₂⟩ ↦
-    ⟨hle, hl, hr, fun s hs s' hs' ↦ h₁ ⟨s, hs⟩ ⟨s', hs'⟩, fun s hs s' hs' ↦ h₂ ⟨s, hs⟩ ⟨s', hs'⟩⟩⟩
+    ⟨hle, hl, hr, fun s hs s' hs' ↦ h₁.dist_le ⟨s, hs⟩ ⟨s', hs'⟩,
+      fun s hs s' hs' ↦ h₂.le_mul_dist ⟨s, hs⟩ ⟨s', hs'⟩⟩⟩
 
 /-- A set `s` is a **`(c, b)`-quasi-geodesic segment** from `x` to `x'` if it is the image of a
 `(c, b)`-quasi-geodesic from `x` to `x'`. -/
@@ -197,7 +199,8 @@ theorem IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le {c b r δ : ℝ≥0}
 theorem IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpace {c b : ℝ≥0}
     (h : IsQuasiGeodesicSpaceWith X c b) : IsCoarselyGeodesicSpace X :=
   -- Sample a quasi-geodesic at parameters at most `1` apart.
-  have h' : IsCoarselyGeodesicSpaceWith X (c + b) c (c * b + 1) := fun x x' ↦ by
+  have h' : IsCoarselyGeodesicSpaceWith X (c + b) c (c * b + 1) :=
+    isCoarselyGeodesicSpaceWith_iff.2 fun x x' ↦ by
     obtain ⟨γ, t, t', hγ⟩ := h x x'
     simpa using hγ.exists_ripsGraph_walk_length_le (r := c + b) one_pos (by simp)
   h'.isCoarselyGeodesicSpace
@@ -205,7 +208,7 @@ theorem IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpace {c b : ℝ≥0}
 /-- A geodesic space is `(r, r⁻¹, 1)`-coarsely geodesic for every `r > 0`. -/
 theorem IsGeodesicSpace.isCoarselyGeodesicSpaceWith (X : Type*) [PseudoMetricSpace X]
     [IsGeodesicSpace X] {r : ℝ≥0} (hr : 0 < r) : IsCoarselyGeodesicSpaceWith X r r⁻¹ 1 :=
-  fun x x' ↦ by
+  isCoarselyGeodesicSpaceWith_iff.2 fun x x' ↦ by
     -- Sample a geodesic at parameters at most `r` apart.
     obtain ⟨γ, t, t', hγ⟩ := exists_isGeodesic x x'
     simpa using hγ.isQuasiGeodesicWith.exists_ripsGraph_walk_length_le (r := r) hr (by simp)
@@ -219,7 +222,7 @@ theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace {r L C : ℝ≥0}
     (h : IsCoarselyGeodesicSpaceWith X r L C) : IsQuasiGeodesicSpace X := by
   refine ⟨max (max r L) 1, max r (C + 1), fun x x' ↦ ?_⟩
   -- Take a shortest chain `x = x₀, …, xₙ = x'` and the step function `s ↦ x_⌊s⌋₊` on `[0, n]`.
-  obtain ⟨q, -⟩ := h x x'
+  obtain ⟨q, -⟩ := h.exists_walk x x'
   obtain ⟨p, hp⟩ := q.reachable.exists_walk_length_eq_dist
   -- On indices, `dist xᵢ xⱼ ≤ r * |i - j|`, and `|i - j|`, the Rips-graph distance between `xᵢ`
   -- and `xⱼ` since the chain is shortest, is at most `L * dist xᵢ xⱼ + C`.
@@ -233,14 +236,14 @@ theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace {r L C : ℝ≥0}
     rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (Nat.cast_le.2 hij)), ← Nat.cast_sub hij]
     refine ⟨p.dist_getVert_le_mul (φ := id)
       (fun _ _ (hadj : (ripsGraph X r).Adj _ _) ↦ hadj.2) hij hj, ?_⟩
-    obtain ⟨q, hq⟩ := h (p.getVert i) (p.getVert j)
+    obtain ⟨q, hq⟩ := h.exists_walk (p.getVert i) (p.getVert j)
     rw [← p.dist_getVert_of_length_eq_dist hp hij hj]
     exact (Nat.cast_le.2 (SimpleGraph.dist_le q)).trans hq
   -- On parameters `s, s' ≥ 0`, `|⌊s⌋₊ - ⌊s'⌋₊|` and `|s - s'|` differ by at most `1`.
   have hfl {s s' : ℝ} (hs : 0 ≤ s) (hs' : 0 ≤ s') :
       |(⌊s⌋₊ : ℝ) - ⌊s'⌋₊| ≤ |s - s'| + 1 ∧ |s - s'| ≤ |(⌊s⌋₊ : ℝ) - ⌊s'⌋₊| + 1 := by
-    have h₁ := isQuasiIsometricEmbeddingWith_intFloor.coarseLipschitzWith s s'
-    have h₂ := isQuasiIsometricEmbeddingWith_intFloor.coarseAntilipschitzWith s s'
+    have h₁ := isQuasiIsometricEmbeddingWith_intFloor.coarseLipschitzWith.dist_le s s'
+    have h₂ := isQuasiIsometricEmbeddingWith_intFloor.coarseAntilipschitzWith.le_mul_dist s s'
     simp only [Int.dist_eq, Real.dist_eq, ← natCast_floor_eq_intCast_floor hs,
       ← natCast_floor_eq_intCast_floor hs', NNReal.coe_one, one_mul, mul_one] at h₁ h₂
     exact ⟨h₁, h₂⟩
@@ -248,13 +251,14 @@ theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace {r L C : ℝ≥0}
   -- On `[0, n]` the step function is `(r, r)`-coarse Lipschitz and `(L, C + 1)`-coarse
   -- antilipschitz.
   set γ : ℝ → X := fun s ↦ p.getVert ⌊s⌋₊ with hγdef
-  have h₁ : CoarseLipschitzWith r r ((Set.Icc (0 : ℝ) p.length).domRestrict γ) := fun s s' ↦ by
+  have h₁ : CoarseLipschitzWith r r ((Set.Icc (0 : ℝ) p.length).domRestrict γ) :=
+      .of_dist_le fun s s' ↦ by
     calc dist (p.getVert ⌊(s : ℝ)⌋₊) (p.getVert ⌊(s' : ℝ)⌋₊)
         ≤ r * |(⌊(s : ℝ)⌋₊ : ℝ) - ⌊(s' : ℝ)⌋₊| := (hidx _ _ (hγ s.prop) (hγ s'.prop)).1
       _ ≤ r * (|(s : ℝ) - s'| + 1) := by gcongr; exact (hfl s.prop.1 s'.prop.1).1
       _ = r * dist s s' + r := by rw [Subtype.dist_eq, Real.dist_eq]; ring
   have h₂ : CoarseAntilipschitzWith L (C + 1) ((Set.Icc (0 : ℝ) p.length).domRestrict γ) :=
-    fun s s' ↦ by
+    .of_le_mul_dist fun s s' ↦ by
       have hd := (hidx _ _ (hγ s.prop) (hγ s'.prop)).2
       have hs := (hfl s.prop.1 s'.prop.1).2
       rw [Subtype.dist_eq, Real.dist_eq]

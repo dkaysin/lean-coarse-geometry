@@ -5,6 +5,7 @@ Authors: Dmitry Kaysin
 -/
 module
 
+public import Coarse.Combinatorics.SimpleGraph.Cayley
 public import Coarse.Combinatorics.SimpleGraph.WithDist
 public import Coarse.Geometry.Group.CayleySimpleGraph
 public import Coarse.Geometry.Group.WithWordMetric
@@ -34,14 +35,11 @@ namespace Group.Generators
 variable {G ι : Type*} [Group G] (P : Generators G ι)
 
 /-- The Cayley graph of a generating family is connected. -/
-theorem connected_cayleySimpleGraph : P.cayleySimpleGraph.Connected := by
-  refine ⟨fun g h ↦ ?_⟩
-  -- A word for `g⁻¹ * h` gives a walk from `g` to `h`.
-  obtain ⟨l, hl⟩ := P.wordProd_surjective (g⁻¹ * h)
-  obtain ⟨p, -⟩ := P.exists_walk_of_word g l
-  exact ⟨p.copy rfl (by rw [hl, mul_inv_cancel_left])⟩
+@[to_additive /-- The Cayley graph of an additive generating family is connected. -/]
+theorem connected_cayleySimpleGraph : P.cayleySimpleGraph.Connected :=
+  (SimpleGraph.connected_mulCayley_iff (Set.range P.val)).2 P.closure_eq_top
 
-instance : Fact P.cayleySimpleGraph.Connected := ⟨P.connected_cayleySimpleGraph⟩
+instance : Fact P.cayleySimpleGraph.Preconnected := ⟨P.connected_cayleySimpleGraph.preconnected⟩
 
 /-- The word metric of `P` is the graph metric of its Cayley graph: the identity of the group is
 an isometry from `P.WithWordMetric` to `P.cayleySimpleGraph.WithDist`. -/

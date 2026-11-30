@@ -30,7 +30,8 @@ reading it, is not listed.
 - **Changes**: ported from Mathlib `v4.26.0` to the pinned revision and to the module system;
   names moved out of the root namespace (`Coarse` is `IsCoarseMap`, `IsClose` is
   `IsCoarselyClose`, the set predicates are in `CoarseSpace`), API lemmas renamed or made public,
-  Mathlib style applied
+  Mathlib style applied; `Topology/MetricSpace/IsometricSMul.lean` also holds our instance
+  `Subgroup.isIsometricSMul`
 - **Not copied**: `Coarse/Topology/CoarseSpace/Metric/QuasiIsometry.lean`, which relates the
   library to quasi-isometries, is this project's own, and so is
   `Coarse/Geometry/Group/SvarcMilnorCoarse.lean`

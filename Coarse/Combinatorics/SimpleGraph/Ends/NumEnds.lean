@@ -28,6 +28,7 @@ metrics are quasi-isometric have the same number of ends.
   is the number of Mathlib's ends.
 * `SimpleGraph.numEnds_eq_of_isQuasiIsometry`: invariance of the number of ends under
   quasi-isometries of the graph metrics.
+* `SimpleGraph.Iso.numEnds_eq`: isomorphic graphs have the same number of ends.
 
 ## Implementation notes
 
@@ -157,11 +158,11 @@ theorem exists_infinite_hom_eq [G.LocallyFinite] [Fact G.Preconnected] {K : Set 
 
 /-- In a connected locally finite graph, the vertices within distance `r` of the image of a finite
 set form a finite set. -/
-private lemma exists_finset_dist_le {X : Type*} [G.LocallyFinite] (hG : G.Connected)
+private lemma exists_finset_dist_le {X : Type*} [G.LocallyFinite] (hG : G.Preconnected)
     (A : Finset X) (f : X → V) (r : ℕ) :
     ∃ B : Finset V, ∀ v, v ∈ B ↔ ∃ a ∈ A, G.dist (f a) v ≤ r := by
   have hB : {v | ∃ a ∈ A, G.dist (f a) v ≤ r}.Finite :=
-    (A.finite_toSet.biUnion fun a _ ↦ Connected.finite_setOf_dist_le G hG (f a) r).subset
+    (A.finite_toSet.biUnion fun a _ ↦ Preconnected.finite_setOf_dist_le G hG (f a) r).subset
       fun v ⟨a, ha, hv⟩ ↦ Set.mem_biUnion ha hv
   exact ⟨hB.toFinset, fun v ↦ hB.mem_toFinset⟩
 
@@ -184,14 +185,14 @@ private lemma ComponentCompl.eq_of_mem {K : Set V} {C D : G.ComponentCompl K} {x
 /-- A map moving adjacent vertices at most `C` apart, whose `C`-neighbourhood of the image of the
 complement of `A` avoids `B`, induces a map of the components of the complements. -/
 private lemma exists_componentCompl_map {H : SimpleGraph W} {f : V → W} {C : ℕ}
-    (hH : H.Connected) (hf : ∀ ⦃x y⦄, G.Adj x y → H.dist (f x) (f y) ≤ C) {A : Set V}
+    (hH : H.Preconnected) (hf : ∀ ⦃x y⦄, G.Adj x y → H.dist (f x) (f y) ≤ C) {A : Set V}
     {B : Set W} (hAB : ∀ ⦃x⦄, x ∉ A → ∀ ⦃w⦄, H.dist (f x) w ≤ C → w ∉ B) :
     ∃ Φ : G.ComponentCompl A → H.ComponentCompl B, ∀ D : G.ComponentCompl A, ∀ x ∈ D,
       f x ∈ Φ D := by
   classical
   refine ⟨ComponentCompl.lift (fun x hx ↦ H.componentComplMk (hAB hx (w := f x) (by simp)))
     fun x y hx hy hxy ↦ ?_, ?_⟩
-  · obtain ⟨p, hp⟩ := hH.exists_walk_length_eq_dist (f x) (f y)
+  · obtain ⟨p, hp⟩ := (hH (f x) (f y)).exists_walk_length_eq_dist
     exact componentComplMk_eq_of_walk H p fun w hw ↦ hAB hx <|
       (dist_le (p.takeUntil w hw)).trans <| (p.length_takeUntil_le_length hw).trans (hp ▸ hf hxy)
   · rintro D x ⟨hx, rfl⟩
@@ -199,13 +200,13 @@ private lemma exists_componentCompl_map {H : SimpleGraph W} {f : V → W} {C : �
 
 /-- One half of `numEnds_eq_of_isQuasiIsometry`, for maps of vertices. -/
 private lemma numEnds_le_of_coarse {H : SimpleGraph W} [G.LocallyFinite] [H.LocallyFinite]
-    (hG : G.Connected) (hH : H.Connected) {f : V → W} {g : W → V} {C A : ℕ}
+    (hG : G.Preconnected) (hH : H.Preconnected) {f : V → W} {g : W → V} {C A : ℕ}
     (hf : ∀ x y, H.dist (f x) (f y) ≤ C * G.dist x y + C)
     (hg : ∀ x y, G.dist (g x) (g y) ≤ C * H.dist x y + C)
     (hgf : ∀ x, G.dist (g (f x)) x ≤ A) (hfg : ∀ y, H.dist (f (g y)) y ≤ A) :
     G.numEnds ≤ H.numEnds := by
   classical
-  have : Fact G.Preconnected := ⟨hG.preconnected⟩
+  have : Fact G.Preconnected := ⟨hG⟩
   refine iSup_le fun K ↦ ?_
   -- Adjacent vertices go at most `2 * C` apart, and points `2 * C` apart at most `M + C` apart
   have hf₁ : ∀ ⦃x y⦄, G.Adj x y → H.dist (f x) (f y) ≤ 2 * C := fun x y h ↦ by
@@ -227,7 +228,7 @@ private lemma numEnds_le_of_coarse {H : SimpleGraph W} [G.LocallyFinite] [H.Loca
   -- `K₁` contains the `A`-neighbourhood of `K`
   have hK : ∀ ⦃k x⦄, k ∈ K → G.dist k x ≤ A → x ∈ K₁ := fun k x hk hx ↦
     (hK₁ x).2 ⟨f k, (hL _).2 ⟨k, hk, by simp⟩, by
-      have := hG.dist_triangle (u := g (f k)) (v := k) (w := x)
+      have := (hG (g (f k)) k).dist_triangle_left x
       have := hgf k
       omega⟩
   have hKK₁ : (K : Set V) ⊆ K₁ := fun k hk ↦ hK hk (by simp)
@@ -235,7 +236,7 @@ private lemma numEnds_le_of_coarse {H : SimpleGraph W} [G.LocallyFinite] [H.Loca
   obtain ⟨Φ₁, hΦ₁⟩ := exists_componentCompl_map G hH hf₁ (A := (K₁ : Set V))
     (B := (L : Set W))
     fun x hx w hw hwL ↦ hx <| (hK₁ x).2 ⟨w, hwL, by
-      have := hG.dist_triangle (u := g w) (v := g (f x)) (w := x)
+      have := (hG (g w) (g (f x))).dist_triangle_left x
       have := hg₂ (H.dist_comm ▸ hw)
       have := hgf x
       omega⟩
@@ -243,14 +244,14 @@ private lemma numEnds_le_of_coarse {H : SimpleGraph W} [G.LocallyFinite] [H.Loca
   obtain ⟨Φ₂, hΦ₂⟩ := exists_componentCompl_map H hG hg₁ (A := (L : Set W))
     (B := (K : Set V))
     fun w hw v hv hvK ↦ hw <| (hL w).2 ⟨v, hvK, by
-      have := hH.dist_triangle (u := f v) (v := f (g w)) (w := w)
+      have := (hH (f v) (f (g w))).dist_triangle_left w
       have := hf₂ (G.dist_comm ▸ hv)
       have := hfg w
       omega⟩
   -- For `x` outside `K₁`, a shortest walk from `x` to `g (f x)` avoids `K`
   have key : ∀ D : G.ComponentCompl K₁, Φ₂ (Φ₁ D) = D.hom hKK₁ := fun D ↦ by
     obtain ⟨x, hx⟩ := D.nonempty
-    obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist x (g (f x))
+    obtain ⟨p, hp⟩ := (hG x (g (f x))).exists_walk_length_eq_dist
     have hpK : ∀ w ∈ p.support, w ∉ (K : Set V) := fun w hw hwK ↦
       ComponentCompl.notMem_of_mem hx <| hK hwK <| G.dist_comm ▸
         ((dist_le (p.takeUntil w hw)).trans <| (p.length_takeUntil_le_length hw).trans <|
@@ -261,7 +262,7 @@ private lemma numEnds_le_of_coarse {H : SimpleGraph W} [G.LocallyFinite] [H.Loca
     exact G.componentComplMk_mem _
   -- `f` has finite fibres, so it maps infinite sets to infinite sets
   have himg : ∀ S : Set V, S.Infinite → (f '' S).Infinite := fun S hS hfin ↦
-    hS ((hfin.biUnion fun w _ ↦ Connected.finite_setOf_dist_le G hG (g w) A).subset
+    hS ((hfin.biUnion fun w _ ↦ Preconnected.finite_setOf_dist_le G hG (g w) A).subset
       fun x hx ↦ Set.mem_biUnion (Set.mem_image_of_mem f hx) (hgf x))
   -- Each infinite component of `G - K` contains an infinite component of `G - K₁`, which gives
   -- an injection of infinite components
@@ -277,40 +278,37 @@ private lemma numEnds_le_of_coarse {H : SimpleGraph W} [G.LocallyFinite] [H.Loca
   rw [← hΨ C₁, ← hΨ C₂, h]
 
 open WithDist in
-/-- Connected locally finite graphs whose graph metrics are quasi-isometric have the same number
+/-- Preconnected locally finite graphs whose graph metrics are quasi-isometric have the same number
 of ends.
 
 [C. Druțu, M. Kapovich, *Geometric Group Theory*][drutu2018], Lemma 9.5, for graphs. -/
 theorem numEnds_eq_of_isQuasiIsometry {H : SimpleGraph W} [G.LocallyFinite] [H.LocallyFinite]
-    [Fact G.Connected] [Fact H.Connected] {f : G.WithDist → H.WithDist}
+    [Fact G.Preconnected] [Fact H.Preconnected] {f : G.WithDist → H.WithDist}
     (hf : Metric.IsQuasiIsometry f) : G.numEnds = H.numEnds := by
-  obtain ⟨⟨c, b, hfq⟩, g, ⟨c', b', hgq⟩, ⟨a, ha⟩, ⟨a', ha'⟩⟩ := hf
-  -- Integer constants bounding those of `f` and `g`
-  have := c.coe_nonneg
-  have := b.coe_nonneg
-  have := c'.coe_nonneg
-  have := b'.coe_nonneg
-  have := a.coe_nonneg
-  have := a'.coe_nonneg
-  obtain ⟨C, hC⟩ : ∃ C : ℕ, (c + b + c' + b' : ℝ) ≤ C := ⟨_, Nat.le_ceil _⟩
-  obtain ⟨A, hA⟩ : ∃ A : ℕ, (a + a' : ℝ) ≤ A := ⟨_, Nat.le_ceil _⟩
-  have hlin {c b : ℝ≥0} {d e : ℕ} (h : (e : ℝ) ≤ c * d + b) (hc : (c : ℝ) ≤ C)
-      (hb : (b : ℝ) ≤ C) : e ≤ C * d + C := by
-    exact_mod_cast (show (e : ℝ) ≤ C * d + C by nlinarith [(d.cast_nonneg : (0 : ℝ) ≤ d)])
-  -- The four bounds for the maps of vertices
-  have h₁ (x y : V) : H.dist (f (toWithDist G x)).ofWithDist (f (toWithDist G y)).ofWithDist ≤
-      C * G.dist x y + C :=
-    hlin (c := c) (b := b) (hfq.coarseLipschitzWith _ _) (by linarith) (by linarith)
-  have h₂ (x y : W) : G.dist (g (toWithDist H x)).ofWithDist (g (toWithDist H y)).ofWithDist ≤
-      C * H.dist x y + C :=
-    hlin (c := c') (b := b') (hgq.coarseLipschitzWith _ _) (by linarith) (by linarith)
-  have h₃ (x : V) : G.dist (g (f (toWithDist G x))).ofWithDist x ≤ A := by
-    exact_mod_cast (show (G.dist (g (f (toWithDist G x))).ofWithDist x : ℝ) ≤ A from
-      (ha _).trans (by linarith))
-  have h₄ (y : W) : H.dist (f (g (toWithDist H y))).ofWithDist y ≤ A := by
-    exact_mod_cast (show (H.dist (f (g (toWithDist H y))).ofWithDist y : ℝ) ≤ A from
-      (ha' _).trans (by linarith))
-  exact le_antisymm (numEnds_le_of_coarse G Fact.out Fact.out h₁ h₂ h₃ h₄)
-    (numEnds_le_of_coarse H Fact.out Fact.out h₂ h₁ h₄ h₃)
+  obtain ⟨⟨c, b, hfq⟩, g, ⟨c', b', hgq⟩, hgf, hfg⟩ := hf
+  -- Natural constants for the bounds of `f` and `g`, and a common bound for both
+  obtain ⟨C₁, h₁⟩ := hfq.coarseLipschitzWith.exists_graphDist_le
+  obtain ⟨C₂, h₂⟩ := hgq.coarseLipschitzWith.exists_graphDist_le
+  obtain ⟨A₁, h₃⟩ := hgf.exists_graphDist_le
+  obtain ⟨A₂, h₄⟩ := hfg.exists_graphDist_le
+  have hC (C' : ℕ) (hC' : C' ≤ max C₁ C₂) (d : ℕ) : C' * d + C' ≤ max C₁ C₂ * d + max C₁ C₂ :=
+    Nat.add_le_add (Nat.mul_le_mul_right _ hC') hC'
+  exact le_antisymm
+    (numEnds_le_of_coarse G Fact.out Fact.out (C := max C₁ C₂) (A := max A₁ A₂)
+      (fun x y ↦ (h₁ x y).trans (hC _ (le_max_left _ _) _))
+      (fun x y ↦ (h₂ x y).trans (hC _ (le_max_right _ _) _))
+      (fun x ↦ (h₃ (toWithDist G x)).trans (le_max_left _ _))
+      (fun y ↦ (h₄ (toWithDist H y)).trans (le_max_right _ _)))
+    (numEnds_le_of_coarse H Fact.out Fact.out (C := max C₁ C₂) (A := max A₁ A₂)
+      (fun x y ↦ (h₂ x y).trans (hC _ (le_max_right _ _) _))
+      (fun x y ↦ (h₁ x y).trans (hC _ (le_max_left _ _) _))
+      (fun y ↦ (h₄ (toWithDist H y)).trans (le_max_right _ _))
+      (fun x ↦ (h₃ (toWithDist G x)).trans (le_max_left _ _)))
+
+/-- Isomorphic preconnected locally finite graphs have the same number of ends. -/
+theorem Iso.numEnds_eq {H : SimpleGraph W} [G.LocallyFinite] [H.LocallyFinite]
+    [Fact G.Preconnected] [Fact H.Preconnected] (e : G ≃g H) : G.numEnds = H.numEnds :=
+  numEnds_eq_of_isQuasiIsometry G (e.isometry_withDist.isQuasiIsometry fun y ↦
+    ⟨WithDist.toWithDist G (e.symm y.ofWithDist), by simp⟩)
 
 end SimpleGraph

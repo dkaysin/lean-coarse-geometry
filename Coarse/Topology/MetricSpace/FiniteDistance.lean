@@ -90,7 +90,7 @@ theorem comp_left {ι γ : Type*} [PseudoMetricSpace γ] {g : β → γ} {k k' :
     (h : HasFiniteDist k k') (hg : CoarseLipschitzWith L C g) :
     HasFiniteDist (g ∘ k) (g ∘ k') :=
   let ⟨D, hD⟩ := h
-  ⟨L * D + C, fun x ↦ by grw [Function.comp_apply, Function.comp_apply, hg (k x), hD]; simp⟩
+  ⟨L * D + C, fun x ↦ by grw [Function.comp_apply, Function.comp_apply, hg.dist_le (k x), hD]; simp⟩
 
 end HasFiniteDist
 

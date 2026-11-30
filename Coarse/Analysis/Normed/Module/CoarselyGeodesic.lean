@@ -32,7 +32,7 @@ open scoped NNReal
 /-- A real normed space is `(r, r⁻¹, 1)`-coarsely geodesic for every `r > 0`. -/
 theorem NormedSpace.isCoarselyGeodesicSpaceWith {E : Type*} [SeminormedAddCommGroup E]
     [NormedSpace ℝ E] {r : ℝ≥0} (hr : 0 < r) : Metric.IsCoarselyGeodesicSpaceWith E r r⁻¹ 1 := by
-  intro x y
+  refine Metric.isCoarselyGeodesicSpaceWith_iff.2 fun x y ↦ ?_
   -- Cut the segment from `x` to `y` into `m ≥ ‖x - y‖ / r` steps of equal length.
   set m := max ⌈‖x - y‖ / r⌉₊ 1
   have hm : (0 : ℝ) < m := Nat.cast_pos.2 (by omega)

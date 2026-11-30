@@ -20,7 +20,8 @@ the Schreier graph of the group acting on itself by right multiplication.
 rays (Definition 8.2.1) and proves their invariance under quasi-isometries (Proposition 8.2.8). This
 chapter works with graphs: ends are counted through components of complements of finite vertex
 sets, as in Mathlib and in Dru\c{t}u--Kapovich, and invariance is proved for quasi-isometries of
-the graph metrics of connected locally finite graphs. For a connected
+the graph metrics (Chapter~\ref{chap:coarsely-geodesic}) of preconnected locally finite graphs.
+For a connected
 locally finite graph the two notions of ends agree; that comparison is not formalized. The sources
 use right actions and right cosets $H\backslash G$; this chapter uses left actions and left cosets
 $G/H$, as Mathlib does. Inversion $Hg \mapsto g^{-1}H$ identifies the two graphs with the same
@@ -31,13 +32,9 @@ The choice of Schreier graphs, the conventions and the encodings are design deci
 
 \section*{Schreier graphs}
 
-\inputleannode{SimpleGraph.WithDist}
-
 \inputleannode{Quiver.SchreierGraph.toSimpleGraph}
 
 \inputleannode{Quiver.SchreierGraph.mulCayleyIso}
-
-\inputleannode{Group.Generators.isometry_toWithDist_cayleySimpleGraph}
 
 \section*{Orbit diagrams and conjugacy diagrams}
 

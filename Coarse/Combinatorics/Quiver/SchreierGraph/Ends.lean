@@ -48,8 +48,11 @@ theorem numEnds_quotient_eq {G : Type*} [Group G] (H : Subgroup G) {S T : Type*}
     (hκ : Subgroup.closure (Set.range κ) = ⊤) :
     (toSimpleGraph (V := G ⧸ H) ι).numEnds = (toSimpleGraph (V := G ⧸ H) κ).numEnds := by
   -- The two graph metrics are quasi-isometric through the identity of `G ⧸ H`.
-  have : Fact (toSimpleGraph (V := G ⧸ H) ι).Connected := ⟨connected_toSimpleGraph ι hι⟩
-  have : Fact (toSimpleGraph (V := G ⧸ H) κ).Connected := ⟨connected_toSimpleGraph κ hκ⟩
-  exact SimpleGraph.numEnds_eq_of_isQuasiIsometry _ (isQuasiIsometry_congr hι hκ)
+  have : Fact (toSimpleGraph (V := G ⧸ H) ι).Preconnected :=
+    ⟨(connected_toSimpleGraph ι hι).preconnected⟩
+  have : Fact (toSimpleGraph (V := G ⧸ H) κ).Preconnected :=
+    ⟨(connected_toSimpleGraph κ hκ).preconnected⟩
+  exact SimpleGraph.numEnds_eq_of_isQuasiIsometry _
+    (isQuasiIsometry_congr (fun s ↦ hκ ▸ Subgroup.mem_top _) fun t ↦ hι ▸ Subgroup.mem_top _)
 
 end Quiver.SchreierGraph

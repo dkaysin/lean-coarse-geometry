@@ -107,6 +107,23 @@ theorem connected_toSimpleGraph [MulAction.IsPretransitive M V] [Nonempty V]
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M x.toVertex y.toVertex
   exact ⟨g, hι ▸ Subgroup.mem_top g, congrArg SchreierGraph.ofVertex hg⟩
 
+/-- An equivariant bijection of `M`-sets is an isomorphism of the simple graphs of their Schreier
+graphs. -/
+def isoOfEquiv {W : Type*} [MulAction M W] (f : V ≃ W)
+    (hf : ∀ (m : M) (x : V), f (m • x) = m • f x) :
+    toSimpleGraph (V := V) ι ≃g toSimpleGraph (V := W) ι where
+  toEquiv := (SchreierGraph.equiv V ι).symm.trans (f.trans (SchreierGraph.equiv W ι))
+  map_rel_iff' {a b} := by
+    -- `f` carries an arrow labelled `s` to an arrow labelled `s`, and back.
+    have harrow (s : S) (x y : SchreierGraph V ι) :
+        ι s • (ofVertex (f x.toVertex) : SchreierGraph W ι) = ofVertex (f y.toVertex) ↔
+          ι s • x = y := by
+      rw [SchreierGraph.ext_iff, SchreierGraph.ext_iff]
+      change ι s • f x.toVertex = f y.toVertex ↔ ι s • x.toVertex = y.toVertex
+      rw [← hf, f.apply_eq_iff_eq]
+    refine and_congr (Equiv.injective _).ne_iff (or_congr ?_ ?_) <;>
+      exact ⟨fun ⟨s, hs⟩ ↦ ⟨⟨s, (harrow s _ _).1 hs⟩⟩, fun ⟨s, hs⟩ ↦ ⟨⟨s, (harrow s _ _).2 hs⟩⟩⟩
+
 end Basic
 
 section Cayley
