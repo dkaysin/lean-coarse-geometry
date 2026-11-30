@@ -124,7 +124,6 @@ attribute [blueprint "Metric.CoarseLipschitzWith.isQuasiIsometry" (latexEnv := "
   Metric.CoarseLipschitzWith.isQuasiIsometry
 
 attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith.comp" (latexEnv := "lemma")
-  (notReady := true)
   (title := /-- Composition of quasi-isometric embeddings, cf.\ L\"oh Prop.~5.1.11 (4) -/)
   (statement := /-- If $g$ is a $(c_2, b_2)$- and $f$ a $(c_1, b_1)$-quasi-isometric embedding,
     then $g \circ f$ is a $(m c_1, m b_1 + b_2)$-quasi-isometric embedding, where
@@ -632,7 +631,6 @@ attribute [blueprint "mulOrbitMetricCoarseEquiv"
   mulOrbitMetricCoarseEquiv
 
 attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isCoarseMap" (latexEnv := "lemma")
-  (notReady := true)
   (title := /-- Coarse Lipschitz maps are controlled, quasi-isometric embeddings are coarse -/)
   (statement := /-- A coarse Lipschitz map of pseudometric spaces is a controlled map for the
     metric coarse structures: it maps controlled sets to controlled sets. A quasi-isometric
@@ -645,7 +643,6 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isCoarseMap" (latexEnv :=
   Metric.IsQuasiIsometricEmbedding.isCoarseMap Metric.CoarseLipschitzWith.isControlledMap
 
 attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
-  (notReady := true)
   (title := /-- Quasi-isometries are coarse equivalences -/)
   (statement := /-- A quasi-isometry of pseudometric spaces is the map of a coarse equivalence of
     their metric coarse structures. -/)
@@ -812,45 +809,55 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.exists_hausdorffDist_le"
     $c, b \ge 0$. There is $R$ such that for every $(c, b)$-quasi-geodesic $\gamma$ and every
     geodesic segment $S$ from $x$ to $y$ in $X$, the Hausdorff distance between the image of
     $\gamma$ and $S$ is at most $R$. -/)
-  (proof := /-- Increasing $c$ keeps $\gamma$ a quasi-geodesic, so assume $c \ge 1$, and put $r = c
-    + b$.
+  (proof := /-- The proof is Bridson--Haefliger's, with chains of points in place of rectifiable
+    paths (design decision D27). Put $r = c + b$.
 
-    \emph{Chains.} If $x_0, \dots, x_n$ ($n \ge 1$) satisfy $d(x_i, x_{i+1}) \le r$ and $n \le 2^k$,
-    then every point of a geodesic from $x_0$ to $x_n$ is within $k\delta + r$ of some $x_i$.
-    Induction on $k$: for $n = 1$ every point $p$ of the geodesic has $d(p, x_0) \le d(x_0, x_1) \le
-    r$. For $n \ge 2$ let $m = \lceil n/2 \rceil$, so $1 \le m < n$ and both halves of the chain
-    have at most $2^{k-1}$ steps. Geodesics from $x_0$ to $x_m$, from $x_m$ to $x_n$ and the given
-    one reversed form a geodesic triangle, so every point of the given geodesic is within $\delta$
-    of a point of one of the other two sides, which by induction is within $(k-1)\delta + r$ of a
-    point of the corresponding half.
+    \emph{Chains.} If $x_0, \dots, x_n$ satisfy $d(x_i, x_{i+1}) \le r$ and $n \le 2^k$, then every
+    point of a geodesic segment from $x_0$ to $x_n$ is within $k\delta + r$ of some $x_i$.
+    Induction on $k$: for $n \le 1$ every point $p$ of the segment has $d(p, x_0) \le d(x_0, x_n)
+    \le r$. Otherwise let $m = \lfloor n/2 \rfloor$, so that both halves of the chain have at most
+    $2^{k-1}$ steps. Geodesic segments from $x_0$ to $x_m$ and from $x_m$ to $x_n$ form a geodesic
+    triangle with the given one, so every point of the given segment is within $\delta$ of a point
+    of one of the other two, which by induction is within $(k-1)\delta + r$ of a point of the
+    corresponding half. This is Bridson--Haefliger's Proposition III.H.1.6 for chains.
 
-    \emph{Sampling.} If $\gamma$ is defined on $[t, t']$, let $n = \lceil t' - t \rceil$, $x_i =
-    \gamma(t + i)$ for $i < n$ and $x_n = \gamma(t')$. Consecutive points are within $r$, every
-    point $\gamma(s)$ is within $r$ of some $x_i$, and $d(x_i, x_j) \le c|i - j| + b$ and $|i - j|
-    \le c\,d(x_i, x_j) + cb + 1$.
+    \emph{Sampling.} Let $\gamma$ be defined on $[t, t']$ and $a \le a'$ in $[t, t']$. The points
+    $\gamma(\min\{a + i, a'\})$, $i = 0, \dots, \lceil a' - a \rceil$, form a chain from
+    $\gamma(a)$ to $\gamma(a')$ with steps at most $r$, by the upper bound of $\gamma$. So if
+    $\lceil |a' - a| \rceil \le 2^k$, every point of a geodesic segment from $\gamma(a)$ to
+    $\gamma(a')$ is within $k\delta + r$ of a point of $\gamma$.
 
     \emph{The geodesic is near $\gamma$.} Let $\gamma'$ be a geodesic on $[u, u']$ with image $S$.
-    The distance from $\gamma'(s)$ to the finite set $\{x_i\}$ is continuous in $s$; let $D$ be its
-    maximum, attained at $p = \gamma'(s_0)$. Let $y = \gamma'(\max\{s_0 - 2D, u\})$ and $z =
-    \gamma'(\min\{s_0 + 2D, u'\})$, and choose chain points $x_i, x_j$ within $D$ of $y, z$, with
-    $x_i = x_0$ if $y = \gamma'(u)$ and $x_j = x_n$ if $z = \gamma'(u')$. Then $d(x_i, x_j) \le 6D$,
-    so $|i - j| \le 6cD + cb + 1$. Join $y$ to $x_i$ by a geodesic sampled at steps of length at
-    most $r$ (at most $D + 1$ steps, as $r \ge 1$), follow the chain from $x_i$ to $x_j$, and join
-    $x_j$ to $z$ likewise: a chain from $y$ to $z$ with at most $(6c + 2)D + cb + 3$ steps of length
-    at most $r$. The part of $\gamma'$ from $y$ to $z$ is a geodesic, so by the chain lemma $p$ is
-    within $\delta \lceil \log_2((6c + 2)D + cb + 3) \rceil + r$ of a point of this chain. Every
-    such point is at distance at least $D$ from $p$: the points $x_k$ by the choice of $D$, and the
-    points sampled between $y$ and $x_i$ because they are within $D$ of $y$ while $d(p, y) = 2D$
-    (similarly for $z$). Hence $D \le \delta \lceil \log_2((6c + 2)D + cb + 3) \rceil + r$, which
-    bounds $D$ by a constant $D_0$ depending only on $\delta$, $c$ and $b$. So the image of
-    $\gamma'$ lies within $D_0$ of the points $x_k$, which lie on $\gamma$.
+    The distance from $\gamma'(s)$ to the image of $\gamma$ is continuous in $s$; let $D$ be its
+    maximum, attained at $p = \gamma'(s_0)$. Let $y = \gamma'(\max\{s_0 - (2D + 1), u\})$ and $z =
+    \gamma'(\min\{s_0 + (2D + 1), u'\})$. Choose points $y' = \gamma(a)$ and $z' = \gamma(a')$
+    within $D + 1$ of $y$ and $z$, with $y' = y$ if $y = \gamma'(u)$ and $z' = z$ if $z =
+    \gamma'(u')$. A point within $d(y, y')$ of $y$ is at distance at least $D$ from $p$: if $y' =
+    y$ it is at distance $0$ from $y$, which lies on $\gamma$; otherwise $d(p, y) = 2D + 1$ and
+    $d(y, y') < D + 1$. The same holds at $z$. Choose geodesic segments $[y, y']$, $[y', z']$,
+    $[z', z]$ and $[z, y']$. By slimness of the triangle $y, z, y'$, the point $p$ is within
+    $\delta$ of a point of $[y, y']$ or of a point $q$ of $[z, y']$; by slimness of the triangle
+    $z, y', z'$, the point $q$ is within $\delta$ of a point of $[y', z']$ or of $[z', z]$. The
+    points of $[y, y']$ and of $[z', z]$ are at distance at least $D$ from $p$, so in those cases
+    $D \le 2\delta$. In the remaining case $p$ is within $2\delta$ of a point of $[y', z']$, which
+    by the sampling step is within $k\delta + r$ of a point of $\gamma$, for the least $k$ with
+    $\lceil |a' - a| \rceil \le 2^k$; so $D \le (k + 2)\delta + r$. If $k \ge 1$, then
+    $2^{k-1} < |a' - a| + 1 \le c\,d(y', z') + cb + 1 \le c(6D + 4) + cb + 1$, by the lower bound
+    of $\gamma$ and $d(y', z') \le (D + 1) + (4D + 2) + (D + 1)$. An exponential outgrows a linear
+    function (through $m^2 \le 2 \cdot 2^m$), so the two inequalities bound $D$ by a constant
+    $D_0$ depending only on $\delta$, $c$ and $b$. Bridson--Haefliger apply their Proposition
+    III.H.1.6 to the path from $y$ to $y'$, along the quasi-geodesic to $z'$ and on to $z$; the
+    two triangles replace its first and last piece.
 
-    \emph{$\gamma$ is near the geodesic.} Fix $m$. The sets of $s \in [u, u']$ with $\gamma'(s)$
-    within $D_0$ of some $x_k$ with $k \le m$, respectively $k \ge m$, are closed, cover $[u, u']$,
-    and contain $u$, respectively $u'$. As $[u, u']$ is connected, some $\gamma'(s)$ is within $D_0$
-    of $x_k$ and of $x_{k'}$ with $k \le m \le k'$. Then $k' - k \le 2cD_0 + cb + 1$, so $d(x_m,
-    \gamma'(s)) \le D_0 + c(k' - k) + b$. Every point of $\gamma$ is within $r$ of some $x_m$, which
-    gives the bound $R$. Both images are bounded, so the Hausdorff distance is finite. -/)]
+    \emph{$\gamma$ is near the geodesic.} Let $D_1 = D_0 + 1$, so that every point of $S$ is
+    within $D_1$ of a point of $\gamma$. Fix $m \in [t, t']$. The sets of $s \in [u, u']$ with
+    $\gamma'(s)$ at distance at most $D_1$ from $\gamma([t, m])$, respectively from
+    $\gamma([m, t'])$, are closed, cover $[u, u']$, and contain $u$, respectively $u'$. As
+    $[u, u']$ is connected, some $\gamma'(s)$ is within $D_1 + 1$ of $\gamma(a_1)$ and of
+    $\gamma(a_2)$ with $a_1 \le m \le a_2$. Then $m - a_1 \le a_2 - a_1 \le c(2D_1 + 2) + cb$ by
+    the lower bound of $\gamma$, so $d(\gamma(m), \gamma'(s)) \le D_1 + 1 + c(c(2D_1 + 2) + cb) +
+    b$ by its upper bound. This is the bound $R$. Both images are nonempty, and each lies within
+    $R$ of the other, so their Hausdorff distance is at most $R$. -/)]
   Metric.HasSlimTrianglesWith.exists_hausdorffDist_le
 
 /-! ## Quasi-isometry invariance of hyperbolicity

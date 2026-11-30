@@ -91,6 +91,26 @@ theorem continuousOn (hγ : IsGeodesic γ t t' x x') : ContinuousOn γ (Set.Icc 
   (LipschitzOnWith.of_dist_le_mul (K := 1) fun s hs s' hs' ↦ by
     rw [hγ.dist_eq s hs s' hs', NNReal.coe_one, one_mul, Real.dist_eq]).continuousOn
 
+/-- The restriction of a geodesic to a subinterval `[a, a']` is a geodesic from `γ a` to
+`γ a'`. -/
+theorem mono (hγ : IsGeodesic γ t t' x x') {a a' : ℝ} (ha : t ≤ a) (haa' : a ≤ a')
+    (ha' : a' ≤ t') : IsGeodesic γ a a' (γ a) (γ a') where
+  le := haa'
+  apply_left := rfl
+  apply_right := rfl
+  dist_eq s hs s' hs' :=
+    hγ.dist_eq s ⟨ha.trans hs.1, hs.2.trans ha'⟩ s' ⟨ha.trans hs'.1, hs'.2.trans ha'⟩
+
+/-- A geodesic from `x` to `x'`, run backwards, is a geodesic from `x'` to `x`. -/
+theorem symm (hγ : IsGeodesic γ t t' x x') :
+    IsGeodesic (fun s ↦ γ (t + t' - s)) t t' x' x where
+  le := hγ.le
+  apply_left := by simpa using hγ.apply_right
+  apply_right := by simpa using hγ.apply_left
+  dist_eq s hs s' hs' := by
+    rw [hγ.dist_eq _ ⟨by linarith [hs.2], by linarith [hs.1]⟩ _
+      ⟨by linarith [hs'.2], by linarith [hs'.1]⟩, sub_sub_sub_cancel_left, abs_sub_comm]
+
 end IsGeodesic
 
 /-- A set `s` is a **geodesic segment** from `x` to `x'` if it is the image of a geodesic from `x`
@@ -111,6 +131,15 @@ theorem left_mem (hs : IsGeodesicSegment s x x') : x ∈ s := by
 theorem right_mem (hs : IsGeodesicSegment s x x') : x' ∈ s := by
   obtain ⟨γ, t, t', hγ, rfl⟩ := hs
   exact ⟨t', Set.right_mem_Icc.2 hγ.le, hγ.apply_right⟩
+
+/-- A geodesic segment from `x` to `x'` is a geodesic segment from `x'` to `x`. -/
+theorem symm (hs : IsGeodesicSegment s x x') : IsGeodesicSegment s x' x := by
+  obtain ⟨γ, t, t', hγ, rfl⟩ := hs
+  refine ⟨_, t, t', hγ.symm, Set.Subset.antisymm ?_ ?_⟩
+  · rintro _ ⟨σ, hσ, rfl⟩
+    exact ⟨t + t' - σ, ⟨by linarith [hσ.2], by linarith [hσ.1]⟩, rfl⟩
+  · rintro _ ⟨σ, hσ, rfl⟩
+    exact ⟨t + t' - σ, ⟨by linarith [hσ.2], by linarith [hσ.1]⟩, by simp⟩
 
 /-- A geodesic segment is compact. -/
 theorem isCompact (hs : IsGeodesicSegment s x x') : IsCompact s := by
@@ -140,5 +169,11 @@ end IsGeodesicSegment
 /-- A pseudometric space is **geodesic** if any two points are joined by a geodesic. -/
 class IsGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop where
   exists_isGeodesic : ∀ x x' : X, ∃ (γ : ℝ → X) (t t' : ℝ), IsGeodesic γ t t' x x'
+
+/-- In a geodesic space, any two points are joined by a geodesic segment. -/
+theorem IsGeodesicSpace.exists_isGeodesicSegment [IsGeodesicSpace X] (x x' : X) :
+    ∃ s : Set X, IsGeodesicSegment s x x' :=
+  let ⟨γ, t, t', hγ⟩ := exists_isGeodesic x x'
+  ⟨_, γ, t, t', hγ, rfl⟩
 
 end Metric
