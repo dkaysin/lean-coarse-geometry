@@ -262,9 +262,9 @@ word-metric instance in `Coarse/Geometry/Group/WordMetricBounds.lean` (milestone
 attribute [blueprint "Metric.ripsGraph"
   (title := /-- Rips graph -/)
   (statement := /-- The \emph{Rips graph} of a pseudometric space $X$ at scale $r$ is the simple
-    graph on $X$ in which distinct points $x, y$ are adjacent if $d(x, y) \le r$ (Cornulier--de la
-    Harpe, Def.~3.B.5). Its walks are the $r$-chains, and the length of a walk is its number of
-    steps. -/)]
+    graph on $X$ in which distinct points $x, y$ are adjacent if $d(x, y) \le r$ (cf.\ Cornulier--de
+    la Harpe, Def.~3.B.5, where the graph is on the largest Hausdorff quotient of $X$). Its walks
+    are the $r$-chains, and the length of a walk is its number of steps. -/)]
   Metric.ripsGraph
 
 attribute [blueprint "Metric.IsCoarselyConnectedSpaceWith"
