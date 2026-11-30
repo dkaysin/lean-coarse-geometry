@@ -124,7 +124,6 @@ attribute [blueprint "Metric.CoarseLipschitzWith.isQuasiIsometry" (latexEnv := "
   Metric.CoarseLipschitzWith.isQuasiIsometry
 
 attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith.comp" (latexEnv := "lemma")
-  (notReady := true)
   (title := /-- Composition of quasi-isometric embeddings, cf.\ L\"oh Prop.~5.1.11 (4) -/)
   (statement := /-- If $g$ is a $(c_2, b_2)$- and $f$ a $(c_1, b_1)$-quasi-isometric embedding,
     then $g \circ f$ is a $(m c_1, m b_1 + b_2)$-quasi-isometric embedding, where
@@ -632,7 +631,6 @@ attribute [blueprint "mulOrbitMetricCoarseEquiv"
   mulOrbitMetricCoarseEquiv
 
 attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isCoarseMap" (latexEnv := "lemma")
-  (notReady := true)
   (title := /-- Coarse Lipschitz maps are controlled, quasi-isometric embeddings are coarse -/)
   (statement := /-- A coarse Lipschitz map of pseudometric spaces is a controlled map for the
     metric coarse structures: it maps controlled sets to controlled sets. A quasi-isometric
@@ -645,7 +643,6 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isCoarseMap" (latexEnv :=
   Metric.IsQuasiIsometricEmbedding.isCoarseMap Metric.CoarseLipschitzWith.isControlledMap
 
 attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
-  (notReady := true)
   (title := /-- Quasi-isometries are coarse equivalences -/)
   (statement := /-- A quasi-isometry of pseudometric spaces is the map of a coarse equivalence of
     their metric coarse structures. -/)
