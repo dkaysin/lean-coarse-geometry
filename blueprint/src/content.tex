@@ -5,9 +5,8 @@
 % written in LaTeX in the chapter files, without \notready. A Lean node whose statement awaits
 % review is tagged `notReady := true`, which LeanArchitect renders as \notready.
 %
-% Each chapter is one milestone of the project. The list below names, for each, the key
-% definitions and results; it says the same as the milestone's row in the roadmap and the
-% chapter's introduction.
+% Each chapter is one milestone of the project. The introduction of a chapter names the
+% milestone's key definitions and results; the list below and the roadmap have only its title.
 
 % Makes \inputleannode and \inputleanmodule available.
 \input{../../.lake/build/blueprint/library/CoarseBlueprint}
@@ -30,95 +29,26 @@ of pairs of groups}, 1977, C.~H.~Houghton, \emph{The first cohomology of a group
 module coefficients}, 1978, and A.~V.~Naianzin and A.~A.~Arutyunov, \emph{Number of ends of
 conjugacy diagrams}, 2026.
 
-The milestones, one per chapter, in order:
+The milestones, one per chapter, in order; the introduction of each chapter names its key
+definitions and results:
 \begin{itemize}
-  \item M1, \emph{Quasi-isometries} (Chapter~\ref{chap:quasi-isometry}): coarse Lipschitz and
-        coarse antilipschitz maps, maps at finite distance, quasi-isometric embeddings,
-        quasi-isometries and quasi-dense range; quasi-isometries are the quasi-isometric
-        embeddings with quasi-dense range (Proposition 5.1.10), bilipschitz maps and coarse
-        Lipschitz maps with a coarse Lipschitz quasi-inverse are quasi-isometries, and
-        quasi-isometries compose.
-  \item M2, \emph{Word metrics} (Chapter~\ref{chap:word-metric}): generating families, word
-        length, word metrics and Cayley graphs, and a group with the word metric of a generating
-        family; the Cayley-graph distance is the word metric, maps with bounded steps along the
-        generators are Lipschitz for the word metric, word lengths for two finite generating
-        families bound each other, and balls are finite.
+  \item M1, \emph{Quasi-isometries} (Chapter~\ref{chap:quasi-isometry});
+  \item M2, \emph{Word metrics} (Chapter~\ref{chap:word-metric});
   \item M3, \emph{Coarsely geodesic spaces and quasi-geodesics}
-        (Chapter~\ref{chap:coarsely-geodesic}): the Rips graph, coarsely connected and coarsely
-        geodesic spaces, quasi-geodesics and quasi-geodesic spaces; maps with bounded steps on
-        coarsely geodesic spaces are coarse Lipschitz, normed spaces, geodesic spaces and word metrics are coarsely geodesic,
-        and the coarsely geodesic spaces are L\"oh's quasi-geodesic spaces.
-  \item M4, \emph{The \v{S}varc--Milnor lemma} (Chapter~\ref{chap:svarc-milnor}): metrically
-        proper and cobounded actions; properly discontinuous actions, actions of finite groups and
-        restrictions of metrically proper actions to subgroups are metrically proper, cocompact
-        actions are cobounded, subgroups of finite index act coboundedly, and a group acts on
-        itself with a word metric isometrically and metrically properly; a group acting
-        isometrically, metrically properly and coboundedly on a coarsely geodesic space is
-        finitely generated, and its orbit maps are quasi-isometries for the word metric of any
-        finite generating family (Proposition 5.4.1); the topological form (Corollary 5.4.2);
-        corollaries: independence of the word metric from the finite generating family up to
-        quasi-isometry (Proposition 5.2.5), finite-index subgroups, quotients by finite normal
-        subgroups (Corollary 5.4.7), and $\Z^n \sim_{QI} \R^n$ (Example 5.2.8).
-  \item M5, \emph{Coarse spaces} (Chapter~\ref{chap:coarse-spaces}): the coarse-space library
-        the project contains: coarse spaces, coarsely close maps, coarse maps, coarse
-        equivalences and the metric coarse structure; the controlled sets of a pseudometric
-        space, and a coarse \v{S}varc--Milnor lemma.
+        (Chapter~\ref{chap:coarsely-geodesic});
+  \item M4, \emph{The \v{S}varc--Milnor lemma} (Chapter~\ref{chap:svarc-milnor});
+  \item M5, \emph{Coarse spaces} (Chapter~\ref{chap:coarse-spaces});
   \item M6, \emph{Uniformly discrete spaces and bounded geometry}
-        (Chapter~\ref{chap:bounded-geometry}): uniformly discrete spaces and bounded geometry
-        for metric spaces (Definition 5.6.11), bounded geometry and uniform local finiteness for
-        coarse spaces (Roe, \S3.1); word metrics are uniformly discrete with bounded geometry,
-        coarse bounds on uniformly discrete spaces are Lipschitz bounds (Proposition 5.2.9), and
-        the metric and coarse notions agree on metric spaces.
-  \item M7, \emph{Definitions of hyperbolicity} (Chapter~\ref{chap:hyperbolic}): Gromov's four-point
-        condition, geodesic spaces and slim geodesic triangles, slim quasi-geodesic triangles
-        (Definition 7.2.5), quasi-hyperbolic spaces (Definition 7.2.6), hyperbolic groups; the
-        four-point condition and slim triangles agree on geodesic spaces (Exercise 7.E.10),
-        quasi-hyperbolicity is invariant under quasi-isometric embeddings (Proposition 7.2.9), slim
-        triangles and quasi-hyperbolicity agree on geodesic spaces (Theorem 7.2.10),
-        Bridson--Haefliger's Theorem III.H.1.9, the four-point condition and quasi-hyperbolicity
-        agree on word metrics, L\"oh's definition of hyperbolic groups (Definition 7.3.1), and the
-        independence of hyperbolicity of a group from its generating family.
+        (Chapter~\ref{chap:bounded-geometry});
+  \item M7, \emph{Definitions of hyperbolicity} (Chapter~\ref{chap:hyperbolic});
   \item M8, \emph{Geometric realisation and stability of quasi-geodesics}
-        (Chapter~\ref{chap:stability}): the geometric realisation of a graph; its vertices sit
-        isometrically and $\frac12$-densely and it is geodesic, the four-point condition passes
-        from a quasi-dense isometric subspace to the whole space, and quasi-geodesics in spaces
-        with slim triangles are stable (Bridson--Haefliger, Theorem III.H.1.7).
-  \item M9, \emph{Schreier graphs and ends} (Chapter~\ref{chap:schreier-graphs}): the simple
-        graph of a Schreier graph, the number of ends of a graph, conjugacy diagrams and almost
-        constant functions; Schreier graphs with finitely many generators are locally finite and
-        connected when the generators generate, the number of ends counts the ends of the graph,
-        it is invariant under bijections that move adjacent vertices a bounded distance, the
-        number of ends of the Schreier graph of a coset space does not depend on the finite
-        generating family (Scott, Lemma 1.1), conjugacy diagrams are Schreier graphs of the cosets
-        of centralisers, the Cayley graph is a Schreier graph, and almost constant functions
-        modulo finitely supported ones have the number of ends as dimension.
-  \item M10, \emph{The Gromov boundary} (Chapter~\ref{chap:gromov-boundary}): sequences
-        converging at infinity and their equivalence, the Gromov boundary of a hyperbolic space
-        (Bridson--Haefliger, Definition III.H.3.12), the Gromov product on the boundary and the
-        uniform structure of the boundary; equivalence at infinity is transitive, the four-point
-        inequality on the boundary, bounded spaces have empty boundary (Example 8.3.5), and the
-        boundary of $\Z$ has two points (Example 8.3.9).
+        (Chapter~\ref{chap:stability});
+  \item M9, \emph{Schreier graphs and ends} (Chapter~\ref{chap:schreier-graphs});
+  \item M10, \emph{The Gromov boundary} (Chapter~\ref{chap:gromov-boundary});
   \item M11, \emph{Quasi-isometry invariance of the Gromov boundary}
-        (Chapter~\ref{chap:boundary-invariance}): boundary maps; Gromov products and distances to
-        geodesics in spaces with slim triangles, quasi-isometric embeddings control Gromov
-        products, maps at finite distance induce the same boundary map (Proposition 8.3.3 (2)),
-        quasi-isometric embeddings of geodesic hyperbolic spaces induce uniform embeddings of
-        boundaries (Bridson--Haefliger, Theorem III.H.3.9; Proposition 8.3.3 (1)),
-        quasi-isometries and quasi-dense isometric maps induce uniform equivalences, and the
-        boundary of a hyperbolic group does not depend on the generators (Definition 8.3.8).
-  \item M12, \emph{Houghton groups and permutational wreath products}
-        (Chapter~\ref{chap:houghton}): Houghton groups and their shifts, restricted permutational
-        wreath products with abelian base; the shifts add up to zero and their common kernel is
-        the finitary permutations, Houghton groups on at least two rays are finitely generated and
-        their Schreier graph on the rays has as many ends as rays, and a wreath product over a
-        transitive action is generated by the acting group and one copy of the base.
-  \item M13, \emph{Derivations of group algebras} (Chapter~\ref{chap:group-algebra-derivations}):
-        derivations, inner and outer derivations of an associative algebra, the conjugation
-        representation of a group algebra, the restriction of cocycles to a subgroup and
-        admissible characters; the outer derivations of a group algebra are the first cohomology of
-        the conjugation representation, for finitely generated groups they split over the
-        conjugacy classes, and the dimension of $H^1(G, k[G/H])$ is one less than the number of
-        ends plus the dimension of the admissible characters.
+        (Chapter~\ref{chap:boundary-invariance});
+  \item M12, \emph{Houghton groups and permutational wreath products} (Chapter~\ref{chap:houghton});
+  \item M13, \emph{Derivations of group algebras} (Chapter~\ref{chap:group-algebra-derivations}).
 \end{itemize}
 
 \input{chapters/quasi_isometry}
