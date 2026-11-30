@@ -39,6 +39,8 @@ with quasi-dense range.
 
 ## Main statements
 
+* `Metric.IsQuasiIsometricEmbeddingWith.comp`: the composition of two quasi-isometric embeddings
+  is a quasi-isometric embedding, with explicit constants.
 * `Metric.IsQuasiIsometry.comp`: the composition of two quasi-isometries is a quasi-isometry.
 * `Metric.isQuasiIsometry_iff_quasiDenseRange`: a map is a quasi-isometry if and only if it is a
   quasi-isometric embedding with quasi-dense range.
@@ -52,7 +54,9 @@ The lower bound of a `(c, b)`-quasi-isometric embedding is stated without divisi
 subtraction, as `Metric.CoarseAntilipschitzWith c (c * b) f`. For `c ≠ 0` this is equivalent to
 `c⁻¹ * dist x y - b ≤ dist (f x) (f y)`, see `Metric.coarseAntilipschitzWith_iff_inv_mul_sub_le`.
 
-The constants `c` and `b` have type `ℝ≥0` and are not required to be positive.
+The constants `c` and `b` have type `ℝ≥0` and are not required to be positive. Since the lower
+bound has the additive constant `c * b`, constants are merged and composed with `max c 1` in
+place of `c` where the natural constant is only correct for `1 ≤ c`.
 
 A quasi-isometry is defined by the existence of a quasi-inverse, and not as a quasi-isometric
 embedding with quasi-dense range; `Metric.isQuasiIsometry_iff_quasiDenseRange` relates the two.
@@ -129,6 +133,26 @@ theorem CoarseAntilipschitzWith.isQuasiIsometricEmbedding
     IsQuasiIsometricEmbedding f :=
   ⟨_, _, hf.isQuasiIsometricEmbeddingWith hf'⟩
 
+/-- The composition of a `(c₂, b₂)`-quasi-isometric embedding with a `(c₁, b₁)`-quasi-isometric
+embedding is a `(max c₂ 1 * c₁, max c₂ 1 * b₁ + b₂)`-quasi-isometric embedding. For `1 ≤ c₂`
+these are the constants `(c₂ * c₁, c₂ * b₁ + b₂)` of the composed upper bounds. -/
+theorem IsQuasiIsometricEmbeddingWith.comp {γ : Type*} [PseudoMetricSpace γ] {g : β → γ}
+    {c₁ b₁ c₂ b₂ : ℝ≥0} (hg : IsQuasiIsometricEmbeddingWith c₂ b₂ g)
+    (hf : IsQuasiIsometricEmbeddingWith c₁ b₁ f) :
+    IsQuasiIsometricEmbeddingWith (max c₂ 1 * c₁) (max c₂ 1 * b₁ + b₂) (g ∘ f) := by
+  have h₁ : (1 : ℝ≥0) ≤ max c₂ 1 := le_max_right _ _
+  have h₂ : c₂ ≤ max c₂ 1 := le_max_left _ _
+  refine ⟨(hg.coarseLipschitzWith.comp hf.coarseLipschitzWith).mono (by gcongr) (by gcongr),
+    (hg.coarseAntilipschitzWith.comp hf.coarseAntilipschitzWith).mono ?_ ?_⟩
+  · rw [mul_comm]
+    gcongr
+  · calc c₁ * (c₂ * b₂) + c₁ * b₁
+        ≤ c₁ * (max c₂ 1 * b₂) + c₁ * (max c₂ 1 * (max c₂ 1 * b₁)) := by
+          gcongr
+          calc b₁ = 1 * (1 * b₁) := by simp
+            _ ≤ max c₂ 1 * (max c₂ 1 * b₁) := by gcongr
+      _ = max c₂ 1 * c₁ * (max c₂ 1 * b₁ + b₂) := by ring
+
 /-- The composition of two quasi-isometric embeddings is a quasi-isometric embedding.
 
 [C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.1.11 (4). -/
@@ -137,8 +161,7 @@ theorem IsQuasiIsometricEmbedding.comp {γ : Type*} [PseudoMetricSpace γ] {g : 
     IsQuasiIsometricEmbedding (g ∘ f) :=
   let ⟨_, _, hg⟩ := hg
   let ⟨_, _, hf⟩ := hf
-  (hg.coarseAntilipschitzWith.comp hf.coarseAntilipschitzWith).isQuasiIsometricEmbedding
-    (hg.coarseLipschitzWith.comp hf.coarseLipschitzWith)
+  ⟨_, _, hg.comp hf⟩
 
 /-- Postcomposition with an `(L, C)`-coarse Lipschitz map preserves finite distance: distance `D`
 becomes `L * D + C`.
