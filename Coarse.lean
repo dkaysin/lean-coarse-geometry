@@ -19,6 +19,7 @@ public import Coarse.Topology.CoarseSpace.Basic
 public import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
 public import Coarse.Topology.CoarseSpace.Defs
 public import Coarse.Topology.CoarseSpace.Metric.Basic
+public import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry
 public import Coarse.Topology.CoarseSpace.Metric.SvarcMilnor
 public import Coarse.Topology.MetricSpace.CoarseAntilipschitz
 public import Coarse.Topology.MetricSpace.CoarseLipschitz

@@ -15,6 +15,7 @@ import Mathlib.Geometry.Group.WordMetric
 import Coarse.Geometry.Group.WordMetricBounds
 import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
+import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry
 import Coarse.Topology.CoarseSpace.Metric.SvarcMilnor
 import Coarse.Topology.MetricSpace.QuasiGeodesic
 import Coarse.Topology.MetricSpace.QuasiGeodesicStability
@@ -681,7 +682,8 @@ attribute [blueprint "Int.quasiIsometric_pi_euclideanSpace" (latexEnv := "coroll
 /-! ## Coarse spaces
 
 Blueprint nodes for `Coarse/Topology/CoarseSpace/` (milestone M5; a copy of S. Ghobash's
-coarse-space library).
+coarse-space library), and for our `Coarse/Topology/CoarseSpace/Metric/QuasiIsometry.lean`, which
+relates it to the metric notions of M1.
 -/
 
 attribute [blueprint "CoarseSpace"
@@ -728,6 +730,47 @@ attribute [blueprint "mulOrbitMetricCoarseEquiv"
     discontinuously and cocompactly on a proper metric space, is coarsely equivalent to it via
     an orbit map. -/)]
   mulOrbitMetricCoarseEquiv
+
+attribute [blueprint "Metric.CoarseLipschitzWith.isControlledMap" (latexEnv := "lemma")
+  (notReady := true)
+  (title := /-- Coarse Lipschitz maps are controlled -/)
+  (statement := /-- A coarse Lipschitz map of pseudometric spaces is a controlled map for the
+    metric coarse structures: it maps controlled sets to controlled sets. -/)
+  (proof := /-- If the distance is at most $r$ on a set of pairs, then it is at most $L r + C$ on
+    its image under an $(L, C)$-coarse Lipschitz map
+    (Lemma~\ref{Metric.isControlled_iff}). -/)]
+  Metric.CoarseLipschitzWith.isControlledMap
+
+attribute [blueprint "Metric.isCoarselyClose_iff_hasFiniteDist" (latexEnv := "lemma")
+  (notReady := true)
+  (title := /-- Coarsely close maps and finite distance -/)
+  (statement := /-- Two maps into a pseudometric space are coarsely close for the metric coarse
+    structure if and only if they have finite distance from each other. -/)
+  (proof := /-- Both say that the distance is bounded on the set of pairs $(f w, g w)$
+    (Lemma~\ref{Metric.isControlled_iff}). -/)]
+  Metric.isCoarselyClose_iff_hasFiniteDist
+
+attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isCoarseMap" (latexEnv := "lemma")
+  (notReady := true)
+  (title := /-- Quasi-isometric embeddings are coarse maps -/)
+  (statement := /-- A quasi-isometric embedding of pseudometric spaces is a coarse map for the
+    metric coarse structures. -/)
+  (proof := /-- It is controlled by its upper bound
+    (Lemma~\ref{Metric.CoarseLipschitzWith.isControlledMap}). It is coarsely proper by its lower
+    bound: coarsely bounded sets are the bounded sets, and if $d(f x, f y) \le r$ on a set, then
+    $d(x, y) \le L r + C$ on its preimage under an $(L, C)$-coarse antilipschitz map. -/)]
+  Metric.IsQuasiIsometricEmbedding.isCoarseMap
+
+attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
+  (notReady := true)
+  (title := /-- Quasi-isometries are coarse equivalences -/)
+  (statement := /-- A quasi-isometry of pseudometric spaces is the map of a coarse equivalence of
+    their metric coarse structures. -/)
+  (proof := /-- A quasi-isometry $f$ and a quasi-inverse $g$ are controlled
+    (Lemma~\ref{Metric.CoarseLipschitzWith.isControlledMap}), and their composites have finite
+    distance from the identities, so are coarsely close to them
+    (Lemma~\ref{Metric.isCoarselyClose_iff_hasFiniteDist}). -/)]
+  Metric.IsQuasiIsometry.exists_coarseEquiv
 
 /-! ## Uniformly discrete spaces and bounded geometry
 

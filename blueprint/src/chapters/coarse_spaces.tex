@@ -5,9 +5,13 @@ Milestone M5. The project contains a copy of S.~Ghobash's coarse-space library (
 \texttt{ATTRIBUTION.md}): coarse spaces, coarsely close maps, coarse maps, coarse equivalences and
 the metric coarse structure of a pseudometric space, whose controlled sets are the sets of pairs at
 bounded distance. It proves a \v{S}varc--Milnor statement as a coarse equivalence, without
-constants, word metric or finite generation. Nothing yet connects it to the metric notions of the
-other chapters, except that Chapter~\ref{chap:bounded-geometry} uses its metric coarse structure
-for bounded geometry.
+constants, word metric or finite generation. The last section relates it to the metric notions of
+Chapter~\ref{chap:quasi-isometry}: coarse Lipschitz maps are controlled, maps at finite distance
+are coarsely close, quasi-isometric embeddings are coarse maps and quasi-isometries are coarse
+equivalences (design decision D38). Chapter~\ref{chap:bounded-geometry} uses the metric coarse
+structure for bounded geometry.
+
+\section*{The library}
 
 \inputleannode{CoarseSpace}
 \inputleannode{IsCoarselyClose}
@@ -16,3 +20,14 @@ for bounded geometry.
 \inputleannode{PseudoEMetricSpace.toCoarseSpace}
 \inputleannode{Metric.isControlled_iff}
 \inputleannode{mulOrbitMetricCoarseEquiv}
+
+\section*{Quasi-isometries and the metric coarse structure}
+
+These statements go from the metric notions, which have constants, to those of the metric coarse
+structure. The converses need a hypothesis on the spaces (a controlled map of coarsely geodesic
+spaces is coarse Lipschitz) and are not formalized.
+
+\inputleannode{Metric.CoarseLipschitzWith.isControlledMap}
+\inputleannode{Metric.isCoarselyClose_iff_hasFiniteDist}
+\inputleannode{Metric.IsQuasiIsometricEmbedding.isCoarseMap}
+\inputleannode{Metric.IsQuasiIsometry.exists_coarseEquiv}

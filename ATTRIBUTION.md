@@ -31,6 +31,8 @@ reading it, is not listed.
   names moved out of the root namespace (`Coarse` is `IsCoarseMap`, `IsClose` is
   `IsCoarselyClose`, the set predicates are in `CoarseSpace`), API lemmas renamed or made public,
   Mathlib style applied
+- **Not copied**: `Coarse/Topology/CoarseSpace/Metric/QuasiIsometry.lean`, which relates the
+  library to quasi-isometries, is this project's own
 
 ### mathlib4 #44958
 
