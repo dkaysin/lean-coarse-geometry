@@ -24,62 +24,17 @@ open decision (D24); the coarse nodes follow its proposal.
 
 \section*{Metric spaces}
 
-\begin{definition}[Uniformly discrete space, L\"oh Def.~5.6.11]
-  \label{DiscreteUniformity}
-  A pseudometric space $X$ is \emph{uniformly discrete} if there is $\varepsilon > 0$ with
-  $d(x, y) \ge \varepsilon$ for all $x \ne y$. In Lean this is Mathlib's class
-  \texttt{DiscreteUniformity X}, which says that the diagonal is an entourage of the
-  uniformity; for a pseudometric space the two agree, since the sets
-  $\{(x, y) \mid d(x, y) < \varepsilon\}$, $\varepsilon > 0$, form a basis of the uniformity.
-  \plannedlean{Metric.discreteUniformity_iff}
-\end{definition}
+\inputleannode{DiscreteUniformity}
 
-\begin{definition}[Bounded geometry, L\"oh Def.~5.6.11]
-  \label{Metric.HasBoundedGeometry}
-  A pseudometric space $X$ has \emph{bounded geometry} if for every $r$ there is $K \in \N$
-  such that every closed ball of radius $r$ in $X$ has at most $K$ points.
-\end{definition}
+\inputleannode{Metric.HasBoundedGeometry}
 
 L\"oh calls a metric space that is uniformly discrete and has bounded geometry a \emph{UDBG
 space}; the conjunction gets no name here. Bounded geometry alone does not make a space
 uniformly discrete: $\{n\} \cup \{n + 1/n\}$, $n \ge 1$, in $\R$ is a counterexample.
 
-\begin{lemma}[Word metrics, cf.\ L\"oh after Def.~5.6.11]
-  \label{Group.Generators.WithWordMetric.hasBoundedGeometry}
-  \uses{Group.Generators.WithWordMetric, DiscreteUniformity, Metric.HasBoundedGeometry}
-  A group with the word metric of a generating family is uniformly discrete. If the family is
-  finite, the word metric has bounded geometry.
-  \plannedlean{Group.Generators.WithWordMetric.instDiscreteUniformity}
-\end{lemma}
-\begin{proof}
-  \uses{Group.Generators.finite_setOf_wordLength_le}
-  Distances are word lengths, which are natural numbers, and only the identity has length
-  $0$; so distinct elements are at distance at least $1$. Left multiplication by $g$ is an
-  isometry taking the closed ball of radius $r$ about $1$ onto the one about $g$, so all closed
-  balls of radius $r$ have as many points as $\{g \mid |g|_P \le \lfloor r \rfloor\}$, which is
-  finite for a finite family (Lemma~\ref{Group.Generators.finite_setOf_wordLength_le}).
-\end{proof}
+\inputleannode{Group.Generators.WithWordMetric.hasBoundedGeometry}
 
-\begin{lemma}[Coarse bounds on uniformly discrete spaces, cf.\ L\"oh Prop.~5.2.9]
-  \label{Metric.CoarseLipschitzWith.exists_lipschitzWith}
-  \uses{DiscreteUniformity, Metric.CoarseLipschitzWith, Metric.CoarseAntilipschitzWith}
-  Let $f \colon X \to Y$ be a map of pseudometric spaces.
-  \begin{enumerate}
-    \item If $X$ is uniformly discrete and $f$ is coarse Lipschitz, then $f$ is Lipschitz.
-    \item If $Y$ is uniformly discrete and $f$ is injective and coarse antilipschitz, then $f$ is
-          antilipschitz.
-  \end{enumerate}
-  In particular an injective quasi-isometric embedding between uniformly discrete spaces is a
-  bilipschitz embedding.
-  \plannedlean{Metric.CoarseAntilipschitzWith.exists_antilipschitzWith}
-\end{lemma}
-\begin{proof}
-  Let $\varepsilon > 0$ bound the distances between distinct points from below
-  (Definition~\ref{DiscreteUniformity}). (1) If $d(f x, f y) \le L\,d(x, y) + C$, then for $x \ne
-  y$, $C \le (C/\varepsilon)\,d(x, y)$, so $d(f x, f y) \le (L + C/\varepsilon)\,d(x, y)$; for $x =
-  y$ both sides are $0$. (2) If $d(x, y) \le K\,d(f x, f y) + C$, then for $x \ne y$, $f x \ne f y$,
-  so $C \le (C/\varepsilon)\,d(f x, f y)$, and $d(x, y) \le (K + C/\varepsilon)\,d(f x, f y)$.
-\end{proof}
+\inputleannode{Metric.CoarseLipschitzWith.exists_lipschitzWith}
 
 With Lemma~\ref{Group.Generators.WithWordMetric.hasBoundedGeometry}, this gives L\"oh's
 Proposition 5.2.9: a bijective quasi-isometry between finitely generated groups with the word

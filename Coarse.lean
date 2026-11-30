@@ -21,6 +21,7 @@ public import Coarse.Topology.CoarseSpace.Defs
 public import Coarse.Topology.CoarseSpace.Metric.Basic
 public import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry
 public import Coarse.Topology.CoarseSpace.Metric.SvarcMilnor
+public import Coarse.Topology.MetricSpace.BoundedGeometry
 public import Coarse.Topology.MetricSpace.CoarseAntilipschitz
 public import Coarse.Topology.MetricSpace.CoarseLipschitz
 public import Coarse.Topology.MetricSpace.CoarselyGeodesic

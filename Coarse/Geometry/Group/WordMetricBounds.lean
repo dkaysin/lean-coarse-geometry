@@ -8,6 +8,7 @@ module
 public import Coarse.Geometry.Group.CayleySimpleGraph
 public import Coarse.Geometry.Group.WithWordMetric
 public import Coarse.Topology.Bornology.MetricallyProperSMul
+public import Coarse.Topology.MetricSpace.BoundedGeometry
 public import Coarse.Topology.MetricSpace.CoarselyGeodesic
 public import Coarse.Topology.MetricSpace.QuasiIsometry
 
@@ -33,6 +34,9 @@ the group on itself.
 * `Group.Generators.WithWordMetric.isMetricallyProperSMul`,
   `Group.Generators.WithWordMetric.isCoboundedSMul`: `G` acts on itself with the word metric
   metrically properly, for a finite generating family, and coboundedly.
+* `Group.Generators.WithWordMetric.discreteUniformity`,
+  `Group.Generators.WithWordMetric.hasBoundedGeometry`: a group with the word metric is uniformly
+  discrete, and has bounded geometry for a finite generating family.
 * `Group.Generators.WithWordMetric.exists_lipschitzWith_congr`: for a finite generating family
   `P`, the identity of the group is Lipschitz from the word metric of `P` to any other word metric.
 * `Group.Generators.WithWordMetric.isQuasiIsometry_congr`: for two finite generating families,
@@ -47,7 +51,8 @@ The word metric of `P` is the metric of `P.WithWordMetric`. The bounds are state
 
 * [M. Bridson, A. Haefliger, *Metric Spaces of Non-Positive Curvature*][bridson1999],
   Lemma I.8.18
-* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Proposition 5.2.5
+* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Proposition 5.2.5, the remark
+  after Definition 5.6.11
 
 ## Tags
 
@@ -158,6 +163,34 @@ instance isMetricallyProperSMul [Finite ι] : IsMetricallyProperSMul G P.WithWor
 instance isCoboundedSMul : IsCoboundedSMul G P.WithWordMetric :=
   ⟨{1}, Bornology.isBounded_singleton, Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2
     ⟨ofWordMetric x, Set.mem_smul_set.2 ⟨1, rfl, congrArg (toWordMetric P) (mul_one _)⟩⟩⟩
+
+/-- A group with the word metric of a generating family is uniformly discrete: distinct elements
+are at distance at least `1`. -/
+instance discreteUniformity : DiscreteUniformity P.WithWordMetric := by
+  refine Metric.discreteUniformity_iff.2 ⟨1, one_pos, fun x y hxy ↦ ?_⟩
+  -- Only the identity has word length `0`.
+  have h : P.wordLength ((ofWordMetric x)⁻¹ * ofWordMetric y) ≠ 0 := by
+    rw [Ne, wordLength_eq_zero_iff, inv_mul_eq_one]
+    exact fun h ↦ hxy (congrArg (toWordMetric P) h)
+  rw [dist_eq]
+  exact_mod_cast Nat.one_le_iff_ne_zero.2 h
+
+/-- A group with the word metric of a finite generating family has bounded geometry.
+
+[C. Löh, *Geometric Group Theory*][loeh2017], after Definition 5.6.11. -/
+instance hasBoundedGeometry [Finite ι] : Metric.HasBoundedGeometry P.WithWordMetric := by
+  refine ⟨fun r ↦ ?_⟩
+  -- The closed ball of radius `r` about `x` is the translate by `x` of the elements of word
+  -- length at most `⌊r⌋₊`, which are finitely many.
+  have hS := P.finite_setOf_wordLength_le ⌊r⌋₊
+  refine ⟨hS.toFinset.card, fun x ↦ ?_⟩
+  rw [← hS.encard_eq_coe_toFinset_card]
+  refine (Set.encard_le_encard fun y hy ↦ ?_).trans
+    (Set.encard_image_le (fun g ↦ toWordMetric P (ofWordMetric x * g)) _)
+  have : (P.wordLength ((ofWordMetric x)⁻¹ * ofWordMetric y) : ℝ) ≤ r := by
+    rw [← dist_eq, dist_comm]
+    exact Metric.mem_closedBall.1 hy
+  exact ⟨_, Nat.le_floor this, by simp⟩
 
 variable (Q : Generators G κ)
 
