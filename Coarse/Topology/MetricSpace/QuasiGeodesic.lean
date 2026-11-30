@@ -28,7 +28,8 @@ A *`(c, b)`-quasi-geodesic segment* is the image of a `(c, b)`-quasi-geodesic.
   `(c, b)`-quasi-geodesic from `x` to `x'`.
 * `Metric.IsQuasiGeodesicSpaceWith X c b`: any two points of `X` are joined by a
   `(c, b)`-quasi-geodesic.
-* `Metric.IsQuasiGeodesicSpace X`: `X` is a `(c, b)`-quasi-geodesic space for some `c` and `b`.
+* `Metric.IsQuasiGeodesicSpace X`: `X` is a `(c, b)`-quasi-geodesic space for some `c` and `b`,
+  as a class.
 
 ## Main statements
 
@@ -100,8 +101,8 @@ def IsQuasiGeodesicSpaceWith (X : Type*) [PseudoMetricSpace X] (c b : ℝ≥0) :
 for some constants `c` and `b`.
 
 [C. Löh, *Geometric Group Theory*][loeh2017], Definition 5.3.4. -/
-def IsQuasiGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop :=
-  ∃ c b, IsQuasiGeodesicSpaceWith X c b
+class IsQuasiGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop where
+  exists_isQuasiGeodesicSpaceWith : ∃ c b, IsQuasiGeodesicSpaceWith X c b
 
 /-- A geodesic is a `(1, 0)`-quasi-geodesic. -/
 theorem IsGeodesic.isQuasiGeodesicWith {γ : ℝ → X} {t t' : ℝ} {x x' : X}
@@ -159,12 +160,16 @@ theorem IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpaceWith {c b : ℝ≥0}
     simpa using hγ.exists_isCoarseGeodesicWith (r := c + b) one_pos (by simp)
 
 /-- A geodesic space is `(r, r⁻¹, 1)`-coarsely geodesic for every `r > 0`. -/
-theorem IsGeodesicSpace.isCoarselyGeodesicSpaceWith (hX : IsGeodesicSpace X) {r : ℝ≥0}
-    (hr : 0 < r) : IsCoarselyGeodesicSpaceWith X r r⁻¹ 1 :=
+theorem IsGeodesicSpace.isCoarselyGeodesicSpaceWith (X : Type*) [PseudoMetricSpace X]
+    [IsGeodesicSpace X] {r : ℝ≥0} (hr : 0 < r) : IsCoarselyGeodesicSpaceWith X r r⁻¹ 1 :=
   fun x x' ↦ by
     -- Sample a geodesic at parameters at most `r` apart.
-    obtain ⟨γ, t, t', hγ⟩ := hX x x'
+    obtain ⟨γ, t, t', hγ⟩ := exists_isGeodesic x x'
     simpa using hγ.isQuasiGeodesicWith.exists_isCoarseGeodesicWith (r := r) hr (by simp)
+
+/-- A geodesic space is coarsely geodesic. -/
+instance IsGeodesicSpace.isCoarselyGeodesicSpace [IsGeodesicSpace X] : IsCoarselyGeodesicSpace X :=
+  (IsGeodesicSpace.isCoarselyGeodesicSpaceWith X one_pos).isCoarselyGeodesicSpace
 
 /-- An `(r, L, C)`-coarsely geodesic space is a `(max (max r L) 1, max r (C + 1))`-quasi-geodesic
 space. -/
@@ -230,6 +235,6 @@ theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpaceWith {r L C : ℝ≥0}
 theorem isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace :
     IsCoarselyGeodesicSpace X ↔ IsQuasiGeodesicSpace X :=
   ⟨fun ⟨_, _, _, h⟩ ↦ ⟨_, _, h.isQuasiGeodesicSpaceWith⟩,
-   fun ⟨_, _, h⟩ ↦ ⟨_, _, _, h.isCoarselyGeodesicSpaceWith⟩⟩
+   fun ⟨_, _, h⟩ ↦ h.isCoarselyGeodesicSpaceWith.isCoarselyGeodesicSpace⟩
 
 end Metric

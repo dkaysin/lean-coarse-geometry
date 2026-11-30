@@ -44,7 +44,8 @@ sets.
 ## Implementation notes
 
 The definitions are stated for `[Bornology X]`, since they use only bounded sets; for a
-pseudometric space this is the bornology of metrically bounded sets.
+pseudometric space this is the bornology of metrically bounded sets. They are classes, as
+`ProperlyDiscontinuousSMul` is, and the statements below are instances.
 
 ## Tags
 
@@ -55,42 +56,54 @@ metrically proper action, proper action, bornology, geometric group theory
 
 open scoped Pointwise
 
+/-- An additive action of `G` on `X` is **metrically proper** if every bounded set `s` meets only
+finitely many of its translates: `{g | ((g +ᵥ s) ∩ s).Nonempty}` is finite. -/
+class IsMetricallyProperVAdd (G X : Type*) [VAdd G X] [Bornology X] : Prop where
+  finite_setOf_vadd_inter_nonempty (G) :
+    ∀ s : Set X, Bornology.IsBounded s → {g : G | ((g +ᵥ s) ∩ s).Nonempty}.Finite
+
 /-- An action of `G` on `X` is **metrically proper** if every bounded set `s` meets only finitely
 many of its translates: `{g | (g • s ∩ s).Nonempty}` is finite. -/
-@[to_additive /-- An additive action of `G` on `X` is **metrically proper** if every bounded set
-`s` meets only finitely many of its translates: `{g | (g +ᵥ s ∩ s).Nonempty}` is finite. -/]
-def IsMetricallyProperSMul (G X : Type*) [SMul G X] [Bornology X] : Prop :=
-  ∀ s : Set X, Bornology.IsBounded s → {g : G | (g • s ∩ s).Nonempty}.Finite
+@[to_additive]
+class IsMetricallyProperSMul (G X : Type*) [SMul G X] [Bornology X] : Prop where
+  finite_setOf_smul_inter_nonempty (G) :
+    ∀ s : Set X, Bornology.IsBounded s → {g : G | (g • s ∩ s).Nonempty}.Finite
+
+/-- An additive action of `G` on `X` is **cobounded** if the translates of some bounded set cover
+`X`. -/
+class IsCoboundedVAdd (G X : Type*) [VAdd G X] [Bornology X] : Prop where
+  exists_isBounded_iUnion_vadd_eq_univ (G X) :
+    ∃ s : Set X, Bornology.IsBounded s ∧ ⋃ g : G, g +ᵥ s = Set.univ
 
 /-- An action of `G` on `X` is **cobounded** if the translates of some bounded set cover `X`. -/
-@[to_additive /-- An additive action of `G` on `X` is **cobounded** if the translates of some
-bounded set cover `X`. -/]
-def IsCoboundedSMul (G X : Type*) [SMul G X] [Bornology X] : Prop :=
-  ∃ s : Set X, Bornology.IsBounded s ∧ ⋃ g : G, g • s = Set.univ
+@[to_additive]
+class IsCoboundedSMul (G X : Type*) [SMul G X] [Bornology X] : Prop where
+  exists_isBounded_iUnion_smul_eq_univ (G X) :
+    ∃ s : Set X, Bornology.IsBounded s ∧ ⋃ g : G, g • s = Set.univ
 
 /-- A properly discontinuous action on a proper metric space is metrically proper: bounded sets
 have compact closures. -/
 @[to_additive /-- A properly discontinuous additive action on a proper metric space is metrically
 proper. -/]
-theorem isMetricallyProperSMul_of_properlyDiscontinuousSMul {G X : Type*} [SMul G X]
+instance isMetricallyProperSMul_of_properlyDiscontinuousSMul {G X : Type*} [SMul G X]
     [PseudoMetricSpace X] [ProperSpace X] [ProperlyDiscontinuousSMul G X] :
-    IsMetricallyProperSMul G X := fun _s hs ↦
+    IsMetricallyProperSMul G X := ⟨fun _s hs ↦
   (ProperlyDiscontinuousSMul.finite_disjoint_inter_image hs.isCompact_closure
     hs.isCompact_closure).subset fun _g ⟨x, hx, hx'⟩ ↦
-      ⟨x, Set.smul_set_mono subset_closure hx, subset_closure hx'⟩
+      ⟨x, Set.smul_set_mono subset_closure hx, subset_closure hx'⟩⟩
 
 /-- Every action of a finite group is metrically proper. -/
 @[to_additive /-- Every additive action of a finite group is metrically proper. -/]
-theorem isMetricallyProperSMul_of_finite {G X : Type*} [Finite G] [SMul G X] [Bornology X] :
+instance isMetricallyProperSMul_of_finite {G X : Type*} [Finite G] [SMul G X] [Bornology X] :
     IsMetricallyProperSMul G X :=
-  fun _ _ ↦ Set.toFinite _
+  ⟨fun _ _ ↦ Set.toFinite _⟩
 
 /-- The restriction of a metrically proper action to a subgroup is metrically proper. -/
 @[to_additive /-- The restriction of a metrically proper additive action to a subgroup is
 metrically proper. -/]
-theorem IsMetricallyProperSMul.subgroup {G X : Type*} [Group G] [MulAction G X] [Bornology X]
-    (h : IsMetricallyProperSMul G X) (H : Subgroup G) : IsMetricallyProperSMul H X :=
-  fun s hs ↦ (h s hs).preimage Subtype.val_injective.injOn
+instance IsMetricallyProperSMul.subgroup {G X : Type*} [Group G] [MulAction G X] [Bornology X]
+    [IsMetricallyProperSMul G X] (H : Subgroup G) : IsMetricallyProperSMul H X :=
+  ⟨fun s hs ↦ (finite_setOf_smul_inter_nonempty G s hs).preimage Subtype.val_injective.injOn⟩
 
 /-- The restriction of an isometric action to a subgroup is isometric. -/
 @[to_additive /-- The restriction of an isometric additive action to a subgroup is isometric. -/]
@@ -101,7 +114,7 @@ instance Subgroup.isIsometricSMul {G X : Type*} [Group G] [PseudoEMetricSpace X]
 /-- An isometric action on a pseudometric space with compact orbit space is cobounded. -/
 @[to_additive /-- An isometric additive action on a pseudometric space with compact orbit space
 is cobounded. -/]
-theorem isCoboundedSMul_of_compactSpace_quotient {G X : Type*} [Group G] [PseudoMetricSpace X]
+instance isCoboundedSMul_of_compactSpace_quotient {G X : Type*} [Group G] [PseudoMetricSpace X]
     [MulAction G X] [IsIsometricSMul G X] [CompactSpace (MulAction.orbitRel.Quotient G X)] :
     IsCoboundedSMul G X := by
   rcases isEmpty_or_nonempty X with _ | ⟨⟨x₀⟩⟩
@@ -114,10 +127,10 @@ theorem isCoboundedSMul_of_compactSpace_quotient {G X : Type*} [Group G] [Pseudo
 /-- If `G` acts isometrically and coboundedly, then so does every subgroup of finite index. -/
 @[to_additive /-- If `G` acts isometrically and coboundedly by translations, then so does every
 subgroup of finite index. -/]
-theorem IsCoboundedSMul.of_finiteIndex {G X : Type*} [Group G] [PseudoMetricSpace X]
-    [MulAction G X] [IsIsometricSMul G X] (h : IsCoboundedSMul G X) (H : Subgroup G)
+instance IsCoboundedSMul.of_finiteIndex {G X : Type*} [Group G] [PseudoMetricSpace X]
+    [MulAction G X] [IsIsometricSMul G X] [IsCoboundedSMul G X] (H : Subgroup G)
     [H.FiniteIndex] : IsCoboundedSMul H X := by
-  obtain ⟨s, hs, hcov⟩ := h
+  obtain ⟨s, hs, hcov⟩ := exists_isBounded_iUnion_smul_eq_univ G X
   refine ⟨⋃ q : G ⧸ H, q.out⁻¹ • s, Bornology.isBounded_iUnion.2 fun q ↦ hs.smul _,
     Set.eq_univ_of_forall fun x ↦ ?_⟩
   obtain ⟨g, hg⟩ := Set.mem_iUnion.1 (hcov ▸ Set.mem_univ x)

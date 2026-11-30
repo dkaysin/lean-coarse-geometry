@@ -34,8 +34,8 @@ As for `Metric.HasSlimTrianglesWith`, the condition is asked for the first side 
 only; the other sides are the first sides of the rotated triangles. The constants `c` and `b` may
 be `0`; a `(1, 0)`-quasi-geodesic is a geodesic.
 
-`Metric.IsQuasiHyperbolic` asks for the chain condition `Metric.IsCoarselyGeodesicSpace` where
-Löh asks for a quasi-geodesic space (the two are equivalent,
+`Metric.IsQuasiHyperbolic` is a class extending `Metric.IsCoarselyGeodesicSpace`. It asks for
+this chain condition where Löh asks for a quasi-geodesic space (the two are equivalent,
 `Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace`), and for slim triangles for all `c, b`
 where Löh asks for all large enough `c, b` (equivalent, since quasi-geodesics stay quasi-geodesics
 for larger constants).
@@ -76,8 +76,10 @@ there is `δ` such that its `(c, b)`-quasi-geodesic triangles are `δ`-slim.
 
 [C. Löh, *Geometric Group Theory*][loeh2017], Definition 7.2.6, with a coarsely geodesic space in
 place of a quasi-geodesic one. -/
-def IsQuasiHyperbolic (X : Type*) [PseudoMetricSpace X] : Prop :=
-  IsCoarselyGeodesicSpace X ∧ ∀ c b : ℝ≥0, ∃ δ, HasSlimQuasiGeodesicTrianglesWith X c b δ
+class IsQuasiHyperbolic (X : Type*) [PseudoMetricSpace X] : Prop
+    extends IsCoarselyGeodesicSpace X where
+  exists_hasSlimQuasiGeodesicTrianglesWith :
+    ∀ c b : ℝ≥0, ∃ δ, HasSlimQuasiGeodesicTrianglesWith X c b δ
 
 section QuasiIsometricEmbedding
 
@@ -134,10 +136,11 @@ quasi-hyperbolic.
 
 [C. Löh, *Geometric Group Theory*][loeh2017], Proposition 7.2.9. -/
 theorem IsQuasiIsometricEmbedding.isQuasiHyperbolic (hf : IsQuasiIsometricEmbedding f)
-    (hX : IsCoarselyGeodesicSpace X) (hY : IsQuasiHyperbolic Y) : IsQuasiHyperbolic X := by
+    [IsCoarselyGeodesicSpace X] [IsQuasiHyperbolic Y] : IsQuasiHyperbolic X := by
   obtain ⟨c₀, b₀, hf⟩ := hf
-  refine ⟨hX, fun c b ↦ ?_⟩
-  obtain ⟨δ, hδ⟩ := hY.2 ((c₀ + 1) * (c + 1)) (c₀ * b + b₀ + (c₀ * b₀ + b))
+  refine { exists_hasSlimQuasiGeodesicTrianglesWith := fun c b ↦ ?_ }
+  obtain ⟨δ, hδ⟩ := IsQuasiHyperbolic.exists_hasSlimQuasiGeodesicTrianglesWith (X := Y)
+    ((c₀ + 1) * (c + 1)) (c₀ * b + b₀ + (c₀ * b₀ + b))
   refine ⟨c₀ * δ + c₀ * b₀, fun x y z s₁ s₂ s₃ h₁ h₂ h₃ p hp ↦ ?_⟩
   obtain ⟨q', hq', hpq'⟩ := hδ (hf.isQuasiGeodesicSegmentWith_image h₁)
     (hf.isQuasiGeodesicSegmentWith_image h₂) (hf.isQuasiGeodesicSegmentWith_image h₃) (f p)

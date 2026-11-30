@@ -29,6 +29,8 @@ A geodesic is a map `γ : ℝ → X` of which only the values on `[t, t']` matte
 pseudometric spaces. Where only the points of a geodesic matter, as for the sides of a triangle,
 statements use `Metric.IsGeodesicSegment` and leave out the parametrisation.
 
+`Metric.IsGeodesicSpace X` is a class, as `ProperSpace X` is.
+
 ## References
 
 * [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Definition 5.3.1
@@ -60,7 +62,7 @@ def IsGeodesicSegment (s : Set X) (x x' : X) : Prop :=
   ∃ (γ : ℝ → X) (t t' : ℝ), IsGeodesic γ t t' x x' ∧ γ '' Set.Icc t t' = s
 
 /-- A pseudometric space is **geodesic** if any two points are joined by a geodesic. -/
-def IsGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop :=
-  ∀ x x' : X, ∃ (γ : ℝ → X) (t t' : ℝ), IsGeodesic γ t t' x x'
+class IsGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop where
+  exists_isGeodesic : ∀ x x' : X, ∃ (γ : ℝ → X) (t t' : ℝ), IsGeodesic γ t t' x x'
 
 end Metric

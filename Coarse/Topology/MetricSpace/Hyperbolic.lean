@@ -152,14 +152,14 @@ def HasSlimTrianglesWith (X : Type*) [PseudoMetricSpace X] (δ : ℝ) : Prop :=
 `gromovProduct p x y + 2 * δ` of a geodesic segment from `x` to `y`.
 
 [C. Druțu, M. Kapovich, *Geometric Group Theory*][drutu2018], Lemma 11.22. -/
-theorem HasSlimTrianglesWith.infDist_le_gromovProduct_add (hX : IsGeodesicSpace X)
+theorem HasSlimTrianglesWith.infDist_le_gromovProduct_add [IsGeodesicSpace X]
     (h : HasSlimTrianglesWith X δ) {s : Set X} {x y : X} (hs : IsGeodesicSegment s x y) (p : X) :
     infDist p s ≤ gromovProduct p x y + 2 * δ := by
   sorry
 
 /-- A geodesic space with `δ`-slim triangles satisfies the four-point condition with constant
 `3 * δ`. -/
-theorem HasSlimTrianglesWith.isHyperbolicWith (hX : IsGeodesicSpace X)
+theorem HasSlimTrianglesWith.isHyperbolicWith [IsGeodesicSpace X]
     (h : HasSlimTrianglesWith X δ) : IsHyperbolicWith X (3 * δ) := by
   sorry
 
@@ -173,7 +173,7 @@ theorem IsHyperbolicWith.hasSlimTrianglesWith (h : IsHyperbolicWith X δ) :
 [C. Löh, *Geometric Group Theory*][loeh2017], Exercise 7.E.10;
 [M. Bridson, A. Haefliger, *Metric Spaces of Non-Positive Curvature*][bridson1999],
 Proposition III.H.1.22. -/
-theorem isHyperbolic_iff_exists_hasSlimTrianglesWith (hX : IsGeodesicSpace X) :
+theorem isHyperbolic_iff_exists_hasSlimTrianglesWith [IsGeodesicSpace X] :
     IsHyperbolic X ↔ ∃ δ, HasSlimTrianglesWith X δ := by
   sorry
 

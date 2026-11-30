@@ -133,6 +133,10 @@ theorem isCoarselyGeodesicSpaceWith :
 
 namespace WithWordMetric
 
+/-- A group with the word metric of a generating family is coarsely geodesic. -/
+instance : Metric.IsCoarselyGeodesicSpace P.WithWordMetric :=
+  P.isCoarselyGeodesicSpaceWith.isCoarselyGeodesicSpace
+
 /-- For a finite generating family, bounded sets of the word metric are finite. -/
 theorem finite_of_isBounded [Finite ι] {s : Set P.WithWordMetric} (hs : Bornology.IsBounded s) :
     s.Finite := by
@@ -143,15 +147,15 @@ theorem finite_of_isBounded [Finite ι] {s : Set P.WithWordMetric} (hs : Bornolo
   rwa [dist_eq, show ofWordMetric (1 : P.WithWordMetric) = 1 from rfl, inv_one, one_mul] at this
 
 /-- For a finite generating family, `G` acts metrically properly on `P.WithWordMetric`. -/
-theorem isMetricallyProperSMul [Finite ι] : IsMetricallyProperSMul G P.WithWordMetric := by
+instance isMetricallyProperSMul [Finite ι] : IsMetricallyProperSMul G P.WithWordMetric := by
   -- If `g • a = b` with `a, b ∈ s`, then `g = b * a⁻¹`.
-  refine fun s hs ↦ (((finite_of_isBounded P hs).prod (finite_of_isBounded P hs)).image
+  refine ⟨fun s hs ↦ (((finite_of_isBounded P hs).prod (finite_of_isBounded P hs)).image
     fun p ↦ ofWordMetric p.2 * (ofWordMetric p.1)⁻¹).subset fun g ⟨_, ⟨a, ha, rfl⟩, hb⟩ ↦
-      ⟨(a, g • a), ⟨ha, hb⟩, ?_⟩
+      ⟨(a, g • a), ⟨ha, hb⟩, ?_⟩⟩
   simp
 
 /-- `G` acts coboundedly on `P.WithWordMetric`: the translates of `{1}` cover it. -/
-theorem isCoboundedSMul : IsCoboundedSMul G P.WithWordMetric :=
+instance isCoboundedSMul : IsCoboundedSMul G P.WithWordMetric :=
   ⟨{1}, Bornology.isBounded_singleton, Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2
     ⟨ofWordMetric x, Set.mem_smul_set.2 ⟨1, rfl, congrArg (toWordMetric P) (mul_one _)⟩⟩⟩
 

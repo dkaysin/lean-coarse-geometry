@@ -29,7 +29,7 @@ if any two points `x` and `y` are joined by an `r`-chain with at most `L * dist 
 * `Metric.IsCoarselyGeodesicSpaceWith X r L C`: any two points `x`, `y` of `X` are joined by an
   `r`-chain with at most `L * dist x y + C` steps.
 * `Metric.IsCoarselyConnectedSpace X`, `Metric.IsCoarselyGeodesicSpace X`: the same for some
-  constants.
+  constants, as classes.
 
 ## Main statements
 
@@ -130,19 +130,35 @@ def IsCoarselyGeodesicSpaceWith (X : Type*) [PseudoMetricSpace X] (r L C : ℝ�
 
 /-- A pseudometric space is **coarsely connected** if it is `r`-coarsely connected for some
 `r`. -/
-def IsCoarselyConnectedSpace (X : Type*) [PseudoMetricSpace X] : Prop :=
-  ∃ r, IsCoarselyConnectedSpaceWith X r
+class IsCoarselyConnectedSpace (X : Type*) [PseudoMetricSpace X] : Prop where
+  exists_isCoarselyConnectedSpaceWith : ∃ r, IsCoarselyConnectedSpaceWith X r
 
 /-- A pseudometric space is **coarsely geodesic** if it is `(r, L, C)`-coarsely geodesic for some
 constants `r`, `L` and `C`. -/
-def IsCoarselyGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop :=
-  ∃ r L C, IsCoarselyGeodesicSpaceWith X r L C
+class IsCoarselyGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop where
+  exists_isCoarselyGeodesicSpaceWith : ∃ r L C, IsCoarselyGeodesicSpaceWith X r L C
+
+/-- An `r`-coarsely connected space is coarsely connected. -/
+theorem IsCoarselyConnectedSpaceWith.isCoarselyConnectedSpace {X : Type*} [PseudoMetricSpace X]
+    {r : ℝ≥0} (h : IsCoarselyConnectedSpaceWith X r) : IsCoarselyConnectedSpace X :=
+  ⟨⟨r, h⟩⟩
+
+/-- An `(r, L, C)`-coarsely geodesic space is coarsely geodesic. -/
+theorem IsCoarselyGeodesicSpaceWith.isCoarselyGeodesicSpace {X : Type*} [PseudoMetricSpace X]
+    {r L C : ℝ≥0} (h : IsCoarselyGeodesicSpaceWith X r L C) : IsCoarselyGeodesicSpace X :=
+  ⟨⟨r, L, C, h⟩⟩
 
 /-- A nonempty `(r, L, C)`-coarsely geodesic space is `r`-coarsely connected. -/
 theorem IsCoarselyGeodesicSpaceWith.isCoarselyConnectedSpaceWith {X : Type*} [PseudoMetricSpace X]
     [Nonempty X] {r L C : ℝ≥0} (h : IsCoarselyGeodesicSpaceWith X r L C) :
     IsCoarselyConnectedSpaceWith X r :=
   .mk fun x y ↦ ⟨(h x y).choose⟩
+
+/-- A nonempty coarsely geodesic space is coarsely connected. -/
+instance IsCoarselyGeodesicSpace.isCoarselyConnectedSpace {X : Type*} [PseudoMetricSpace X]
+    [Nonempty X] [IsCoarselyGeodesicSpace X] : IsCoarselyConnectedSpace X :=
+  let ⟨_, _, _, h⟩ := exists_isCoarselyGeodesicSpaceWith (X := X)
+  h.isCoarselyConnectedSpaceWith.isCoarselyConnectedSpace
 
 /-- On an `(r, L, C)`-coarsely geodesic space, a map that moves points at distance at most `r` by
 at most `A` is `(A * L, A * C)`-coarse Lipschitz.
@@ -189,3 +205,8 @@ theorem NormedSpace.isCoarselyGeodesicSpaceWith {E : Type*} [SeminormedAddCommGr
   rw [SimpleGraph.Walk.length_copy, dist_eq_norm, NNReal.coe_one, NNReal.coe_inv,
     inv_mul_eq_div]
   exact (Nat.cast_le.2 hp).trans hm'
+
+/-- A real normed space is coarsely geodesic. -/
+instance NormedSpace.isCoarselyGeodesicSpace {E : Type*} [SeminormedAddCommGroup E]
+    [NormedSpace ℝ E] : Metric.IsCoarselyGeodesicSpace E :=
+  (NormedSpace.isCoarselyGeodesicSpaceWith one_pos).isCoarselyGeodesicSpace

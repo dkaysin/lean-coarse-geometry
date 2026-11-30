@@ -53,7 +53,7 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] {δ : ℝ}
 
 [M. Bridson, A. Haefliger, *Metric Spaces of Non-Positive Curvature*][bridson1999],
 Theorem III.H.1.7; [C. Löh, *Geometric Group Theory*][loeh2017], Theorem 7.2.11. -/
-theorem HasSlimTrianglesWith.exists_hausdorffDist_le (hX : IsGeodesicSpace X)
+theorem HasSlimTrianglesWith.exists_hausdorffDist_le [IsGeodesicSpace X]
     (h : HasSlimTrianglesWith X δ) (c b : ℝ≥0) :
     ∃ R, ∀ ⦃γ : ℝ → X⦄ ⦃t t' : ℝ⦄ ⦃s : Set X⦄ ⦃x y : X⦄, IsQuasiGeodesicWith c b γ t t' x y →
       IsGeodesicSegment s x y → hausdorffDist (γ '' Set.Icc t t') s ≤ R := by
@@ -65,7 +65,7 @@ has `δ'`-slim triangles for some `δ'`.
 [M. Bridson, A. Haefliger, *Metric Spaces of Non-Positive Curvature*][bridson1999],
 Theorem III.H.1.9; [C. Löh, *Geometric Group Theory*][loeh2017], Corollary 7.2.13. -/
 theorem IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith {f : X → Y}
-    (hf : IsQuasiIsometricEmbedding f) (hX : IsGeodesicSpace X) (hY : IsGeodesicSpace Y)
+    (hf : IsQuasiIsometricEmbedding f) [IsGeodesicSpace X] [IsGeodesicSpace Y]
     (h : HasSlimTrianglesWith Y δ) : ∃ δ', HasSlimTrianglesWith X δ' := by
   sorry
 
