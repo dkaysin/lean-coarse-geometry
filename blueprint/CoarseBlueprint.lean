@@ -1238,6 +1238,16 @@ attribute [blueprint "HoughtonGroup.mem_iff_raysEquiv" (latexEnv := "proposition
   (proofUses := ["HoughtonGroup"])]
   HoughtonGroup.mem_iff_raysEquiv HoughtonGroup.raysEquiv
 
+attribute [blueprint "HoughtonGroup.rayShift"
+  (title := /-- Houghton's generators, cf.\ Houghton \S3 -/)
+  (statement := /-- For rays $j \ne k$, let $g_{jk}$ be the permutation of $X_n$ that moves the
+    points of the ray $j$ one step towards the origin, the origin $(j, 0)$ to $(k, 0)$, and the
+    points of the ray $k$ one step away from the origin, fixing the other rays. It lies in $H_n$:
+    outside $(j, 0)$ it translates the ray $j$ by $-1$, the ray $k$ by $1$ and the other rays by
+    $0$. -/)
+  (proofUses := ["HoughtonGroup"])]
+  HoughtonGroup.rayShift HoughtonGroup.rayShift_mem
+
 attribute [blueprint "HoughtonGroup.shift"
   (title := /-- The shifts, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
   (statement := /-- The map $\sigma \mapsto (t_0, \dots, t_{n-1})$ is a homomorphism
@@ -1250,21 +1260,18 @@ attribute [blueprint "HoughtonGroup.shift"
     $\sigma$ and every $|t_i|$, and $F$ the $nN$ points $(i, m)$ with $m < N$. Then $\sigma$ maps
     the complement of $F$ onto the points $(i, m)$ with $m \ge N + t_i$, so $\sigma(F)$, which has
     $nN$ points, consists of the $\sum_i (N + t_i)$ points with $m < N + t_i$, and
-    $\sum_i t_i = 0$. Conversely, the permutation of Theorem~\ref{HoughtonGroup.closure_rayShift}
-    from the ray $j$ to the ray $k$ has shifts $e_k - e_j$, and these vectors generate the lattice
-    of vectors with sum $0$. -/)
-  (proofUses := ["HoughtonGroup"])]
+    $\sum_i t_i = 0$. Conversely, the permutation $g_{jk}$ of
+    Definition~\ref{HoughtonGroup.rayShift} has shifts $e_k - e_j$, and these vectors generate the
+    lattice of vectors with sum $0$. -/)
+  (proofUses := ["HoughtonGroup", "HoughtonGroup.rayShift"])]
   HoughtonGroup.shift HoughtonGroup.mem_ker_shift_iff HoughtonGroup.mem_range_shift_iff
   HoughtonGroup.sum_shift
 
 attribute [blueprint "HoughtonGroup.closure_rayShift" (latexEnv := "theorem")
-  (title := /-- Houghton's generators, cf.\ Houghton \S3 -/)
-  (statement := /-- For rays $j \ne k$, let $g_{jk}$ be the permutation of $X_n$ that moves the
-    points of the ray $j$ one step towards the origin, the origin $(j, 0)$ to $(k, 0)$, and the
-    points of the ray $k$ one step away from the origin, fixing the other rays. It lies in $H_n$,
-    with shifts $e_k - e_j$. If $n \ge 3$, then for each ray $j$ the permutations $g_{jk}$,
-    $k \ne j$, generate $H_n$. This is Houghton's definition of the group, for $j$ the first
-    ray. -/)
+  (title := /-- Houghton's generators generate, cf.\ Houghton \S3 -/)
+  (statement := /-- If $n \ge 3$, then for each ray $j$ the permutations $g_{jk}$, $k \ne j$, of
+    Definition~\ref{HoughtonGroup.rayShift} generate $H_n$. This is Houghton's definition of the
+    group, for $j$ the first ray. -/)
   (proof := /-- Let $C$ be the subgroup they generate. For distinct $k, l \ne j$, the commutator
     $g_{jk} g_{jl} g_{jk}^{-1} g_{jl}^{-1}$ is the transposition of $(k, 0)$ and $(l, 0)$, by a
     direct computation on the rays $j$, $k$ and $l$. Its conjugates by the powers of $g_{jk}$, which
@@ -1274,8 +1281,8 @@ attribute [blueprint "HoughtonGroup.closure_rayShift" (latexEnv := "theorem")
     \texttt{mem\_closure\_isSwap}). Thus $C$ contains the kernel of the shifts, and its image under
     the shifts contains the vectors $e_k - e_j$, which generate the image
     (Definition~\ref{HoughtonGroup.shift}). Hence $C = H_n$. -/)
-  (proofUses := ["HoughtonGroup.shift"])]
-  HoughtonGroup.closure_rayShift HoughtonGroup.rayShift HoughtonGroup.rayShift_mem
+  (proofUses := ["HoughtonGroup.shift", "HoughtonGroup.rayShift"])]
+  HoughtonGroup.closure_rayShift
 
 attribute [blueprint "HoughtonGroup.fg" (latexEnv := "corollary")
   (title := /-- Finite generation, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
