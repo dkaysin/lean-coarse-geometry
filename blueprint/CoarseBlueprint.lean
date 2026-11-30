@@ -123,17 +123,16 @@ attribute [blueprint "Metric.CoarseLipschitzWith.isQuasiIsometry" (latexEnv := "
     this as the definition of a quasi-isometry. -/)]
   Metric.CoarseLipschitzWith.isQuasiIsometry
 
-attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith.comp" (latexEnv := "lemma")
-  (title := /-- Composition of quasi-isometric embeddings, cf.\ L\"oh Prop.~5.1.11 (4) -/)
-  (statement := /-- If $g$ is a $(c_2, b_2)$- and $f$ a $(c_1, b_1)$-quasi-isometric embedding,
-    then $g \circ f$ is a $(m c_1, m b_1 + b_2)$-quasi-isometric embedding, where
-    $m = \max\{c_2, 1\}$. -/)
-  (proof := /-- The upper bounds compose to $d(gfx, gfy) \le c_2 c_1\, d(x, y) + c_2 b_1 + b_2$,
-    and the lower bounds to $d(x, y) \le c_1 c_2\, d(gfx, gfy) + c_1 c_2 b_2 + c_1 b_1$. As
-    $c_2 \le m$ and $1 \le m$, the first is at most $m c_1\, d(x, y) + m b_1 + b_2$, and
-    $c_1 c_2 b_2 + c_1 b_1 \le m c_1 (m b_1 + b_2)$. For $c_2 \ge 1$ the constants are those of
-    the composed upper bounds; the maximum avoids that hypothesis. -/)]
-  Metric.IsQuasiIsometricEmbeddingWith.comp
+attribute [blueprint "Metric.IsQuasiIsometricEmbedding.comp" (latexEnv := "lemma")
+  (title := /-- Composition of quasi-isometric embeddings, L\"oh Prop.~5.1.11 (4) -/)
+  (statement := /-- The composition of two quasi-isometric embeddings is a quasi-isometric
+    embedding. -/)
+  (proof := /-- Let $g$ be a $(c_2, b_2)$- and $f$ a $(c_1, b_1)$-quasi-isometric embedding. The
+    upper bounds compose to $d(gfx, gfy) \le c_2 c_1\, d(x, y) + c_2 b_1 + b_2$, and the lower
+    bounds to $d(x, y) \le c_1 c_2\, d(gfx, gfy) + c_1 c_2 b_2 + c_1 b_1$. A map with both
+    bounds, for possibly different constants, is a quasi-isometric embedding (the last remark of
+    Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}). -/)]
+  Metric.IsQuasiIsometricEmbedding.comp
 
 attribute [blueprint "Metric.IsQuasiIsometry.comp" (latexEnv := "lemma")
   (title := /-- L\"oh, Prop.~5.1.11 (5), cf.\ Rem.~5.1.12 -/)
@@ -141,7 +140,7 @@ attribute [blueprint "Metric.IsQuasiIsometry.comp" (latexEnv := "lemma")
     quasi-isometric is an equivalence relation on pseudometric spaces. -/)
   (proof := /-- Let $f \colon X \to Y$ and $g \colon Y \to Z$ have quasi-inverses $f'$ and $g'$. The
     composite $g \circ f$ is a quasi-isometric embedding
-    (Lemma~\ref{Metric.IsQuasiIsometricEmbeddingWith.comp}). The same argument makes
+    (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.comp}). The same argument makes
     $f' \circ g'$ a quasi-isometric embedding, and it
     is a quasi-inverse of $g \circ f$. Finite distance is preserved by precomposition with any map
     (with the same constant) and by postcomposition with an $(L, C)$-coarse Lipschitz map (distance
@@ -332,12 +331,7 @@ attribute [blueprint "Metric.IsQuasiGeodesicWith"
 attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
   (title := /-- Coarsely geodesic and quasi-geodesic spaces -/)
   (statement := /-- A pseudometric space is coarsely geodesic if and only if it is a quasi-geodesic
-    space. More precisely:
-    \begin{itemize}
-      \item a $(c, b)$-quasi-geodesic space is $(c + b, c, c b + 1)$-coarsely geodesic;
-      \item an $(r, L, C)$-coarsely geodesic space is a
-            $(\max\{r, L, 1\}, \max\{r, C + 1\})$-quasi-geodesic space.
-    \end{itemize} -/)
+    space. -/)
   (proof := /-- \emph{Quasi-geodesics give chains.} A $(c, b)$-quasi-geodesic from $x$ to $x'$
     gives a $(c + b)$-chain from $x$ to $x'$ that is a $(c, c b + 1)$-coarse geodesic, by
     Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith} with $\delta = 1$.
@@ -352,14 +346,16 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
     and $|s - s'|$ differ by at most $1$, since $\lfloor s \rfloor - \lfloor s' \rfloor$ and
     $s - s'$ differ by less than $1$. So on $[0, n]$,
     $d(\gamma s, \gamma s') \le r\,|s - s'| + r$ and
-    $|s - s'| \le L\,d(\gamma s, \gamma s') + C + 1$, which with $c = \max\{r, L, 1\}$ and
-    $b = \max\{r, C + 1\}$ are the two bounds of a $(c, b)$-quasi-geodesic ($c \ge 1$ gives
-    $C + 1 \le c b$).
+    $|s - s'| \le L\,d(\gamma s, \gamma s') + C + 1$. So the restriction of $\gamma$ to $[0, n]$
+    is $(r, r)$-coarse Lipschitz and $(L, C + 1)$-coarse antilipschitz, with constants that do
+    not depend on $x$ and $x'$, hence a $(c, b)$-quasi-isometric embedding for $c, b$ that do not
+    depend on them either (the last remark of
+    Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}).
 
     The equivalence follows from the two parts. -/)]
   Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace
-  Metric.IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpaceWith
-  Metric.IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpaceWith
+  Metric.IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpace
+  Metric.IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace
 
 /-! ## The Švarc–Milnor lemma
 
@@ -787,9 +783,11 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic"
     $X$ is coarsely geodesic and $Y$ is quasi-hyperbolic, then $X$ is quasi-hyperbolic. -/)
   (proof := /-- Let $f$ be a $(c_0, b_0)$-quasi-isometric embedding and $c, b \ge 0$. A
     $(c, b)$-quasi-geodesic on $[t, t']$ is a map whose restriction to $[t, t']$ is a
-    $(c, b)$-quasi-isometric embedding, so composed with $f$ it is a $(c', b')$-quasi-geodesic
-    with $c' = \max\{c_0, 1\}\,c$ and $b' = \max\{c_0, 1\}\,b + b_0$
-    (Lemma~\ref{Metric.IsQuasiIsometricEmbeddingWith.comp}). So the image under $f$
+    $(c, b)$-quasi-isometric embedding. Composed with $f$, its two bounds compose as in
+    Lemma~\ref{Metric.IsQuasiIsometricEmbedding.comp}, with constants that depend only on
+    $c_0, b_0, c, b$. So there are $c', b'$, the same for all $(c, b)$-quasi-geodesics, such that
+    the composite is a $(c', b')$-quasi-geodesic (the last remark of
+    Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}), and the image under $f$
     of a $(c, b)$-quasi-geodesic triangle of $X$ is a $(c', b')$-quasi-geodesic triangle of $Y$;
     take $\delta$ for $c', b'$ in $Y$. For a point $p$ of one side there is then a point $q$ of
     another side with $d(f p, f q) \le \delta$, and the lower bound of $f$ gives
