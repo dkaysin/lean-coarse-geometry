@@ -12,6 +12,8 @@
 /blueprint/web/
 /blueprint/lean_decls
 /blueprint/src/*.paux
+# LaTeX build output of an editor (LaTeX Workshop writes it next to the sources):
+/blueprint/src/out/
 # Python
 __pycache__
 # Scratch files: statement checks and design experiments, kept out of the repository:
