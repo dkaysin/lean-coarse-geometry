@@ -24,26 +24,7 @@ a graph (Chapter~\ref{chap:stability}):
 
 \section*{Geodesic spaces}
 
-\begin{theorem}[Hyperbolicity and quasi-hyperbolicity, L\"oh Thm.~7.2.10]
-  \label{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}
-  \uses{Metric.IsQuasiHyperbolic, Metric.HasSlimTrianglesWith, Metric.IsGeodesic}
-  A geodesic pseudometric space is quasi-hyperbolic if and only if it has $\delta$-slim triangles
-  for some $\delta$.
-\end{theorem}
-\begin{proof}
-  \uses{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le,
-    Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith, Metric.IsQuasiGeodesicWith}
-  ``Only if'': a geodesic triangle is a $(1, 0)$-quasi-geodesic triangle, so take $\delta$ for $c =
-  1$, $b = 0$. ``If'': a geodesic space is coarsely geodesic
-  (Lemma~\ref{Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith}). Let the triangles be
-  $\delta$-slim, $c, b \ge 0$, and $R$ as in
-  Theorem~\ref{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le}. Given a $(c,
-  b)$-quasi-geodesic triangle, choose geodesics between its vertices; they form a $\delta$-slim
-  geodesic triangle. A point of one quasi-geodesic side is within $R + 1$ of a point of the
-  geodesic side with the same endpoints, which is within $\delta$ of a point of another geodesic
-  side, which is within $R + 1$ of a point of the corresponding quasi-geodesic side. So the
-  quasi-geodesic triangle is $(2R + \delta + 2)$-slim.
-\end{proof}
+\inputleannode{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}
 
 \inputleannode{Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith}
 
