@@ -79,18 +79,11 @@ jobs:
           name: docs
           path: docbuild/.lake/build/doc
 
-  deploy:
+  # Assembles the site. The Pages artifact is uploaded here, in a job of its own, because
+  # `deploy-pages` may not yet list an artifact uploaded earlier in the same job.
+  pages:
     needs: [build, docs]
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -106,6 +99,20 @@ jobs:
         with:
           path: site
           name: github-pages-${{ github.run_attempt }}
+
+  deploy:
+    needs: pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
