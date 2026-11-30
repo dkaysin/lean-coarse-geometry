@@ -17,6 +17,7 @@ import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
 import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry
 import Coarse.Topology.CoarseSpace.Metric.SvarcMilnor
+import Coarse.Topology.MetricSpace.BoundedGeometry
 import Coarse.Topology.MetricSpace.QuasiGeodesic
 import Coarse.Topology.MetricSpace.QuasiGeodesicStability
 import Coarse.Topology.MetricSpace.QuasiHyperbolic
@@ -652,8 +653,57 @@ attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
 
 /-! ## Uniformly discrete spaces and bounded geometry
 
-Blueprint nodes for milestone M6. None is formalized yet.
+Blueprint nodes for milestone M6: the metric nodes in
+`Coarse/Topology/MetricSpace/BoundedGeometry.lean` and
+`Coarse/Geometry/Group/WordMetricBounds.lean`. The coarse nodes are not formalized yet.
 -/
+
+attribute [blueprint "DiscreteUniformity"
+  (title := /-- Uniformly discrete space, L\"oh Def.~5.6.11 -/)
+  (statement := /-- A pseudometric space $X$ is \emph{uniformly discrete} if there is
+    $\varepsilon > 0$ with $d(x, y) \ge \varepsilon$ for all $x \ne y$. In Lean this is Mathlib's
+    class \texttt{DiscreteUniformity X}, which says that the diagonal is an entourage of the
+    uniformity; for a pseudometric space the two agree, since the sets
+    $\{(x, y) \mid d(x, y) < \varepsilon\}$, $\varepsilon > 0$, form a basis of the
+    uniformity. -/)]
+  DiscreteUniformity Metric.discreteUniformity_iff
+
+attribute [blueprint "Metric.HasBoundedGeometry"
+  (title := /-- Bounded geometry, L\"oh Def.~5.6.11 -/)
+  (statement := /-- A pseudometric space $X$ has \emph{bounded geometry} if for every $r$ there is
+    $K \in \N$ such that every closed ball of radius $r$ in $X$ has at most $K$ points. -/)]
+  Metric.HasBoundedGeometry
+
+attribute [blueprint "Group.Generators.WithWordMetric.hasBoundedGeometry" (latexEnv := "lemma")
+  (title := /-- Word metrics, cf.\ L\"oh after Def.~5.6.11 -/)
+  (statement := /-- A group with the word metric of a generating family is uniformly discrete. If
+    the family is finite, the word metric has bounded geometry. -/)
+  (proof := /-- Distances are word lengths, which are natural numbers, and only the identity has
+    length $0$; so distinct elements are at distance at least $1$. Left multiplication by $g$ is an
+    isometry taking the closed ball of radius $r$ about $1$ onto the one about $g$, so all closed
+    balls of radius $r$ have as many points as $\{g \mid |g|_P \le \lfloor r \rfloor\}$, which is
+    finite for a finite family (Lemma~\ref{Group.Generators.finite_setOf_wordLength_le}). -/)]
+  Group.Generators.WithWordMetric.discreteUniformity
+  Group.Generators.WithWordMetric.hasBoundedGeometry
+
+attribute [blueprint "Metric.CoarseLipschitzWith.exists_lipschitzWith" (latexEnv := "lemma")
+  (title := /-- Coarse bounds on uniformly discrete spaces, cf.\ L\"oh Prop.~5.2.9 -/)
+  (statement := /-- Let $f \colon X \to Y$ be a map of pseudometric spaces.
+    \begin{enumerate}
+      \item If $X$ is uniformly discrete and $f$ is coarse Lipschitz, then $f$ is Lipschitz.
+      \item If $Y$ is uniformly discrete and $f$ is injective and coarse antilipschitz, then $f$
+            is antilipschitz.
+    \end{enumerate}
+    In particular an injective quasi-isometric embedding between uniformly discrete spaces is a
+    bilipschitz embedding. -/)
+  (proof := /-- Let $\varepsilon > 0$ bound the distances between distinct points from below
+    (Definition~\ref{DiscreteUniformity}). (1) If $d(f x, f y) \le L\,d(x, y) + C$, then for
+    $x \ne y$, $C \le (C/\varepsilon)\,d(x, y)$, so $d(f x, f y) \le (L + C/\varepsilon)\,d(x, y)$;
+    for $x = y$ both sides are $0$. (2) If $d(x, y) \le K\,d(f x, f y) + C$, then for $x \ne y$,
+    $f x \ne f y$, so $C \le (C/\varepsilon)\,d(f x, f y)$, and
+    $d(x, y) \le (K + C/\varepsilon)\,d(f x, f y)$. -/)]
+  Metric.CoarseLipschitzWith.exists_lipschitzWith
+  Metric.CoarseAntilipschitzWith.exists_antilipschitzWith
 
 /-! ## Definitions of hyperbolicity
 
