@@ -20,17 +20,34 @@ ILEAN = ROOT / ".lake" / "build" / "lib" / "lean" / "Coarse"
 LINK = re.compile(r'href="https://leanprover-community\.github\.io/mathlib4_docs/find/#doc/([^"]+)"')
 
 
+def constants(references):
+    """Yield `(module, name, entry)` for the constants in the `references` of an `.ilean` file.
+
+    Up to version 5 of the format, `references` is an object whose keys are the JSON text
+    `{"c": {"m": module, "n": name}}`. From version 6 (Lean 4.37) it is a flat list that
+    alternates keys `[0, module, name]` and their entries.
+    """
+    if isinstance(references, dict):
+        for key, entry in references.items():
+            const = json.loads(key).get("c")
+            if const is not None:
+                yield const["m"], const["n"], entry
+    else:
+        for key, entry in zip(references[0::2], references[1::2]):
+            if key[0] == 0:
+                yield key[1], key[2], entry
+
+
 def locations():
     """Map each declaration of this library to the file and line of its name."""
     locs = {}
     for ilean in ILEAN.rglob("*.ilean"):
-        for key, ref in json.loads(ilean.read_text())["references"].items():
-            const = json.loads(key).get("c")
-            if const is None or not ref.get("definition"):
+        for module, name, entry in constants(json.loads(ilean.read_text())["references"]):
+            if not entry.get("definition"):
                 continue
-            path = ROOT.joinpath(*const["m"].split(".")).with_suffix(".lean")
+            path = ROOT.joinpath(*module.split(".")).with_suffix(".lean")
             if path.exists():
-                locs[const["n"]] = (path, ref["definition"][0] + 1)
+                locs[name] = (path, entry["definition"][0] + 1)
     return locs
 
 
