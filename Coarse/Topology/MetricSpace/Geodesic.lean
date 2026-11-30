@@ -6,7 +6,9 @@ Authors: Dmitry Kaysin
 module
 
 public import Mathlib.Topology.MetricSpace.Isometry
+public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Topology.Order.Compact
 
 /-!
 # Geodesics and geodesic spaces
@@ -20,6 +22,14 @@ by a geodesic. A *geodesic segment* from `x` to `x'` is the image of a geodesic 
 * `Metric.IsGeodesic γ t t' x x'`: the map `γ : ℝ → X` is a geodesic on `[t, t']` from `x` to `x'`.
 * `Metric.IsGeodesicSegment s x x'`: the set `s` is the image of a geodesic from `x` to `x'`.
 * `Metric.IsGeodesicSpace X`: any two points of `X` are joined by a geodesic.
+
+## Main statements
+
+* `Metric.IsGeodesicSegment.dist_add_dist`: a point of a geodesic segment from `x` to `x'` lies
+  between `x` and `x'`.
+* `Metric.IsGeodesicSegment.exists_dist_eq`: a geodesic segment from `x` to `x'` has a point at
+  each distance from `x` up to `dist x x'`.
+* `Metric.IsGeodesicSegment.isCompact`: a geodesic segment is compact.
 
 ## Implementation notes
 
@@ -56,10 +66,76 @@ structure IsGeodesic (γ : ℝ → X) (t t' : ℝ) (x x' : X) : Prop where
   apply_right : γ t' = x'
   dist_eq : ∀ s ∈ Set.Icc t t', ∀ s' ∈ Set.Icc t t', dist (γ s) (γ s') = |s - s'|
 
+namespace IsGeodesic
+
+variable {γ : ℝ → X} {t t' : ℝ} {x x' : X}
+
+/-- The parameter interval of a geodesic from `x` to `x'` has length `dist x x'`. -/
+theorem sub_eq_dist (hγ : IsGeodesic γ t t' x x') : t' - t = dist x x' := by
+  have h := hγ.dist_eq t (Set.left_mem_Icc.2 hγ.le) t' (Set.right_mem_Icc.2 hγ.le)
+  rw [hγ.apply_left, hγ.apply_right, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 hγ.le)] at h
+  exact h.symm
+
+/-- A point of a geodesic from `x` to `x'` lies between `x` and `x'`. -/
+theorem dist_add_dist (hγ : IsGeodesic γ t t' x x') {s : ℝ} (hs : s ∈ Set.Icc t t') :
+    dist x (γ s) + dist (γ s) x' = dist x x' := by
+  have h₁ := hγ.dist_eq t (Set.left_mem_Icc.2 hγ.le) s hs
+  have h₂ := hγ.dist_eq s hs t' (Set.right_mem_Icc.2 hγ.le)
+  rw [hγ.apply_left, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 hs.1)] at h₁
+  rw [hγ.apply_right, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 hs.2)] at h₂
+  rw [h₁, h₂, ← hγ.sub_eq_dist]
+  ring
+
+/-- A geodesic is continuous on its parameter interval. -/
+theorem continuousOn (hγ : IsGeodesic γ t t' x x') : ContinuousOn γ (Set.Icc t t') :=
+  (LipschitzOnWith.of_dist_le_mul (K := 1) fun s hs s' hs' ↦ by
+    rw [hγ.dist_eq s hs s' hs', NNReal.coe_one, one_mul, Real.dist_eq]).continuousOn
+
+end IsGeodesic
+
 /-- A set `s` is a **geodesic segment** from `x` to `x'` if it is the image of a geodesic from `x`
 to `x'`. -/
 def IsGeodesicSegment (s : Set X) (x x' : X) : Prop :=
   ∃ (γ : ℝ → X) (t t' : ℝ), IsGeodesic γ t t' x x' ∧ γ '' Set.Icc t t' = s
+
+namespace IsGeodesicSegment
+
+variable {s : Set X} {x x' : X}
+
+/-- A geodesic segment from `x` to `x'` contains `x`. -/
+theorem left_mem (hs : IsGeodesicSegment s x x') : x ∈ s := by
+  obtain ⟨γ, t, t', hγ, rfl⟩ := hs
+  exact ⟨t, Set.left_mem_Icc.2 hγ.le, hγ.apply_left⟩
+
+/-- A geodesic segment from `x` to `x'` contains `x'`. -/
+theorem right_mem (hs : IsGeodesicSegment s x x') : x' ∈ s := by
+  obtain ⟨γ, t, t', hγ, rfl⟩ := hs
+  exact ⟨t', Set.right_mem_Icc.2 hγ.le, hγ.apply_right⟩
+
+/-- A geodesic segment is compact. -/
+theorem isCompact (hs : IsGeodesicSegment s x x') : IsCompact s := by
+  obtain ⟨γ, t, t', hγ, rfl⟩ := hs
+  exact isCompact_Icc.image_of_continuousOn hγ.continuousOn
+
+/-- A point of a geodesic segment from `x` to `x'` lies between `x` and `x'`. -/
+theorem dist_add_dist (hs : IsGeodesicSegment s x x') {p : X} (hp : p ∈ s) :
+    dist x p + dist p x' = dist x x' := by
+  obtain ⟨γ, t, t', hγ, rfl⟩ := hs
+  obtain ⟨σ, hσ, rfl⟩ := hp
+  exact hγ.dist_add_dist hσ
+
+/-- A geodesic segment from `x` to `x'` has a point at each distance `r` from `x` with
+`0 ≤ r ≤ dist x x'`. -/
+theorem exists_dist_eq (hs : IsGeodesicSegment s x x') {r : ℝ} (hr : 0 ≤ r)
+    (hr' : r ≤ dist x x') : ∃ q ∈ s, dist x q = r := by
+  obtain ⟨γ, t, t', hγ, rfl⟩ := hs
+  have ht := hγ.sub_eq_dist
+  have hmem : t + r ∈ Set.Icc t t' := ⟨by linarith, by linarith⟩
+  refine ⟨γ (t + r), ⟨t + r, hmem, rfl⟩, ?_⟩
+  have h := hγ.dist_eq t (Set.left_mem_Icc.2 hγ.le) (t + r) hmem
+  rwa [hγ.apply_left, sub_add_cancel_left, abs_neg, abs_of_nonneg hr] at h
+
+end IsGeodesicSegment
 
 /-- A pseudometric space is **geodesic** if any two points are joined by a geodesic. -/
 class IsGeodesicSpace (X : Type*) [PseudoMetricSpace X] : Prop where
