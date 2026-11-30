@@ -6,7 +6,7 @@ Authors: Dmitry Kaysin
 module
 
 import Architect
-import Coarse.Combinatorics.Quiver.SchreierGraph
+import Coarse.Combinatorics.Quiver.ConjDiagram
 import Coarse.Geometry.Group.CayleySimpleGraph
 import Coarse.Geometry.Group.Hyperbolic
 import Coarse.Geometry.Group.HyperbolicGenerators
@@ -963,8 +963,8 @@ attribute [blueprint "Group.Generators.isHyperbolic_iff"
 
 /-! ## Schreier graphs and ends
 
-Blueprint nodes for milestone M10, in `Coarse/Combinatorics/Quiver/SchreierGraph.lean` and
-`Coarse/Combinatorics/SimpleGraph/Ends.lean`.
+Blueprint nodes for milestone M10, in `Coarse/Combinatorics/Quiver/{SchreierGraph, OrbitDiagram,
+ConjDiagram}.lean` and `Coarse/Combinatorics/SimpleGraph/Ends.lean`.
 -/
 
 attribute [blueprint "Quiver.SchreierGraph.toSimpleGraph"
@@ -986,53 +986,6 @@ attribute [blueprint "Quiver.SchreierGraph.toSimpleGraph"
   Quiver.SchreierGraph.toSimpleGraph Quiver.SchreierGraph.finite_neighborSet
   Quiver.SchreierGraph.connected_toSimpleGraph
 
-attribute [blueprint "Quiver.SchreierGraph.OrbitDiagram"
-  (notReady := true)
-  (title := /-- Orbit diagram -/)
-  (statement := /-- Let a group $M$ act on a set $V$, let $\iota \colon S \to M$ and $u \in V$. The
-    \emph{orbit diagram} of $u$ is the Schreier graph of $\iota$ for the action of $M$ on the
-    orbit of $u$: its vertices are the points $b$ of the orbit, with an arrow labelled $s$ from
-    $b$ to $\iota(s) \cdot b$. Each arrow is a morphism $(b, \iota(s))$ of the action groupoid. -/)]
-  Quiver.SchreierGraph.OrbitDiagram
-
-attribute [blueprint "Quiver.SchreierGraph.orbitDiagramIso" (latexEnv := "proposition")
-  (notReady := true)
-  (title := /-- Orbit diagrams are coset graphs -/)
-  (statement := /-- The map $g \cdot u \mapsto g \operatorname{Stab}(u)$ is an isomorphism from the
-    simple graph of the orbit diagram of $u$ onto the simple graph of the Schreier graph of
-    $\iota$ acting on the cosets $M / \operatorname{Stab}(u)$. -/)
-  (proof := /-- By the orbit--stabiliser theorem (Mathlib's
-    \texttt{MulAction.orbitEquivQuotientStabilizer}) the map is a bijection from the orbit onto
-    the cosets of the stabiliser. It is equivariant: it takes $h \cdot (g \cdot u)$ to
-    $h g \operatorname{Stab}(u)$. An equivariant bijection takes the arrow labelled $s$ from $x$ to
-    $\iota(s) \cdot x$ to the arrow labelled $s$ from its image to $\iota(s) \cdot$ its image,
-    and its inverse does the same; so it preserves adjacency in both directions. -/)]
-  Quiver.SchreierGraph.orbitDiagramIso
-
-attribute [blueprint "Quiver.SchreierGraph.ConjDiagram"
-  (notReady := true)
-  (title := /-- Conjugacy diagram, cf.\ Naianzin--Arutyunov Def.~1.1 -/)
-  (statement := /-- Let $G$ be a group, $\iota \colon S \to G$ and $u \in G$. The
-    \emph{conjugacy diagram} of $u$ is the orbit diagram of $u$
-    (Definition~\ref{Quiver.SchreierGraph.OrbitDiagram}) for the conjugation action of $G$ on
-    itself: its vertices are the conjugacy class of $u$, with an arrow labelled $s$ from $x$ to
-    $\iota(s)\, x\, \iota(s)^{-1}$. Naianzin and Arutyunov conjugate on the right,
-    $x \mapsto s^{-1} x s$; with left conventions the arrows are reversed and the simple graph is
-    the same. -/)]
-  Quiver.SchreierGraph.ConjDiagram
-
-attribute [blueprint "Quiver.SchreierGraph.conjDiagramIso" (latexEnv := "corollary")
-  (notReady := true)
-  (title := /-- Conjugacy diagrams are coset graphs, Naianzin--Arutyunov Prop.~1.4 -/)
-  (statement := /-- The map $g u g^{-1} \mapsto g\, C_G(u)$ is an isomorphism from the simple graph
-    of the conjugacy diagram of $u$ onto the simple graph of the Schreier graph of $\iota$ acting
-    on the cosets $G / C_G(u)$ of the centraliser of $u$. -/)
-  (proof := /-- This is Proposition~\ref{Quiver.SchreierGraph.orbitDiagramIso} for the conjugation
-    action, followed by the identification of its coset space: the stabiliser of $u$ under
-    conjugation is the centraliser $C_G(u)$ (\texttt{ConjAct.stabilizer\_eq\_centralizer}). -/)
-  (proofUses := ["Quiver.SchreierGraph.orbitDiagramIso"])]
-  Quiver.SchreierGraph.conjDiagramIso
-
 attribute [blueprint "Quiver.SchreierGraph.mulCayleyIso" (latexEnv := "lemma")
   (notReady := true)
   (title := /-- Cayley graphs are Schreier graphs -/)
@@ -1045,6 +998,44 @@ attribute [blueprint "Quiver.SchreierGraph.mulCayleyIso" (latexEnv := "lemma")
     so both graphs join distinct $g$ and $h$ exactly when $h = g\,\iota(s)$ or $g = h\,\iota(s)$
     for some $s$. -/)]
   Quiver.SchreierGraph.mulCayleyIso
+
+attribute [blueprint "Quiver.OrbitDiagram"
+  (notReady := true)
+  (title := /-- Orbit diagram -/)
+  (statement := /-- Let a group $M$ act on a set $V$, let $\iota \colon S \to M$ and $u \in V$. The
+    \emph{orbit diagram} of $u$ is the Schreier graph of $\iota$ for the action of $M$ on the
+    orbit of $u$: its vertices are the points $b$ of the orbit, with an arrow labelled $s$ from
+    $b$ to $\iota(s) \cdot b$. Each arrow is a morphism $(b, \iota(s))$ of the action groupoid. -/)]
+  Quiver.OrbitDiagram
+
+attribute [blueprint "Quiver.orbitDiagramIso" (latexEnv := "theorem")
+  (notReady := true)
+  (title := /-- Orbit diagrams are coset graphs -/)
+  (statement := /-- The map $g \cdot u \mapsto g \operatorname{Stab}(u)$ is an isomorphism from the
+    simple graph of the orbit diagram of $u$ onto the simple graph of the Schreier graph of
+    $\iota$ acting on the cosets $M / \operatorname{Stab}(u)$. -/)
+  (proof := /-- By the orbit--stabiliser theorem (Mathlib's
+    \texttt{MulAction.orbitEquivQuotientStabilizer}) the map is a bijection from the orbit onto
+    the cosets of the stabiliser. It is equivariant: it takes $h \cdot (g \cdot u)$ to
+    $h g \operatorname{Stab}(u)$. An equivariant bijection takes the arrow labelled $s$ from $x$ to
+    $\iota(s) \cdot x$ to the arrow labelled $s$ from its image to $\iota(s) \cdot$ its image,
+    and its inverse does the same; so it preserves adjacency in both directions. -/)]
+  Quiver.orbitDiagramIso
+
+attribute [blueprint "Quiver.ConjDiagram"
+  (notReady := true)
+  (title := /-- Conjugacy diagram, cf.\ Naianzin--Arutyunov Def.~1.1 -/)
+  (statement := /-- Let $G$ be a group, $\iota \colon S \to G$ and $u \in G$. The
+    \emph{conjugacy diagram} of $u$ is the orbit diagram of $u$
+    (Definition~\ref{Quiver.OrbitDiagram}) for the conjugation action of $G$ on itself: its
+    vertices are the conjugacy class of $u$, with an arrow labelled $s$ from $x$ to
+    $\iota(s)\, x\, \iota(s)^{-1}$. The stabiliser of $u$ is its centraliser $C_G(u)$
+    (\texttt{ConjAct.stabilizer\_eq\_centralizer}), so by Theorem~\ref{Quiver.orbitDiagramIso}
+    the conjugacy diagram is the Schreier graph of the cosets $G / C_G(u)$, by
+    $g u g^{-1} \mapsto g\, C_G(u)$: Naianzin and Arutyunov's Proposition 1.4. They conjugate on
+    the right, $x \mapsto s^{-1} x s$, with right cosets; with left conventions the arrows are
+    reversed and the simple graph is the same. -/)]
+  Quiver.ConjDiagram
 
 attribute [blueprint "SimpleGraph.numEnds"
   (notReady := true)
