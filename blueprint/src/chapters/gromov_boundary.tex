@@ -21,25 +21,23 @@ below follow their proposals and are not implemented until they are decided.
 
 \section*{Sequences converging at infinity}
 
-\begin{definition}[Convergence at infinity, Bridson--Haefliger Def.~III.H.3.12]
+\begin{definition}[Convergence and equivalence at infinity, Bridson--Haefliger
+  Def.~III.H.3.12]
   \label{Metric.ConvergesAtInfinity}
-  A sequence $(x_n)$ in $X$ \emph{converges at infinity} if $(x_i \cdot x_j)_p \to \infty$ as
-  $i, j \to \infty$, for every $p \in X$.
-\end{definition}
-
-\begin{definition}[Equivalence at infinity, Bridson--Haefliger Def.~III.H.3.12]
-  \label{Metric.EquivAtInfinity}
   Sequences $(x_n)$ and $(y_n)$ in $X$ are \emph{equivalent at infinity} if
-  $(x_i \cdot y_j)_p \to \infty$ as $i, j \to \infty$, for every $p \in X$.
+  $(x_i \cdot y_j)_p \to \infty$ as $i, j \to \infty$, for every $p \in X$. A sequence $(x_n)$
+  \emph{converges at infinity} if it is equivalent at infinity to itself, that is, if
+  $(x_i \cdot x_j)_p \to \infty$ as $i, j \to \infty$, for every $p \in X$.
+  \plannedlean{Metric.EquivAtInfinity}
 \end{definition}
 
-A sequence converges at infinity exactly when it is equivalent at infinity to itself, and the
-relation is symmetric, since the Gromov product is. It is not transitive in general (in $\R^2$
-with the Euclidean metric, Bridson--Haefliger after III.H.3.12), but it is in hyperbolic spaces:
+Equivalence at infinity is symmetric, since the Gromov product is. It is not transitive in general
+(in $\R^2$ with the Euclidean metric, Bridson--Haefliger after III.H.3.12), but it is in
+hyperbolic spaces:
 
 \begin{lemma}[Transitivity, Bridson--Haefliger after Def.~III.H.3.12]
   \label{Metric.EquivAtInfinity.trans}
-  \uses{Metric.EquivAtInfinity, Metric.IsHyperbolicWith}
+  \uses{Metric.ConvergesAtInfinity, Metric.IsHyperbolicWith}
   In a hyperbolic space, if $(x_n)$ is equivalent at infinity to $(y_n)$ and $(y_n)$ to $(z_n)$,
   then $(x_n)$ is equivalent at infinity to $(z_n)$.
 \end{lemma}
@@ -55,7 +53,7 @@ with the Euclidean metric, Bridson--Haefliger after III.H.3.12), but it is in hy
 \begin{definition}[Gromov boundary, Bridson--Haefliger Def.~III.H.3.12, Dru\c{t}u--Kapovich
   Def.~11.97]
   \label{Metric.GromovBoundary}
-  \uses{Metric.ConvergesAtInfinity, Metric.EquivAtInfinity, Metric.EquivAtInfinity.trans}
+  \uses{Metric.ConvergesAtInfinity, Metric.EquivAtInfinity.trans}
   Let $X$ be a hyperbolic pseudometric space. Equivalence at infinity is an equivalence relation on
   the sequences in $X$ converging at infinity (Lemma~\ref{Metric.EquivAtInfinity.trans}). The
   \emph{Gromov boundary} $\partial X$ is the set of its classes. The class of a sequence $(x_n)$ is

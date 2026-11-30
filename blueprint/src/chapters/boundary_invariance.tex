@@ -62,7 +62,7 @@ $(x \cdot y)_p + 2\delta$.
 
 \begin{lemma}[Quasi-isometric embeddings and Gromov products]
   \label{Metric.IsQuasiIsometricEmbedding.exists_gromovProduct_le}
-  \uses{Metric.IsQuasiIsometricEmbedding, Metric.IsGeodesic, Metric.HasSlimTrianglesWith}
+  \uses{Metric.IsQuasiIsometricEmbeddingWith, Metric.IsGeodesic, Metric.HasSlimTrianglesWith}
   Let $X$ and $Y$ be geodesic pseudometric spaces, $Y$ with $\delta$-slim triangles, and $f \colon
   X \to Y$ a quasi-isometric embedding. There are $A, B \ge 0$ such that for all $p, x, y \in X$
   \[ (x \cdot y)_p \le A\,(f x \cdot f y)_{f p} + B \quad\text{and}\quad
@@ -98,7 +98,7 @@ $(x \cdot y)_p + 2\delta$.
 
 \begin{definition}[Boundary map]
   \label{Metric.GromovBoundary.map}
-  \uses{Metric.GromovBoundary, Metric.EquivAtInfinity}
+  \uses{Metric.GromovBoundary, Metric.ConvergesAtInfinity}
   Let $X$ and $Y$ be hyperbolic and $f \colon X \to Y$ a map that sends sequences equivalent at
   infinity to sequences equivalent at infinity. Then $f$ sends sequences converging at infinity to
   sequences converging at infinity, and $\partial f \colon \partial X \to \partial Y$, $[x_n]
@@ -124,7 +124,7 @@ $(x \cdot y)_p + 2\delta$.
   Thm.~11.108, L\"oh Prop.~8.3.3 (1)]
   \label{Metric.IsQuasiIsometricEmbedding.isUniformEmbedding_gromovBoundaryMap}
   \uses{Metric.GromovBoundary.map, Metric.GromovBoundary.instUniformSpace,
-    Metric.IsQuasiIsometricEmbedding, Metric.IsGeodesic}
+    Metric.IsQuasiIsometricEmbeddingWith, Metric.IsGeodesic}
   Let $X$ and $Y$ be geodesic hyperbolic pseudometric spaces and $f \colon X \to Y$ a
   quasi-isometric embedding. Then $f$ sends sequences to sequences equivalent at infinity exactly
   when they are, and $\partial f$ is a uniform embedding.
@@ -211,8 +211,8 @@ the vertex map.
     Group.Generators.dist_cayleySimpleGraph, Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange,
     Isometry.gromovBoundaryEquiv, Metric.IsQuasiIsometry.gromovBoundaryEquiv,
     Group.Generators.WithWordMetric.isQuasiIsometry_congr,
-    Metric.isQuasiIsometry_iff_quasiDenseRange,
-    Metric.IsQuasiIsometry.comp, Metric.GromovBoundary.map_eq_of_hasFiniteDist}
+    Metric.isQuasiIsometry_iff_quasiDenseRange, Metric.IsQuasiIsometry.comp,
+    Metric.GromovBoundary.map_eq_of_hasFiniteDist}
   The word metric of $P$ is hyperbolic by Theorem~\ref{Group.Generators.isHyperbolic_iff}. Let $|P|$
   be the geometric realisation of the Cayley graph of $P$ and $\iota_P \colon (G, d_P) \to |P|$ the
   vertex map: isometric with quasi-dense range

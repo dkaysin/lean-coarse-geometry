@@ -60,43 +60,25 @@ attribute [blueprint "Metric.HasFiniteDist"
   Metric.HasFiniteDist
 
 attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith"
-  (title := /-- Quasi-isometric embedding with constants -/)
+  (title := /-- Quasi-isometric embedding -/)
   (statement := /-- A map $f$ is a \emph{$(c, b)$-quasi-isometric embedding} if it is
     $(c, b)$-coarse Lipschitz and $(c, c b)$-coarse antilipschitz; for $c > 0$ this says
     $c^{-1} d(x, y) - b \le d(f x, f y) \le c\,d(x, y) + b$, as in L\"oh, Def.~5.1.6, where
-    $c, b > 0$. -/)]
-  Metric.IsQuasiIsometricEmbeddingWith
-
-attribute [blueprint "Metric.IsQuasiIsometricEmbedding"
-  (title := /-- Quasi-isometric embedding -/)
-  (statement := /-- A map is a \emph{quasi-isometric embedding} if it is a
-    $(c, b)$-quasi-isometric embedding for some $c, b$. -/)]
-  Metric.IsQuasiIsometricEmbedding
-
-attribute [blueprint "Metric.CoarseAntilipschitzWith.isQuasiIsometricEmbedding"
-  (latexEnv := "lemma")
-  (statement := /-- A map that is coarse Lipschitz and coarse antilipschitz, with possibly
-    different constants, is a quasi-isometric embedding: if it is $(L_1, C_1)$-coarse Lipschitz
-    and $(L_2, C_2)$-coarse antilipschitz, it is a $(\max\{L_1, L_2, 1\}, \max\{C_1,
-    C_2\})$-quasi-isometric embedding. -/)
-  (proof := /-- Increase the constants of both bounds to $c = \max\{L_1, L_2, 1\}$ and $b =
-    \max\{C_1, C_2\}$; the additive constant $C_2$ of the lower bound is at most $c b$ since $c \ge
-    1$. -/)]
-  Metric.CoarseAntilipschitzWith.isQuasiIsometricEmbedding
-  Metric.CoarseAntilipschitzWith.isQuasiIsometricEmbeddingWith
+    $c, b > 0$. It is a \emph{quasi-isometric embedding} if it is a $(c, b)$-quasi-isometric
+    embedding for some $c, b$. A map that is $(L_1, C_1)$-coarse Lipschitz and
+    $(L_2, C_2)$-coarse antilipschitz is a
+    $(\max\{L_1, L_2, 1\}, \max\{C_1, C_2\})$-quasi-isometric embedding: increase the constants
+    of both bounds to $c = \max\{L_1, L_2, 1\}$ and $b = \max\{C_1, C_2\}$; the additive constant
+    $C_2$ of the lower bound is at most $c b$ since $c \ge 1$. -/)]
+  Metric.IsQuasiIsometricEmbeddingWith Metric.IsQuasiIsometricEmbedding
 
 attribute [blueprint "Metric.IsQuasiIsometry"
   (title := /-- Quasi-isometry -/)
   (statement := /-- A \emph{quasi-isometry} is a quasi-isometric embedding $f$ with a
     quasi-inverse: a quasi-isometric embedding $g$ in the other direction such that $g \circ f$
-    and $f \circ g$ have finite distance from the identity (L\"oh, Def.~5.1.6). -/)]
-  Metric.IsQuasiIsometry
-
-attribute [blueprint "Metric.QuasiIsometric"
-  (title := /-- Quasi-isometric spaces -/)
-  (statement := /-- Two spaces are \emph{quasi-isometric} if there is a quasi-isometry between
-    them (L\"oh, Def.~5.1.6). -/)]
-  Metric.QuasiIsometric
+    and $f \circ g$ have finite distance from the identity. Two spaces are
+    \emph{quasi-isometric} if there is a quasi-isometry between them (L\"oh, Def.~5.1.6). -/)]
+  Metric.IsQuasiIsometry Metric.QuasiIsometric
 
 attribute [blueprint "Metric.QuasiDenseRange"
   (title := /-- Quasi-dense range -/)
@@ -122,8 +104,8 @@ attribute [blueprint "Metric.isQuasiIsometry_of_bilipschitz" (latexEnv := "lemma
   (statement := /-- A surjective map that is Lipschitz and antilipschitz (for possibly different
     constants) is a quasi-isometry. -/)
   (proof := /-- The two bounds are coarse bounds with additive constant $0$, so the map is a
-    quasi-isometric embedding by
-    Lemma~\ref{Metric.CoarseAntilipschitzWith.isQuasiIsometricEmbedding}; it is surjective, so its
+    quasi-isometric embedding (the last remark of
+    Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}); it is surjective, so its
     range is quasi-dense, and Theorem~\ref{Metric.isQuasiIsometry_iff_quasiDenseRange}
     concludes. -/)]
   Metric.isQuasiIsometry_of_bilipschitz
@@ -134,8 +116,8 @@ attribute [blueprint "Metric.CoarseLipschitzWith.isQuasiIsometry" (latexEnv := "
     f$ and $f \circ g$ have finite distance from the identity, then $f$ is a quasi-isometry. -/)
   (proof := /-- If $g$ is $(L, C)$-coarse Lipschitz and $d(g f x, x) \le D$, then $d(x, y) \le d(g f
     x, g f y) + 2D \le L\,d(f x, f y) + C + 2D$, so $f$ is coarse antilipschitz, hence a
-    quasi-isometric embedding by
-    Lemma~\ref{Metric.CoarseAntilipschitzWith.isQuasiIsometricEmbedding}. Since $f \circ g$ has
+    quasi-isometric embedding (the last remark of
+    Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}). Since $f \circ g$ has
     finite distance from the identity, $f$ has quasi-dense range, and
     Theorem~\ref{Metric.isQuasiIsometry_iff_quasiDenseRange} concludes. Dru\c{t}u--Kapovich take
     this as the definition of a quasi-isometry. -/)]
@@ -155,8 +137,9 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith.comp" (latexEnv := "l
   Metric.IsQuasiIsometricEmbeddingWith.comp
 
 attribute [blueprint "Metric.IsQuasiIsometry.comp" (latexEnv := "lemma")
-  (title := /-- L\"oh, Prop.~5.1.11 (5) -/)
-  (statement := /-- The composition of two quasi-isometries is a quasi-isometry. -/)
+  (title := /-- L\"oh, Prop.~5.1.11 (5), cf.\ Rem.~5.1.12 -/)
+  (statement := /-- The composition of two quasi-isometries is a quasi-isometry. Hence being
+    quasi-isometric is an equivalence relation on pseudometric spaces. -/)
   (proof := /-- Let $f \colon X \to Y$ and $g \colon Y \to Z$ have quasi-inverses $f'$ and $g'$. The
     composite $g \circ f$ is a quasi-isometric embedding
     (Lemma~\ref{Metric.IsQuasiIsometricEmbeddingWith.comp}). The same argument makes
@@ -165,20 +148,16 @@ attribute [blueprint "Metric.IsQuasiIsometry.comp" (latexEnv := "lemma")
     (with the same constant) and by postcomposition with an $(L, C)$-coarse Lipschitz map (distance
     $D$ becomes $L D + C$; L\"oh, Prop.~5.1.11 (3)). So $f' g' g f$ is at finite distance from $f'
     f$, hence, by the triangle inequality, from the identity; and symmetrically for $g f f' g'$.
-    -/)]
-  Metric.IsQuasiIsometry.comp
 
-attribute [blueprint "Metric.QuasiIsometric.refl"
-  (title := /-- cf.\ L\"oh, Rem.~5.1.12 -/)
-  (statement := /-- Being quasi-isometric is an equivalence relation on pseudometric spaces. -/)
-  (proof := /-- Reflexivity: the identity is $1$-Lipschitz and $1$-antilipschitz, hence a
-    $(1, 0)$-quasi-isometric embedding, and it is its own quasi-inverse, with both composites
-    equal to the identity (a special case of L\"oh, Ex.~5.1.7). Symmetry is immediate from the
-    definition (the quasi-inverse is a quasi-isometry). Transitivity is
-    Lemma~\ref{Metric.IsQuasiIsometry.comp}. L\"oh does not state the theorem; it follows from
-    her Remark 5.1.12, where quasi-isometries are the isomorphisms of the category of metric spaces
-    and quasi-isometric embeddings up to finite distance. -/)]
-  Metric.QuasiIsometric.refl Metric.QuasiIsometric.symm Metric.QuasiIsometric.trans
+    \emph{Equivalence relation.} Reflexivity: the identity is $1$-Lipschitz and $1$-antilipschitz,
+    hence a $(1, 0)$-quasi-isometric embedding, and it is its own quasi-inverse, with both
+    composites equal to the identity (a special case of L\"oh, Ex.~5.1.7). Symmetry is immediate
+    from the definition (the quasi-inverse is a quasi-isometry). Transitivity is the first
+    statement. L\"oh does not state this; it follows from her Remark 5.1.12, where
+    quasi-isometries are the isomorphisms of the category of metric spaces and quasi-isometric
+    embeddings up to finite distance. -/)]
+  Metric.IsQuasiIsometry.comp Metric.QuasiIsometric.refl Metric.QuasiIsometric.symm
+  Metric.QuasiIsometric.trans
 
 /-! ## Word metrics
 
@@ -236,17 +215,6 @@ attribute [blueprint "Group.Generators.dist_le_mul_wordLength" (latexEnv := "lem
     length at most $|g^{-1} h|_P$. -/)]
   Group.Generators.dist_le_mul_wordLength
 
-attribute [blueprint "Group.Generators.wordLength_le_mul_wordLength" (latexEnv := "lemma")
-  (title := /-- Change of generators, from the proof of L\"oh Prop.~5.2.5 -/)
-  (statement := /-- Let $Q$ be another generating family and $K$ a bound for the $Q$-lengths of the
-    generators: $|P_i|_Q \le K$ for all $i$ (for finite $P$, $K = \max_i |P_i|_Q$). Then $|g|_Q \le
-    K\,|g|_P$. -/)
-  (proof := /-- Lemma~\ref{Group.Generators.dist_le_mul_wordLength} for the identity map
-    $G \to (G, d_Q)$, which moves $g$ and $g P_i$ apart by $d_Q(g, g P_i) = |P_i|_Q \le K$, at
-    $1$ and $g$. This is L\"oh's argument: write $g$ as a product of $|g|_P$ generators and
-    inverses, and bound each factor's $Q$-length by $K$. -/)]
-  Group.Generators.wordLength_le_mul_wordLength
-
 attribute [blueprint "Group.Generators.finite_setOf_wordLength_le" (latexEnv := "lemma")
   (title := /-- Finite balls -/)
   (statement := /-- If $\iota$ is finite, then $\{g \mid |g|_P \le n\}$ is finite for every $n$. -/)
@@ -270,34 +238,21 @@ attribute [blueprint "Metric.ripsGraph"
 attribute [blueprint "Metric.IsCoarselyConnectedSpaceWith"
   (title := /-- Coarsely connected space -/)
   (statement := /-- A pseudometric space $X$ is \emph{$r$-coarsely connected} if it is nonempty and
-    any two points are joined by an $r$-chain, i.e.\ its Rips graph at scale $r$ is connected. -/)]
-  Metric.IsCoarselyConnectedSpaceWith
-
-attribute [blueprint "Metric.IsCoarseGeodesicWith"
-  (title := /-- Coarse geodesic -/)
-  (statement := /-- An $r$-chain from $x$ to $x'$ is an \emph{$(L, C)$-coarse geodesic} if it has
-    at most $L\,d(x, x') + C$ steps. Unlike a geodesic or a quasi-geodesic, a part of a coarse
-    geodesic need not be one: only the total number of steps is bounded. -/)]
-  Metric.IsCoarseGeodesicWith
+    any two points are joined by an $r$-chain, i.e.\ its Rips graph at scale $r$ is connected
+    (Cornulier--de la Harpe, Def.~3.B.1 (a)). It is \emph{coarsely connected} if it is
+    $r$-coarsely connected for some $r$. -/)]
+  Metric.IsCoarselyConnectedSpaceWith Metric.IsCoarselyConnectedSpace
 
 attribute [blueprint "Metric.IsCoarselyGeodesicSpaceWith"
   (title := /-- Coarsely geodesic space -/)
-  (statement := /-- A pseudometric space $X$ is \emph{$(r, L, C)$-coarsely geodesic} if any two
-    points are joined by an $r$-chain that is an $(L, C)$-coarse geodesic (Cornulier--de la Harpe,
-    Def.~3.B.1 (c), ``large-scale geodesic''). -/)]
-  Metric.IsCoarselyGeodesicSpaceWith
-
-attribute [blueprint "Metric.IsCoarselyConnectedSpace"
-  (title := /-- Coarsely connected space, without constants -/)
-  (statement := /-- $X$ is \emph{coarsely connected} if it is $r$-coarsely connected for some
-    $r$. -/)]
-  Metric.IsCoarselyConnectedSpace
-
-attribute [blueprint "Metric.IsCoarselyGeodesicSpace"
-  (title := /-- Coarsely geodesic space, without constants -/)
-  (statement := /-- $X$ is \emph{coarsely geodesic} if it is $(r, L, C)$-coarsely geodesic for some
+  (statement := /-- An $r$-chain from $x$ to $x'$ is an \emph{$(L, C)$-coarse geodesic} if it has
+    at most $L\,d(x, x') + C$ steps. Unlike a geodesic or a quasi-geodesic, a part of a coarse
+    geodesic need not be one: only the total number of steps is bounded. A pseudometric space $X$
+    is \emph{$(r, L, C)$-coarsely geodesic} if any two points are joined by an $r$-chain that is
+    an $(L, C)$-coarse geodesic (Cornulier--de la Harpe, Def.~3.B.1 (c), ``large-scale
+    geodesic''), and \emph{coarsely geodesic} if it is $(r, L, C)$-coarsely geodesic for some
     $r, L, C$. -/)]
-  Metric.IsCoarselyGeodesicSpace
+  Metric.IsCoarselyGeodesicSpaceWith Metric.IsCoarseGeodesicWith Metric.IsCoarselyGeodesicSpace
 
 attribute [blueprint "SimpleGraph.Walk.dist_le_mul_length" (latexEnv := "lemma")
   (title := /-- Maps along walks -/)
@@ -310,29 +265,6 @@ attribute [blueprint "SimpleGraph.Walk.dist_le_mul_length" (latexEnv := "lemma")
   SimpleGraph.Walk.dist_le_mul_length
   SimpleGraph.Walk.dist_getVert_le_mul
 
-attribute [blueprint "SimpleGraph.Walk.dist_getVert_of_length_eq_dist" (latexEnv := "lemma")
-  (title := /-- Shortest walks -/)
-  (statement := /-- Let $x_0, \dots, x_n$ be the vertices of a walk of length $n = d(x_0, x_n)$ in
-    a graph. Then $d(x_i, x_j) = j - i$ for $i \le j \le n$. -/)
-  (proof := /-- The subwalk from $x_i$ to $x_j$ has length $j - i$, and a subwalk of a shortest
-    walk is a shortest walk (Mathlib's \texttt{SimpleGraph.length\_eq\_dist\_of\_subwalk}). -/)]
-  SimpleGraph.Walk.dist_getVert_of_length_eq_dist
-
-attribute [blueprint "Metric.exists_ripsGraph_walk_length_le" (latexEnv := "lemma")
-  (title := /-- Chains from sequences -/)
-  (statement := /-- If $x_0, x_1, \dots$ is a sequence of points with $d(x_k, x_{k+1}) \le r$ for
-    $k < n$, then there is an $r$-chain from $x_0$ to $x_n$ with at most $n$ steps. -/)
-  (proof := /-- Induction on $n$: append $x_{n+1}$ to the chain, unless it equals $x_n$ (the Rips
-    graph has no loops), in which case the chain is kept. -/)]
-  Metric.exists_ripsGraph_walk_length_le
-
-attribute [blueprint "Metric.IsGeodesic.isQuasiGeodesicWith" (latexEnv := "lemma")
-  (title := /-- Geodesics are quasi-geodesics -/)
-  (statement := /-- A geodesic $\gamma \colon [t, t'] \to X$ from $x$ to $x'$ is a
-    $(1, 0)$-quasi-geodesic from $x$ to $x'$. -/)
-  (proof := /-- An isometric map is $1$-Lipschitz and $1$-antilipschitz. -/)]
-  Metric.IsGeodesic.isQuasiGeodesicWith
-
 attribute [blueprint "Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith" (latexEnv := "lemma")
   (title := /-- Coarse geodesics from quasi-geodesics -/)
   (statement := /-- Let $\gamma$ be a $(c, b)$-quasi-geodesic from $x$ to $x'$, and let
@@ -342,8 +274,8 @@ attribute [blueprint "Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith" (l
     that $n < (t' - t) / \delta + 1$. The points $\gamma(\min\{t + k \delta, t'\})$,
     $k = 0, \dots, n$, run from $\gamma(t) = x$ to $\gamma(t') = x'$ with parameters at most
     $\delta$ apart, so by the upper bound of $\gamma$ they are consecutively at distance at most
-    $c \delta + b \le r$, and Lemma~\ref{Metric.exists_ripsGraph_walk_length_le} gives an
-    $r$-chain with at most $n$ steps. The lower bound of $\gamma$ at $t$ and $t'$ gives
+    $c \delta + b \le r$: with repeated points dropped (the Rips graph has no loops), they form
+    an $r$-chain with at most $n$ steps. The lower bound of $\gamma$ at $t$ and $t'$ gives
     $t' - t \le c\,d(x, x') + c b$, so $n \le (c / \delta)\,d(x, x') + c b / \delta + 1$. -/)]
   Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith
 
@@ -361,16 +293,16 @@ attribute [blueprint "NormedSpace.isCoarselyGeodesicSpaceWith" (latexEnv := "lem
   (statement := /-- A real normed space is $(r, 1/r, 1)$-coarsely geodesic for every $r > 0$. -/)
   (proof := /-- Take the points $x + \frac{k}{m}(y - x)$ for $k = 0, \dots, m$ and $m = \max(\lceil
     \|x - y\| / r \rceil, 1)$: consecutive points are at distance $\|x - y\| / m \le r$, and
-    $m \le \|x - y\| / r + 1$. Lemma~\ref{Metric.exists_ripsGraph_walk_length_le} turns them into
-    an $r$-chain with at most $m$ steps. -/)]
+    $m \le \|x - y\| / r + 1$. With repeated points dropped, they form an $r$-chain with at most
+    $m$ steps. -/)]
   NormedSpace.isCoarselyGeodesicSpaceWith
 
 attribute [blueprint "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith" (latexEnv := "lemma")
   (title := /-- Geodesic spaces are coarsely geodesic -/)
   (statement := /-- A geodesic pseudometric space is $(r, 1/r, 1)$-coarsely geodesic for every
     $r > 0$. -/)
-  (proof := /-- A geodesic from $x$ to $x'$ is a $(1, 0)$-quasi-geodesic
-    (Lemma~\ref{Metric.IsGeodesic.isQuasiGeodesicWith}), and
+  (proof := /-- A geodesic from $x$ to $x'$ is a $(1, 0)$-quasi-geodesic, an isometric map
+    being $1$-Lipschitz and $1$-antilipschitz, and
     Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith} with $\delta = r$ gives an
     $r$-chain from $x$ to $x'$ that is a $(1/r, 1)$-coarse geodesic. -/)]
   Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith
@@ -392,28 +324,11 @@ attribute [blueprint "Metric.IsQuasiGeodesicWith"
     (Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}) with $\gamma(t) = x$ and
     $\gamma(t') = x'$. It need not be continuous. In Lean, $\gamma$ is a map $\R \to X$ satisfying
     the two bounds for parameters in $[t, t']$. Its image is a \emph{$(c, b)$-quasi-geodesic
-    segment} from $x$ to $x'$. -/)]
-  Metric.IsQuasiGeodesicWith Metric.IsQuasiGeodesicSegmentWith
-
-attribute [blueprint "Metric.IsQuasiGeodesicSpaceWith"
-  (title := /-- Quasi-geodesic space, L\"oh Def.~5.3.4 -/)
-  (statement := /-- A pseudometric space $X$ is a \emph{$(c, b)$-quasi-geodesic space} if any two
-    of its points are joined by a $(c, b)$-quasi-geodesic. -/)]
-  Metric.IsQuasiGeodesicSpaceWith
-
-attribute [blueprint "Metric.IsQuasiGeodesicSpace"
-  (title := /-- Quasi-geodesic space, without constants -/)
-  (statement := /-- $X$ is a \emph{quasi-geodesic space} if it is a $(c, b)$-quasi-geodesic space
-    for some $c, b$. -/)]
+    segment} from $x$ to $x'$. A pseudometric space is a \emph{$(c, b)$-quasi-geodesic space} if
+    any two of its points are joined by a $(c, b)$-quasi-geodesic, and a \emph{quasi-geodesic
+    space} if it is a $(c, b)$-quasi-geodesic space for some $c, b$ (L\"oh, Def.~5.3.4). -/)]
+  Metric.IsQuasiGeodesicWith Metric.IsQuasiGeodesicSegmentWith Metric.IsQuasiGeodesicSpaceWith
   Metric.IsQuasiGeodesicSpace
-
-attribute [blueprint "Metric.isQuasiIsometricEmbeddingWith_intFloor" (latexEnv := "lemma")
-  (title := /-- The floor -/)
-  (statement := /-- The floor $s \mapsto \lfloor s \rfloor$ from $\R$ to $\Z$ is a
-    $(1, 1)$-quasi-isometric embedding. -/)
-  (proof := /-- $\lfloor s \rfloor - \lfloor s' \rfloor$ and $s - s'$ differ by less than $1$, so
-    their absolute values do too. -/)]
-  Metric.isQuasiIsometricEmbeddingWith_intFloor
 
 attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
   (title := /-- Coarsely geodesic and quasi-geodesic spaces -/)
@@ -430,13 +345,13 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
 
     \emph{Chains give quasi-geodesics.} Let $d_r$ be the distance of the Rips graph at scale $r$.
     Take a walk $x = x_0, \dots, x_n = x'$ in it of length $n = d_r(x, x')$; it is shortest, so for
-    $i, j \le n$, $|i - j| = d_r(x_i, x_j)$
-    (Lemma~\ref{SimpleGraph.Walk.dist_getVert_of_length_eq_dist}). Hence
+    $i, j \le n$, $|i - j| = d_r(x_i, x_j)$: a subwalk of a shortest walk is a shortest walk
+    (Mathlib's \texttt{SimpleGraph.length\_eq\_dist\_of\_subwalk}). Hence
     $d(x_i, x_j) \le r\,|i - j|$ by Lemma~\ref{SimpleGraph.Walk.dist_le_mul_length}, and
     $|i - j| \le L\,d(x_i, x_j) + C$ by the hypothesis. Let $\gamma(s) = x_{\lfloor s \rfloor}$ on
     $[0, n]$, a step function. For $s, s' \in [0, n]$, $|\lfloor s \rfloor - \lfloor s' \rfloor|$
-    and $|s - s'|$ differ by at most $1$
-    (Lemma~\ref{Metric.isQuasiIsometricEmbeddingWith_intFloor}). So on $[0, n]$,
+    and $|s - s'|$ differ by at most $1$, since $\lfloor s \rfloor - \lfloor s' \rfloor$ and
+    $s - s'$ differ by less than $1$. So on $[0, n]$,
     $d(\gamma s, \gamma s') \le r\,|s - s'| + r$ and
     $|s - s'| \le L\,d(\gamma s, \gamma s') + C + 1$, which with $c = \max\{r, L, 1\}$ and
     $b = \max\{r, C + 1\}$ are the two bounds of a $(c, b)$-quasi-geodesic ($c \ge 1$ gives
@@ -472,38 +387,34 @@ attribute [blueprint "IsCoboundedSMul"
   IsCoboundedSMul
 
 attribute [blueprint "isMetricallyProperSMul_of_properlyDiscontinuousSMul" (latexEnv := "lemma")
+  (title := /-- Proper and cocompact actions -/)
   (statement := /-- A properly discontinuous action on a proper metric space is metrically
-    proper. -/)
-  (proof := /-- A bounded set lies in its closure, which is compact since the space is proper;
-    apply the finiteness in the definition of a properly discontinuous action. -/)]
-  isMetricallyProperSMul_of_properlyDiscontinuousSMul
+    proper. If $G$ acts isometrically on a pseudometric space $X$ and the orbit space $X/G$, with
+    the quotient topology, is compact, then the action is cobounded. -/)
+  (proof := /-- \emph{Metrically proper.} A bounded set lies in its closure, which is compact since
+    the space is proper; apply the finiteness in the definition of a properly discontinuous
+    action.
 
-attribute [blueprint "isMetricallyProperSMul_of_finite" (latexEnv := "lemma")
-  (statement := /-- Every action of a finite group is metrically proper, and the restriction of a
-    metrically proper action to a subgroup is metrically proper. -/)
-  (proof := /-- Subsets of finite sets are finite. -/)]
-  isMetricallyProperSMul_of_finite IsMetricallyProperSMul.subgroup
+    \emph{Cobounded.} If $X$ is empty, the empty set is bounded and covers $X$. Otherwise fix
+    $x_0 \in X$. The distance to the orbit $G x_0$ is a continuous function on $X$, constant on
+    orbits, so it induces a continuous function on the compact space $X/G$, which is bounded, say
+    by $\rho$. So every point is within $\rho + 1$ of a point $g x_0$, that is, lies in
+    $g\,\bar B(x_0, \rho + 1)$. (This is \texttt{exists\_smul\_closedBall\_eq\_univ} in the copied
+    coarse-space library.) -/)]
+  isMetricallyProperSMul_of_properlyDiscontinuousSMul isCoboundedSMul_of_compactSpace_quotient
 
-attribute [blueprint "IsCoboundedSMul.of_finiteIndex" (latexEnv := "lemma")
-  (statement := /-- If $G$ acts isometrically and coboundedly and $H \le G$ has finite index, then
-    $H$ acts coboundedly. -/)
-  (proof := /-- If $s$ works for $G$ and $g_1, \dots, g_k$ represent the left cosets $g_j H$,
-    then $\bigcup_j g_j^{-1} s$ is bounded, since the action is isometric, and works for $H$: for
-    $x \in g s$, write $g^{-1} = g_j h$ with $h \in H$; then $h x \in g_j^{-1} s$, so
+attribute [blueprint "IsMetricallyProperSMul.subgroup" (latexEnv := "lemma")
+  (title := /-- Restriction to subgroups -/)
+  (statement := /-- The restriction of a metrically proper action to a subgroup is metrically
+    proper. If $G$ acts isometrically and coboundedly and $H \le G$ has finite index, then $H$
+    acts coboundedly. -/)
+  (proof := /-- \emph{Metrically proper.} Subsets of finite sets are finite.
+
+    \emph{Cobounded.} If $s$ works for $G$ and $g_1, \dots, g_k$ represent the left cosets
+    $g_j H$, then $\bigcup_j g_j^{-1} s$ is bounded, since the action is isometric, and works for
+    $H$: for $x \in g s$, write $g^{-1} = g_j h$ with $h \in H$; then $h x \in g_j^{-1} s$, so
     $x \in h^{-1} g_j^{-1} s$. -/)]
-  IsCoboundedSMul.of_finiteIndex
-
-attribute [blueprint "isCoboundedSMul_of_compactSpace_quotient" (latexEnv := "lemma")
-  (title := /-- Cocompact actions are cobounded -/)
-  (statement := /-- If $G$ acts isometrically on a pseudometric space $X$ and the orbit space $X/G$,
-    with the quotient topology, is compact, then the action is cobounded. -/)
-  (proof := /-- If $X$ is empty, the empty set is bounded and covers $X$. Otherwise fix $x_0 \in X$.
-    The distance to the orbit $G x_0$ is a continuous function on $X$, constant on orbits, so it
-    induces a continuous function on the compact space $X/G$, which is bounded, say by $\rho$. So
-    every point is within $\rho + 1$ of a point $g x_0$, that is, lies in $g\,\bar B(x_0, \rho +
-    1)$. (This is \texttt{exists\_smul\_closedBall\_eq\_univ} in the copied coarse-space
-    library.) -/)]
-  isCoboundedSMul_of_compactSpace_quotient
+  IsMetricallyProperSMul.subgroup IsCoboundedSMul.of_finiteIndex
 
 attribute [blueprint "Group.Generators.WithWordMetric.isMetricallyProperSMul" (latexEnv := "lemma")
   (title := /-- A group acts on itself with a word metric -/)
@@ -579,31 +490,25 @@ attribute [blueprint "Group.Generators.isQuasiIsometry_smul_const"
     \emph{Comparison with the references.} L\"oh (Prop.~5.4.1) and Dru\c{t}u--Kapovich
     (Thm.~8.37) prove the lower bound $|g^{-1} h|_S \lesssim d(g x_0, h x_0)$ by writing $g^{-1} h$
     as the product of the steps along a chain, for the word metric $d_S$; a finite family $P$ then
-    needs the change of generators (Lemma~\ref{Group.Generators.wordLength_le_mul_wordLength}).
+    needs the change of generators
+    (Corollary~\ref{Group.Generators.WithWordMetric.isQuasiIsometry_congr}).
     Here the lower bound is the coarse Lipschitz bound of the quasi-inverse $\psi$, as in
     Dru\c{t}u--Kapovich, Lem.~8.29 (for uniformly proper maps), and $d_P$ is used directly, with no
     change of generators. -/)]
   Group.Generators.isQuasiIsometry_smul_const
 
 attribute [blueprint "Group.fg_of_properlyDiscontinuousSMul" (latexEnv := "corollary")
-  (title := /-- \v{S}varc--Milnor lemma, topological form, finite generation, L\"oh Cor.~5.4.2 -/)
-  (statement := /-- A group acting isometrically, properly discontinuously and cocompactly on a
-    nonempty proper geodesic pseudometric space is finitely generated. -/)
-  (proof := /-- The action is metrically proper
-    (Lemma~\ref{isMetricallyProperSMul_of_properlyDiscontinuousSMul}) and cobounded
-    (Lemma~\ref{isCoboundedSMul_of_compactSpace_quotient}), and the space is coarsely geodesic
-    (Lemma~\ref{Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith}), hence coarsely connected,
-    as it is nonempty. Apply Theorem~\ref{Group.fg_of_isCoboundedSMul}. -/)]
+  (title := /-- \v{S}varc--Milnor lemma, topological form, L\"oh Cor.~5.4.2 -/)
+  (statement := /-- Let a group $G$ act isometrically, properly discontinuously and cocompactly on
+    a proper geodesic pseudometric space $X$. If $X$ is nonempty, then $G$ is finitely generated.
+    Every orbit map $g \mapsto g x_0$ is a quasi-isometry from $G$ with the word metric of any
+    finite generating family. -/)
+  (proof := /-- The action is metrically proper and cobounded
+    (Lemma~\ref{isMetricallyProperSMul_of_properlyDiscontinuousSMul}), and the space is coarsely
+    geodesic (Lemma~\ref{Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith}), hence coarsely
+    connected if it is nonempty. Apply Theorems~\ref{Group.fg_of_isCoboundedSMul}
+    and~\ref{Group.Generators.isQuasiIsometry_smul_const}. -/)]
   Group.fg_of_properlyDiscontinuousSMul
-
-attribute [blueprint "Group.Generators.isQuasiIsometry_smul_const_of_properlyDiscontinuousSMul"
-  (latexEnv := "corollary")
-  (title := /-- \v{S}varc--Milnor lemma, topological form, quasi-isometry, L\"oh Cor.~5.4.2 -/)
-  (statement := /-- Under the same hypotheses, every orbit map $g \mapsto g x_0$ is a
-    quasi-isometry from $G$ with the word metric of any finite generating family. -/)
-  (proof := /-- As for Corollary~\ref{Group.fg_of_properlyDiscontinuousSMul}, with
-    Theorem~\ref{Group.Generators.isQuasiIsometry_smul_const} in place of
-    Theorem~\ref{Group.fg_of_isCoboundedSMul}. -/)]
   Group.Generators.isQuasiIsometry_smul_const_of_properlyDiscontinuousSMul
 
 /-! ### Corollaries
@@ -611,25 +516,20 @@ attribute [blueprint "Group.Generators.isQuasiIsometry_smul_const_of_properlyDis
 Nodes in `Coarse/Geometry/Group/{WordMetricBounds, SvarcMilnor}.lean`.
 -/
 
-attribute [blueprint "Group.Generators.WithWordMetric.exists_lipschitzWith_congr"
-  (latexEnv := "lemma")
-  (title := /-- Change of generators is Lipschitz -/)
-  (statement := /-- For a finite generating family $P$ and any generating family $Q$ of $G$, the
-    identity $\mathrm{congr}_{P,Q} \colon (G, d_P) \to (G, d_Q)$ is Lipschitz. -/)
-  (proof := /-- The generators of $P$ have $Q$-lengths bounded by some $K$, as there are finitely
-    many, and Lemma~\ref{Group.Generators.wordLength_le_mul_wordLength} gives $d_Q \le K d_P$. -/)]
-  Group.Generators.WithWordMetric.exists_lipschitzWith_congr
-
 attribute [blueprint "Group.Generators.WithWordMetric.isQuasiIsometry_congr"
   (latexEnv := "corollary")
   (title := /-- Change of generators, L\"oh Prop.~5.2.5 -/)
   (statement := /-- For finite generating families $P$ and $Q$ of $G$, the identity
     $\mathrm{congr}_{P,Q} \colon (G, d_P) \to (G, d_Q)$ is a quasi-isometry (it is even
     bilipschitz). -/)
-  (proof := /-- As in L\"oh: by
-    Lemma~\ref{Group.Generators.WithWordMetric.exists_lipschitzWith_congr} in both
-    directions, $\mathrm{congr}_{P,Q}$ is a bijection that is Lipschitz with a Lipschitz inverse,
-    hence antilipschitz, and Lemma~\ref{Metric.isQuasiIsometry_of_bilipschitz} concludes. -/)]
+  (proof := /-- As in L\"oh. Let $K$ bound the $Q$-lengths $|P_i|_Q$ of the generators of $P$,
+    which are finitely many. The identity map $G \to (G, d_Q)$ moves $g$ and $g P_i$ apart by
+    $d_Q(g, g P_i) = |P_i|_Q \le K$, so $|g|_Q \le K\,|g|_P$ by
+    Lemma~\ref{Group.Generators.dist_le_mul_wordLength} at $1$ and $g$ (L\"oh's argument: write
+    $g$ as a product of $|g|_P$ generators and inverses, and bound each factor's $Q$-length by
+    $K$). So $\mathrm{congr}_{P,Q}$ is $K$-Lipschitz. By symmetry so is its inverse: it is a
+    bijection that is Lipschitz with a Lipschitz inverse, hence antilipschitz, and
+    Lemma~\ref{Metric.isQuasiIsometry_of_bilipschitz} concludes. -/)]
   Group.Generators.WithWordMetric.isQuasiIsometry_congr
 
 attribute [blueprint "Subgroup.isQuasiIsometry_subtype" (latexEnv := "corollary")
@@ -639,7 +539,7 @@ attribute [blueprint "Subgroup.isQuasiIsometry_subtype" (latexEnv := "corollary"
   (proof := /-- $H$ acts on $(G, d_P)$ by left multiplication, isometrically, metrically properly
     (by restriction of the action of $G$,
     Lemma~\ref{Group.Generators.WithWordMetric.isMetricallyProperSMul}) and coboundedly (by finite
-    index, Lemma~\ref{IsCoboundedSMul.of_finiteIndex}). Apply
+    index, Lemma~\ref{IsMetricallyProperSMul.subgroup}). Apply
     Theorem~\ref{Group.Generators.isQuasiIsometry_smul_const} with $x_0 = 1$, whose orbit map is
     the inclusion. -/)]
   Subgroup.isQuasiIsometry_subtype
@@ -731,35 +631,18 @@ attribute [blueprint "mulOrbitMetricCoarseEquiv"
     an orbit map. -/)]
   mulOrbitMetricCoarseEquiv
 
-attribute [blueprint "Metric.CoarseLipschitzWith.isControlledMap" (latexEnv := "lemma")
-  (notReady := true)
-  (title := /-- Coarse Lipschitz maps are controlled -/)
-  (statement := /-- A coarse Lipschitz map of pseudometric spaces is a controlled map for the
-    metric coarse structures: it maps controlled sets to controlled sets. -/)
-  (proof := /-- If the distance is at most $r$ on a set of pairs, then it is at most $L r + C$ on
-    its image under an $(L, C)$-coarse Lipschitz map
-    (Lemma~\ref{Metric.isControlled_iff}). -/)]
-  Metric.CoarseLipschitzWith.isControlledMap
-
-attribute [blueprint "Metric.isCoarselyClose_iff_hasFiniteDist" (latexEnv := "lemma")
-  (notReady := true)
-  (title := /-- Coarsely close maps and finite distance -/)
-  (statement := /-- Two maps into a pseudometric space are coarsely close for the metric coarse
-    structure if and only if they have finite distance from each other. -/)
-  (proof := /-- Both say that the distance is bounded on the set of pairs $(f w, g w)$
-    (Lemma~\ref{Metric.isControlled_iff}). -/)]
-  Metric.isCoarselyClose_iff_hasFiniteDist
-
 attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isCoarseMap" (latexEnv := "lemma")
   (notReady := true)
-  (title := /-- Quasi-isometric embeddings are coarse maps -/)
-  (statement := /-- A quasi-isometric embedding of pseudometric spaces is a coarse map for the
-    metric coarse structures. -/)
-  (proof := /-- It is controlled by its upper bound
-    (Lemma~\ref{Metric.CoarseLipschitzWith.isControlledMap}). It is coarsely proper by its lower
-    bound: coarsely bounded sets are the bounded sets, and if $d(f x, f y) \le r$ on a set, then
-    $d(x, y) \le L r + C$ on its preimage under an $(L, C)$-coarse antilipschitz map. -/)]
-  Metric.IsQuasiIsometricEmbedding.isCoarseMap
+  (title := /-- Coarse Lipschitz maps are controlled, quasi-isometric embeddings are coarse -/)
+  (statement := /-- A coarse Lipschitz map of pseudometric spaces is a controlled map for the
+    metric coarse structures: it maps controlled sets to controlled sets. A quasi-isometric
+    embedding is a coarse map. -/)
+  (proof := /-- If the distance is at most $r$ on a set of pairs, then it is at most $L r + C$ on
+    its image under an $(L, C)$-coarse Lipschitz map (Lemma~\ref{Metric.isControlled_iff}). So a
+    quasi-isometric embedding is controlled, by its upper bound. It is coarsely proper by its
+    lower bound: coarsely bounded sets are the bounded sets, and if $d(f x, f y) \le r$ on a set,
+    then $d(x, y) \le L r + C$ on its preimage under an $(L, C)$-coarse antilipschitz map. -/)]
+  Metric.IsQuasiIsometricEmbedding.isCoarseMap Metric.CoarseLipschitzWith.isControlledMap
 
 attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
   (notReady := true)
@@ -767,9 +650,11 @@ attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
   (statement := /-- A quasi-isometry of pseudometric spaces is the map of a coarse equivalence of
     their metric coarse structures. -/)
   (proof := /-- A quasi-isometry $f$ and a quasi-inverse $g$ are controlled
-    (Lemma~\ref{Metric.CoarseLipschitzWith.isControlledMap}), and their composites have finite
-    distance from the identities, so are coarsely close to them
-    (Lemma~\ref{Metric.isCoarselyClose_iff_hasFiniteDist}). -/)]
+    (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isCoarseMap}). Their composites have finite
+    distance from the identities, which says that they are coarsely close to them: two maps
+    into a pseudometric space are coarsely close if and only if they have finite distance, both
+    meaning that the distance is bounded on the set of pairs $(f w, g w)$
+    (Lemma~\ref{Metric.isControlled_iff}). -/)]
   Metric.IsQuasiIsometry.exists_coarseEquiv
 
 /-! ## Uniformly discrete spaces and bounded geometry
@@ -850,21 +735,6 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.isHyperbolicWith" (latexEnv :=
     $\min\{(x \cdot y)_w, (y \cdot z)_w\} - 3\delta \le (x \cdot z)_w$. -/)]
   Metric.HasSlimTrianglesWith.isHyperbolicWith
 
-attribute [blueprint "Metric.IsHyperbolicWith.exists_dist_le_gromovProduct_add"
-  (latexEnv := "lemma") (notReady := true)
-  (title := /-- Gromov products and geodesics under the four-point condition -/)
-  (statement := /-- Let $X$ satisfy the four-point condition with constant $\delta$, let $S$ be a
-    geodesic segment from $x$ to $y$ and $p \in X$. Some point $q$ of $S$ has
-    $d(p, q) \le (x \cdot y)_p + 2\delta$. -/)
-  (proof := /-- Let $q$ be the point of $S$ with $d(x, q) = (p \cdot y)_x$; then
-    $d(q, y) = (p \cdot x)_y$, as the two Gromov products add up to $d(x, y)$. Since $q$ lies
-    between $x$ and $y$, $(y \cdot q)_x = d(x, q)$ and $(x \cdot q)_y = d(y, q)$. The four-point
-    condition at $x$ for $p, y, q$ gives $(p \cdot y)_x - \delta \le (p \cdot q)_x$, and at $y$
-    for $p, x, q$ it gives $(p \cdot x)_y - \delta \le (p \cdot q)_y$. Adding the two,
-    $d(x, y) - 2\delta \le \frac12\bigl(d(x, p) + d(y, p) + d(x, y)\bigr) - d(p, q)$, which is
-    the claim. -/)]
-  Metric.IsHyperbolicWith.exists_dist_le_gromovProduct_add
-
 attribute [blueprint "Metric.IsHyperbolicWith.hasSlimTrianglesWith" (latexEnv := "lemma")
   (title := /-- The four-point condition gives slim triangles, cf.\ Bridson--Haefliger
     Prop.~III.H.1.22 -/)
@@ -872,10 +742,17 @@ attribute [blueprint "Metric.IsHyperbolicWith.hasSlimTrianglesWith" (latexEnv :=
     $3\delta$-slim triangles. -/)
   (proof := /-- Let $p$ lie on the side from $x$ to $y$ of a triangle $x, y, z$. As $(x \cdot y)_p =
     0$, the four-point condition at $p$ gives $(x \cdot z)_p \le \delta$ or
-    $(z \cdot y)_p \le \delta$. In the first case
-    Lemma~\ref{Metric.IsHyperbolicWith.exists_dist_le_gromovProduct_add} gives a point $q$ of the
-    side from $z$ to $x$ with $d(p, q) \le (x \cdot z)_p + 2\delta \le 3\delta$; in the second,
-    a point of the side from $y$ to $z$. -/)]
+    $(z \cdot y)_p \le \delta$. In the first case let $q$ be the point of the side from $z$ to $x$
+    with $d(x, q) = (p \cdot z)_x$; then $d(q, z) = (p \cdot x)_z$, as the two Gromov products add
+    up to $d(x, z)$. Since $q$ lies between $x$ and $z$, $(z \cdot q)_x = d(x, q)$ and
+    $(x \cdot q)_z = d(z, q)$. The four-point condition at $x$ for $p, z, q$ gives
+    $(p \cdot z)_x - \delta \le (p \cdot q)_x$, and at $z$ for $p, x, q$ it gives
+    $(p \cdot x)_z - \delta \le (p \cdot q)_z$. Adding the two,
+    $d(x, z) - 2\delta \le \frac12\bigl(d(x, p) + d(z, p) + d(x, z)\bigr) - d(p, q)$, that is,
+    $d(p, q) \le (x \cdot z)_p + 2\delta \le 3\delta$. In the second case the same argument gives
+    a point of the side from $y$ to $z$. In Lean the bound
+    $d(p, q) \le (x \cdot y)_p + 2\delta$ for a point $q$ of a geodesic segment from $x$ to $y$
+    is the helper \texttt{Metric.IsHyperbolicWith.exists\_dist\_le\_gromovProduct\_add}. -/)]
   Metric.IsHyperbolicWith.hasSlimTrianglesWith
 
 attribute [blueprint "Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith"
@@ -901,29 +778,21 @@ attribute [blueprint "Metric.HasSlimQuasiGeodesicTrianglesWith"
 attribute [blueprint "Metric.IsQuasiHyperbolic"
   (title := /-- Quasi-hyperbolic space, cf.\ L\"oh Def.~7.2.6 -/)
   (statement := /-- A pseudometric space $X$ is \emph{quasi-hyperbolic} if it is coarsely geodesic
-    (Definition~\ref{Metric.IsCoarselyGeodesicSpace}) and for all $c, b \ge 0$ there is $\delta$
+    (Definition~\ref{Metric.IsCoarselyGeodesicSpaceWith}) and for all $c, b \ge 0$ there is $\delta$
     such that $X$ has $\delta$-slim $(c, b)$-quasi-geodesic triangles
     (Definition~\ref{Metric.HasSlimQuasiGeodesicTrianglesWith}). -/)]
   Metric.IsQuasiHyperbolic
-
-attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp"
-  (latexEnv := "lemma") (notReady := true)
-  (title := /-- Quasi-isometric embeddings preserve quasi-geodesics -/)
-  (statement := /-- Let $f$ be a $(c_0, b_0)$-quasi-isometric embedding. If $\gamma$ is a
-    $(c, b)$-quasi-geodesic, then $f \circ \gamma$ is a $(c', b')$-quasi-geodesic with
-    $c' = \max\{c_0, 1\}\, c$ and $b' = \max\{c_0, 1\}\, b + b_0$. -/)
-  (proof := /-- A $(c, b)$-quasi-geodesic on $[t, t']$ is a map whose restriction to $[t, t']$ is a
-    $(c, b)$-quasi-isometric embedding, with the two endpoint conditions. Compose with $f$
-    (Lemma~\ref{Metric.IsQuasiIsometricEmbeddingWith.comp}). -/)]
-  Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp
 
 attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic"
   (latexEnv := "lemma")
   (title := /-- Invariance of quasi-hyperbolicity, L\"oh Prop.~7.2.9 -/)
   (statement := /-- Let $f \colon X \to Y$ be a quasi-isometric embedding of pseudometric spaces. If
     $X$ is coarsely geodesic and $Y$ is quasi-hyperbolic, then $X$ is quasi-hyperbolic. -/)
-  (proof := /-- Let $f$ be a $(c_0, b_0)$-quasi-isometric embedding and $c, b \ge 0$. By
-    Lemma~\ref{Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp}, the image under $f$
+  (proof := /-- Let $f$ be a $(c_0, b_0)$-quasi-isometric embedding and $c, b \ge 0$. A
+    $(c, b)$-quasi-geodesic on $[t, t']$ is a map whose restriction to $[t, t']$ is a
+    $(c, b)$-quasi-isometric embedding, so composed with $f$ it is a $(c', b')$-quasi-geodesic
+    with $c' = \max\{c_0, 1\}\,c$ and $b' = \max\{c_0, 1\}\,b + b_0$
+    (Lemma~\ref{Metric.IsQuasiIsometricEmbeddingWith.comp}). So the image under $f$
     of a $(c, b)$-quasi-geodesic triangle of $X$ is a $(c', b')$-quasi-geodesic triangle of $Y$;
     take $\delta$ for $c', b'$ in $Y$. For a point $p$ of one side there is then a point $q$ of
     another side with $d(f p, f q) \le \delta$, and the lower bound of $f$ gives
