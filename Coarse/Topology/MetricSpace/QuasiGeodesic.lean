@@ -9,7 +9,7 @@ public import Coarse.Combinatorics.SimpleGraph.Metric
 public import Coarse.Topology.MetricSpace.CoarselyGeodesic
 public import Coarse.Topology.MetricSpace.Geodesic
 public import Coarse.Topology.MetricSpace.QuasiIsometry
-public import Coarse.Topology.MetricSpace.QuasiIsometry.Examples
+public import Coarse.Topology.MetricSpace.QuasiIsometry.Floor
 
 /-!
 # Quasi-geodesics
@@ -34,9 +34,9 @@ A *`(c, b)`-quasi-geodesic segment* is the image of a `(c, b)`-quasi-geodesic.
 ## Main statements
 
 * `Metric.IsGeodesic.isQuasiGeodesicWith`: a geodesic is a `(1, 0)`-quasi-geodesic.
-* `Metric.IsQuasiGeodesicWith.exists_isCoarseGeodesicWith`: a `(c, b)`-quasi-geodesic from `x` to
-  `x'` gives an `r`-chain from `x` to `x'` that is a `(c / δ, c * b / δ + 1)`-coarse geodesic if
-  `c * δ + b ≤ r`.
+* `Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le`: a `(c, b)`-quasi-geodesic from
+  `x` to `x'` gives an `r`-chain from `x` to `x'` with at most
+  `(c / δ) * dist x x' + (c * b / δ + 1)` steps if `c * δ + b ≤ r`.
 * `Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith`: a geodesic space is `(r, r⁻¹, 1)`-coarsely
   geodesic for every `r > 0`.
 * `Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace`: the coarsely geodesic spaces are the
@@ -88,9 +88,11 @@ theorem isQuasiGeodesicWith_iff {c b : ℝ≥0} {γ : ℝ → X} {t t' : ℝ} {x
     IsQuasiGeodesicWith c b γ t t' x x' ↔ t ≤ t' ∧ γ t = x ∧ γ t' = x' ∧
       IsQuasiIsometricEmbeddingWith c b ((Set.Icc t t').domRestrict γ) :=
   ⟨fun ⟨hle, hl, hr, h₁, h₂⟩ ↦
-    ⟨hle, hl, hr, fun s s' ↦ h₁ s s.prop s' s'.prop, fun s s' ↦ h₂ s s.prop s' s'.prop⟩,
+    ⟨hle, hl, hr, .of_dist_le fun s s' ↦ h₁ s s.prop s' s'.prop,
+      .of_le_mul_dist fun s s' ↦ h₂ s s.prop s' s'.prop⟩,
    fun ⟨hle, hl, hr, h₁, h₂⟩ ↦
-    ⟨hle, hl, hr, fun s hs s' hs' ↦ h₁ ⟨s, hs⟩ ⟨s', hs'⟩, fun s hs s' hs' ↦ h₂ ⟨s, hs⟩ ⟨s', hs'⟩⟩⟩
+    ⟨hle, hl, hr, fun s hs s' hs' ↦ h₁.dist_le ⟨s, hs⟩ ⟨s', hs'⟩,
+      fun s hs s' hs' ↦ h₂.le_mul_dist ⟨s, hs⟩ ⟨s', hs'⟩⟩⟩
 
 /-- A set `s` is a **`(c, b)`-quasi-geodesic segment** from `x` to `x'` if it is the image of a
 `(c, b)`-quasi-geodesic from `x` to `x'`. -/
@@ -120,12 +122,47 @@ theorem IsGeodesic.isQuasiGeodesicWith {γ : ℝ → X} {t t' : ℝ} {x x' : X}
   dist_le s hs s' hs' := by simp [hγ.dist_eq s hs s' hs']
   le_dist s hs s' hs' := by simp [hγ.dist_eq s hs s' hs']
 
+/-- A geodesic segment is a `(1, 0)`-quasi-geodesic segment. -/
+theorem IsGeodesicSegment.isQuasiGeodesicSegmentWith {s : Set X} {x x' : X}
+    (hs : IsGeodesicSegment s x x') : IsQuasiGeodesicSegmentWith 1 0 s x x' :=
+  let ⟨γ, t, t', hγ, hs⟩ := hs
+  ⟨γ, t, t', hγ.isQuasiGeodesicWith, hs⟩
+
+namespace IsQuasiGeodesicWith
+
+variable {c b : ℝ≥0} {γ : ℝ → X} {t t' : ℝ} {x x' : X}
+
+/-- A quasi-geodesic passes through its start. -/
+theorem left_mem_image (hγ : IsQuasiGeodesicWith c b γ t t' x x') : x ∈ γ '' Set.Icc t t' :=
+  ⟨t, Set.left_mem_Icc.2 hγ.le, hγ.apply_left⟩
+
+/-- A quasi-geodesic passes through its end. -/
+theorem right_mem_image (hγ : IsQuasiGeodesicWith c b γ t t' x x') : x' ∈ γ '' Set.Icc t t' :=
+  ⟨t', Set.right_mem_Icc.2 hγ.le, hγ.apply_right⟩
+
+/-- The image of a `(c, b)`-quasi-geodesic on `[t, t']` lies within `c * (t' - t) + b` of its
+start. -/
+theorem image_subset_closedBall (hγ : IsQuasiGeodesicWith c b γ t t' x x') :
+    γ '' Set.Icc t t' ⊆ closedBall x (c * (t' - t) + b) := by
+  rintro _ ⟨σ, hσ, rfl⟩
+  have h := hγ.dist_le σ hσ t (Set.left_mem_Icc.2 hγ.le)
+  rw [hγ.apply_left, abs_of_nonneg (sub_nonneg.2 hσ.1)] at h
+  exact mem_closedBall.2 (h.trans (by gcongr; exact hσ.2))
+
+/-- The image of a quasi-geodesic is bounded. -/
+theorem isBounded_image (hγ : IsQuasiGeodesicWith c b γ t t' x x') :
+    Bornology.IsBounded (γ '' Set.Icc t t') :=
+  isBounded_closedBall.subset hγ.image_subset_closedBall
+
+end IsQuasiGeodesicWith
+
 /-- A `(c, b)`-quasi-geodesic from `x` to `x'`, sampled at parameters at most `δ` apart, gives an
-`r`-chain from `x` to `x'` that is a `(c / δ, c * b / δ + 1)`-coarse geodesic, if
+`r`-chain from `x` to `x'` with at most `(c / δ) * dist x x' + (c * b / δ + 1)` steps, if
 `c * δ + b ≤ r`. -/
-theorem IsQuasiGeodesicWith.exists_isCoarseGeodesicWith {c b r δ : ℝ≥0} {γ : ℝ → X} {t t' : ℝ}
-    {x x' : X} (hγ : IsQuasiGeodesicWith c b γ t t' x x') (hδ : 0 < δ) (hr : c * δ + b ≤ r) :
-    ∃ p : (ripsGraph X r).Walk x x', IsCoarseGeodesicWith (c / δ) (c * b / δ + 1) p := by
+theorem IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le {c b r δ : ℝ≥0} {γ : ℝ → X}
+    {t t' : ℝ} {x x' : X} (hγ : IsQuasiGeodesicWith c b γ t t' x x') (hδ : 0 < δ)
+    (hr : c * δ + b ≤ r) :
+    ∃ p : (ripsGraph X r).Walk x x', (p.length : ℝ) ≤ ↑(c / δ) * dist x x' + ↑(c * b / δ + 1) := by
   have hδ' : (0 : ℝ) < δ := NNReal.coe_pos.2 hδ
   -- The lower bound of `γ` at the endpoints gives `t' - t ≤ c * dist x x' + c * b`.
   have hlower := hγ.le_dist t (Set.left_mem_Icc.2 hγ.le) t' (Set.right_mem_Icc.2 hγ.le)
@@ -144,13 +181,13 @@ theorem IsQuasiGeodesicWith.exists_isCoarseGeodesicWith {c b r δ : ℝ≥0} {γ
           hγ.dist_le _ (hmem k) _ (hmem (k + 1))
       _ ≤ c * δ + b := by gcongr; exact_mod_cast h
       _ ≤ r := by exact_mod_cast hr
-  obtain ⟨p, hp⟩ := exists_ripsGraph_walk_length_le _ n hstep
+  obtain ⟨p, hp⟩ := Metric.exists_ripsGraph_walk_length_le _ n hstep
   have hn : t' ≤ t + n * δ := by
     have := Nat.le_ceil ((t' - t) / δ)
     rw [div_le_iff₀ hδ'] at this
     linarith
   refine ⟨p.copy (by simpa [min_eq_left hγ.le] using hγ.apply_left)
-    (by simpa [min_eq_right hn] using hγ.apply_right), ⟨?_⟩⟩
+    (by simpa [min_eq_right hn] using hγ.apply_right), ?_⟩
   -- The number of steps is `n < (t' - t) / δ + 1 ≤ (c * dist x x' + c * b) / δ + 1`.
   rw [SimpleGraph.Walk.length_copy]
   calc (p.length : ℝ) ≤ n := Nat.cast_le.2 hp
@@ -162,18 +199,19 @@ theorem IsQuasiGeodesicWith.exists_isCoarseGeodesicWith {c b r δ : ℝ≥0} {γ
 theorem IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpace {c b : ℝ≥0}
     (h : IsQuasiGeodesicSpaceWith X c b) : IsCoarselyGeodesicSpace X :=
   -- Sample a quasi-geodesic at parameters at most `1` apart.
-  have h' : IsCoarselyGeodesicSpaceWith X (c + b) c (c * b + 1) := fun x x' ↦ by
+  have h' : IsCoarselyGeodesicSpaceWith X (c + b) c (c * b + 1) :=
+    isCoarselyGeodesicSpaceWith_iff.2 fun x x' ↦ by
     obtain ⟨γ, t, t', hγ⟩ := h x x'
-    simpa using hγ.exists_isCoarseGeodesicWith (r := c + b) one_pos (by simp)
+    simpa using hγ.exists_ripsGraph_walk_length_le (r := c + b) one_pos (by simp)
   h'.isCoarselyGeodesicSpace
 
 /-- A geodesic space is `(r, r⁻¹, 1)`-coarsely geodesic for every `r > 0`. -/
 theorem IsGeodesicSpace.isCoarselyGeodesicSpaceWith (X : Type*) [PseudoMetricSpace X]
     [IsGeodesicSpace X] {r : ℝ≥0} (hr : 0 < r) : IsCoarselyGeodesicSpaceWith X r r⁻¹ 1 :=
-  fun x x' ↦ by
+  isCoarselyGeodesicSpaceWith_iff.2 fun x x' ↦ by
     -- Sample a geodesic at parameters at most `r` apart.
     obtain ⟨γ, t, t', hγ⟩ := exists_isGeodesic x x'
-    simpa using hγ.isQuasiGeodesicWith.exists_isCoarseGeodesicWith (r := r) hr (by simp)
+    simpa using hγ.isQuasiGeodesicWith.exists_ripsGraph_walk_length_le (r := r) hr (by simp)
 
 /-- A geodesic space is coarsely geodesic. -/
 instance IsGeodesicSpace.isCoarselyGeodesicSpace [IsGeodesicSpace X] : IsCoarselyGeodesicSpace X :=
@@ -184,7 +222,7 @@ theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace {r L C : ℝ≥0}
     (h : IsCoarselyGeodesicSpaceWith X r L C) : IsQuasiGeodesicSpace X := by
   refine ⟨max (max r L) 1, max r (C + 1), fun x x' ↦ ?_⟩
   -- Take a shortest chain `x = x₀, …, xₙ = x'` and the step function `s ↦ x_⌊s⌋₊` on `[0, n]`.
-  obtain ⟨q, -⟩ := h x x'
+  obtain ⟨q, -⟩ := h.exists_walk x x'
   obtain ⟨p, hp⟩ := q.reachable.exists_walk_length_eq_dist
   -- On indices, `dist xᵢ xⱼ ≤ r * |i - j|`, and `|i - j|`, the Rips-graph distance between `xᵢ`
   -- and `xⱼ` since the chain is shortest, is at most `L * dist xᵢ xⱼ + C`.
@@ -198,14 +236,14 @@ theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace {r L C : ℝ≥0}
     rw [abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (Nat.cast_le.2 hij)), ← Nat.cast_sub hij]
     refine ⟨p.dist_getVert_le_mul (φ := id)
       (fun _ _ (hadj : (ripsGraph X r).Adj _ _) ↦ hadj.2) hij hj, ?_⟩
-    obtain ⟨q, ⟨hq⟩⟩ := h (p.getVert i) (p.getVert j)
+    obtain ⟨q, hq⟩ := h.exists_walk (p.getVert i) (p.getVert j)
     rw [← p.dist_getVert_of_length_eq_dist hp hij hj]
     exact (Nat.cast_le.2 (SimpleGraph.dist_le q)).trans hq
   -- On parameters `s, s' ≥ 0`, `|⌊s⌋₊ - ⌊s'⌋₊|` and `|s - s'|` differ by at most `1`.
   have hfl {s s' : ℝ} (hs : 0 ≤ s) (hs' : 0 ≤ s') :
       |(⌊s⌋₊ : ℝ) - ⌊s'⌋₊| ≤ |s - s'| + 1 ∧ |s - s'| ≤ |(⌊s⌋₊ : ℝ) - ⌊s'⌋₊| + 1 := by
-    have h₁ := isQuasiIsometricEmbeddingWith_intFloor.coarseLipschitzWith s s'
-    have h₂ := isQuasiIsometricEmbeddingWith_intFloor.coarseAntilipschitzWith s s'
+    have h₁ := isQuasiIsometricEmbeddingWith_intFloor.coarseLipschitzWith.dist_le s s'
+    have h₂ := isQuasiIsometricEmbeddingWith_intFloor.coarseAntilipschitzWith.le_mul_dist s s'
     simp only [Int.dist_eq, Real.dist_eq, ← natCast_floor_eq_intCast_floor hs,
       ← natCast_floor_eq_intCast_floor hs', NNReal.coe_one, one_mul, mul_one] at h₁ h₂
     exact ⟨h₁, h₂⟩
@@ -213,13 +251,14 @@ theorem IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace {r L C : ℝ≥0}
   -- On `[0, n]` the step function is `(r, r)`-coarse Lipschitz and `(L, C + 1)`-coarse
   -- antilipschitz.
   set γ : ℝ → X := fun s ↦ p.getVert ⌊s⌋₊ with hγdef
-  have h₁ : CoarseLipschitzWith r r ((Set.Icc (0 : ℝ) p.length).domRestrict γ) := fun s s' ↦ by
+  have h₁ : CoarseLipschitzWith r r ((Set.Icc (0 : ℝ) p.length).domRestrict γ) :=
+      .of_dist_le fun s s' ↦ by
     calc dist (p.getVert ⌊(s : ℝ)⌋₊) (p.getVert ⌊(s' : ℝ)⌋₊)
         ≤ r * |(⌊(s : ℝ)⌋₊ : ℝ) - ⌊(s' : ℝ)⌋₊| := (hidx _ _ (hγ s.prop) (hγ s'.prop)).1
       _ ≤ r * (|(s : ℝ) - s'| + 1) := by gcongr; exact (hfl s.prop.1 s'.prop.1).1
       _ = r * dist s s' + r := by rw [Subtype.dist_eq, Real.dist_eq]; ring
   have h₂ : CoarseAntilipschitzWith L (C + 1) ((Set.Icc (0 : ℝ) p.length).domRestrict γ) :=
-    fun s s' ↦ by
+    .of_le_mul_dist fun s s' ↦ by
       have hd := (hidx _ _ (hγ s.prop) (hγ s'.prop)).2
       have hs := (hfl s.prop.1 s'.prop.1).2
       rw [Subtype.dist_eq, Real.dist_eq]

@@ -56,7 +56,18 @@ theorem _root_.LipschitzWith.coarseLipschitzWith (hf : LipschitzWith L f) :
     CoarseLipschitzWith L 0 f := fun x y ↦ by
   simpa using hf.dist_le_mul x y
 
+/-- A map satisfying `dist (f x) (f y) ≤ L * dist x y + C` for all `x` and `y` is
+`(L, C)`-coarse Lipschitz. -/
+theorem CoarseLipschitzWith.of_dist_le (h : ∀ x y, dist (f x) (f y) ≤ L * dist x y + C) :
+    CoarseLipschitzWith L C f :=
+  h
+
 namespace CoarseLipschitzWith
+
+/-- The bound of an `(L, C)`-coarse Lipschitz map. -/
+theorem dist_le (hf : CoarseLipschitzWith L C f) (x y : α) :
+    dist (f x) (f y) ≤ L * dist x y + C :=
+  hf x y
 
 /-- An `(L, C)`-coarse Lipschitz map is `(L', C')`-coarse Lipschitz for `L ≤ L'` and `C ≤ C'`. -/
 theorem mono (hf : CoarseLipschitzWith L C f) (hL : L ≤ L') (hC : C ≤ C') :
@@ -71,5 +82,6 @@ protected theorem comp (hg : CoarseLipschitzWith L₂ C₂ g) (hf : CoarseLipsch
   linarith
 
 end CoarseLipschitzWith
+
 
 end Metric

@@ -45,6 +45,14 @@ four-point condition. The definition of hyperbolic groups
 (Theorem~\ref{Group.Generators.isHyperbolic_iff_isQuasiHyperbolic}), through the following
 theorem, which needs the stability of quasi-geodesics.
 
+The definition of hyperbolic groups puts the word metric on $G$ itself and uses generating
+families indexed by $\{0, \dots, n - 1\}$. The statements below use the word metric on the copy
+\texttt{P.WithWordMetric}, as the rest of the library does, and generating families indexed by
+any finite type. The two forms agree: the identity of $G$ is an isometry between the two word
+metrics (\texttt{Group.Generators.isHyperbolicWith\_iff\_withWordMetric}), and reindexing a
+finite generating family does not change its word metric
+(\texttt{Group.Generators.IsHyperbolicWith.isHyperbolic}).
+
 \begin{theorem}[Four-point condition and quasi-hyperbolicity for word metrics]
   \label{Group.Generators.isQuasiHyperbolic_iff}
   \uses{Metric.IsQuasiHyperbolic, Group.Generators.IsHyperbolicWith,
@@ -104,8 +112,8 @@ theorem, which needs the stability of quasi-geodesics.
   $(G, d_P)$ is coarsely geodesic (Lemma~\ref{Group.Generators.isCoarselyGeodesicSpaceWith}), so
   $(G, d_P)$ is quasi-hyperbolic (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
   ``If'': by Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} the word metric of $P$ satisfies
-  the four-point condition. Reindexing $P$ along a bijection from $\{0, \dots, n - 1\}$ to its
-  index set does not change the word metric, so $G$ is hyperbolic.
+  the four-point condition, so $G$ is hyperbolic
+  (\texttt{Group.Generators.IsHyperbolicWith.isHyperbolic}).
 \end{proof}
 
 \inputleannode{Group.Generators.isHyperbolic_iff}

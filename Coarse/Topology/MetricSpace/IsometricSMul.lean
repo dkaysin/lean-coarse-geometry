@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Saif Ghobash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Saif Ghobash
+Authors: Saif Ghobash, Dmitry Kaysin
 -/
 module
 
@@ -13,18 +13,26 @@ public import Mathlib.Topology.MetricSpace.IsometricSMul
 
 For a group acting isometrically on a pseudometric space with compact orbit space, this file shows
 that translates of a closed ball around a basepoint cover the space
-(`exists_smul_closedBall_eq_univ`).
+(`exists_smul_closedBall_eq_univ`). It also gives the restriction of an isometric action to a
+subgroup as an instance (`Subgroup.isIsometricSMul`).
 
 ## Implementation notes
 
 Copied from `ForMathlib/Topology/MetricSpace/IsometricSMul.lean` in
-<https://github.com/koly777/GeometricGroupTheoryLean>; see `ATTRIBUTION.md`.
+<https://github.com/koly777/GeometricGroupTheoryLean>; see `ATTRIBUTION.md`. The instance
+`Subgroup.isIsometricSMul` is ours.
 -/
 
 @[expose] public section
 
 open Set Metric MulAction
 open scoped Pointwise
+
+/-- The restriction of an isometric action to a subgroup is isometric. -/
+@[to_additive /-- The restriction of an isometric additive action to a subgroup is isometric. -/]
+instance Subgroup.isIsometricSMul {G X : Type*} [Group G] [PseudoEMetricSpace X] [MulAction G X]
+    [IsIsometricSMul G X] (H : Subgroup G) : IsIsometricSMul H X :=
+  ⟨fun h ↦ isometry_smul X (h : G)⟩
 
 variable (G : Type*) [Group G] {X : Type*}
 variable [PseudoMetricSpace X] [MulAction G X] [IsIsometricSMul G X]

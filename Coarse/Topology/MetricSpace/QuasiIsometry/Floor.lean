@@ -9,9 +9,10 @@ public import Coarse.Topology.MetricSpace.QuasiIsometry
 public import Mathlib.Topology.Instances.Int
 
 /-!
-# Quasi-isometric embeddings of common spaces
+# The floor function as a quasi-isometric embedding
 
-This file collects quasi-isometric embeddings between common spaces, with explicit constants.
+The floor `ℝ → ℤ` moves each real number by less than `1`, so it is a `(1, 1)`-quasi-isometric
+embedding.
 
 ## Main statements
 
@@ -33,7 +34,7 @@ namespace Metric
 theorem isQuasiIsometricEmbeddingWith_intFloor :
     IsQuasiIsometricEmbeddingWith 1 1 (Int.floor : ℝ → ℤ) := by
   -- `⌊s⌋ - ⌊s'⌋` and `s - s'` differ by less than `1`.
-  refine ⟨fun s s' ↦ ?_, fun s s' ↦ ?_⟩ <;>
+  refine ⟨.of_dist_le fun s s' ↦ ?_, .of_le_mul_dist fun s s' ↦ ?_⟩ <;>
   · simp only [Int.dist_eq, Real.dist_eq, NNReal.coe_one, one_mul, mul_one]
     have := Int.floor_le s
     have := Int.floor_le s'

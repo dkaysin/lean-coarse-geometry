@@ -7,9 +7,9 @@ module
 
 public import Coarse.Geometry.Group.WordMetricBounds
 public import Coarse.Topology.Bornology.MetricallyProperSMul
-public import Coarse.Topology.MetricSpace.QuasiGeodesic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Coarse.Topology.MetricSpace.CoarselyGeodesic
 public import Mathlib.GroupTheory.Finiteness
+public import Mathlib.Topology.MetricSpace.Thickening
 
 /-!
 # The Švarc–Milnor lemma
@@ -22,14 +22,9 @@ every orbit map is a quasi-isometry for the word metric of any finite generating
 
 * `Group.fg_of_isCoboundedSMul`: the Švarc–Milnor lemma, finite generation.
 * `Group.Generators.isQuasiIsometry_smul_const`: the Švarc–Milnor lemma, quasi-isometry.
-* `Group.fg_of_properlyDiscontinuousSMul`,
-  `Group.Generators.isQuasiIsometry_smul_const_of_properlyDiscontinuousSMul`: the topological
-  form, for proper geodesic spaces and properly discontinuous cocompact actions.
-* `Subgroup.isQuasiIsometry_subtype`: a subgroup of finite index of a finitely generated group is
-  quasi-isometric to the group, by the inclusion.
-* `QuotientGroup.isQuasiIsometry_mk`: the quotient of a finitely generated group by a finite normal
-  subgroup is quasi-isometric to the group, by the quotient map.
-* `Int.quasiIsometric_pi_euclideanSpace`: `ℤⁿ` with a word metric is quasi-isometric to `ℝⁿ`.
+
+Its corollaries are in `Coarse/Geometry/Group/SvarcMilnor/Corollaries.lean` and
+`Coarse/Geometry/Group/SvarcMilnor/Int.lean`.
 
 ## Implementation notes
 
@@ -46,13 +41,11 @@ generation; and `ψ` is a coarse Lipschitz quasi-inverse of the orbit map
 (`Metric.IsCoarselyGeodesicSpaceWith.coarseLipschitzWith`), which gives the quasi-isometry
 (`Metric.CoarseLipschitzWith.isQuasiIsometry`).
 
-The word metric of `P` is the metric of `P.WithWordMetric`; `ℤⁿ` is the `WithWordMetric` of an
-additive generating family of `Fin n → ℤ`, whose own metric is the sup metric.
+The word metric of `P` is the metric of `P.WithWordMetric`.
 
 ## References
 
-* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Proposition 5.4.1,
-  Corollaries 5.4.2 and 5.4.7, and Example 5.2.8
+* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Proposition 5.4.1
 * [C. Druțu, M. Kapovich, *Geometric Group Theory*][drutu2018], Theorem 8.37
 
 ## Tags
@@ -94,19 +87,20 @@ private theorem inv_mul_mem_of_dist_le {s : Set X} {r : ℝ≥0} {g g' : G} {y y
 variable (X) in
 /-- **Švarc–Milnor lemma**, finite generation: a group acting isometrically, metrically properly
 and coboundedly on a coarsely connected pseudometric space is finitely generated. -/
+@[to_additive /-- **Švarc–Milnor lemma**, finite generation, for additive groups: an additive
+group acting isometrically, metrically properly and coboundedly on a coarsely connected
+pseudometric space is finitely generated. -/]
 theorem Group.fg_of_isCoboundedSMul [Metric.IsCoarselyConnectedSpace X]
     [IsMetricallyProperSMul G X] [IsCoboundedSMul G X] : Group.FG G := by
   obtain ⟨r, hr⟩ := Metric.IsCoarselyConnectedSpace.exists_isCoarselyConnectedSpaceWith (X := X)
-  obtain ⟨s, hs, hcov⟩ := IsCoboundedSMul.exists_isBounded_iUnion_smul_eq_univ G X
-  obtain ⟨x₀⟩ := hr.nonempty
-  -- Add `x₀` to `s`, and choose for each `y` a translate `ψ y • insert x₀ s` containing it.
-  replace hcov : ⋃ g : G, g • insert x₀ s = Set.univ := Set.eq_univ_of_univ_subset
-    (hcov ▸ Set.iUnion_mono fun g ↦ Set.smul_set_mono (Set.subset_insert x₀ s))
-  choose ψ hψ using fun y ↦ Set.mem_iUnion.1 (hcov ▸ Set.mem_univ y)
-  set S := {t : G | (t • Metric.cthickening r (insert x₀ s) ∩
-    Metric.cthickening r (insert x₀ s)).Nonempty}
+  obtain ⟨x₀⟩ := hr.connected.nonempty
+  -- A bounded set `s` containing `x₀`, and for each `y` a translate `ψ y • s` containing it.
+  obtain ⟨s, hs, hx₀, hcov⟩ := IsCoboundedSMul.exists_isBounded_forall_mem_smul G x₀
+  choose ψ hψ using hcov
+  set S := {t : G | (t • Metric.cthickening r (s) ∩
+    Metric.cthickening r (s)).Nonempty}
   refine Group.fg_iff.2 ⟨S, eq_top_iff.2 fun g _ ↦ ?_,
-    IsMetricallyProperSMul.finite_setOf_smul_inter_nonempty G _ (hs.insert x₀).cthickening⟩
+    IsMetricallyProperSMul.finite_setOf_smul_inter_nonempty G _ hs.cthickening⟩
   -- Along an `r`-chain, consecutive values of `ψ` differ by elements of `S`, so `ψ` is constant
   -- modulo `closure S`.
   have hchain {y y' : X} (p : (Metric.ripsGraph X r).Walk y y') :
@@ -116,14 +110,14 @@ theorem Group.fg_of_isCoboundedSMul [Metric.IsCoarselyConnectedSpace X]
     | cons h p ih =>
       exact (QuotientGroup.eq.2 <| Subgroup.subset_closure <|
         inv_mul_mem_of_dist_le (hψ _) (hψ _) h.2).trans ih
-  obtain ⟨p⟩ := hr.preconnected x₀ (g • x₀)
+  obtain ⟨p⟩ := hr.connected.preconnected x₀ (g • x₀)
   -- `g = ψ x₀ * ((ψ x₀)⁻¹ * ψ (g • x₀)) * ((ψ (g • x₀))⁻¹ * g)`, and the outer factors lie in `S`
-  -- since they map points of `insert x₀ s` into it.
+  -- since they map points of `s` into it.
   have h₁ : ψ x₀ ∈ Subgroup.closure S := Subgroup.subset_closure <|
     mem_of_smul_mem (Set.mem_smul_set_iff_inv_smul_mem.1 (hψ x₀))
-      (by rw [smul_inv_smul]; exact s.mem_insert x₀)
+      (by rw [smul_inv_smul]; exact hx₀)
   have h₃ : (ψ (g • x₀))⁻¹ * g ∈ Subgroup.closure S := Subgroup.subset_closure <|
-    mem_of_smul_mem (s.mem_insert x₀)
+    mem_of_smul_mem (hx₀)
       (by rw [mul_smul]; exact Set.mem_smul_set_iff_inv_smul_mem.1 (hψ _))
   simpa using mul_mem (mul_mem h₁ (QuotientGroup.eq.1 (hchain p))) h₃
 
@@ -138,12 +132,9 @@ theorem Group.Generators.isQuasiIsometry_smul_const {ι : Type*} [Finite ι] (P 
     (x₀ : X) : Metric.IsQuasiIsometry fun g : P.WithWordMetric ↦ g.ofWordMetric • x₀ := by
   obtain ⟨r, L, C, hr⟩ :=
     Metric.IsCoarselyGeodesicSpace.exists_isCoarselyGeodesicSpaceWith (X := X)
-  obtain ⟨s, hs, hcov⟩ := IsCoboundedSMul.exists_isBounded_iUnion_smul_eq_univ G X
-  -- Add `x₀` to `s`, and choose for each `y` a translate `ψ y • insert x₀ s` containing it.
-  replace hs := hs.insert x₀
-  replace hcov : ⋃ g : G, g • insert x₀ s = Set.univ := Set.eq_univ_of_univ_subset
-    (hcov ▸ Set.iUnion_mono fun g ↦ Set.smul_set_mono (Set.subset_insert x₀ s))
-  choose ψ hψ using fun y ↦ Set.mem_iUnion.1 (hcov ▸ Set.mem_univ y)
+  -- A bounded set `s` containing `x₀`, and for each `y` a translate `ψ y • s` containing it.
+  obtain ⟨s, hs, hx₀, hcov⟩ := IsCoboundedSMul.exists_isBounded_forall_mem_smul G x₀
+  choose ψ hψ using hcov
   -- Bound the word lengths of the elements of `{t | (t • B ∩ B).Nonempty}`, and how far the
   -- generators move `x₀`.
   obtain ⟨K, hK⟩ := ((IsMetricallyProperSMul.finite_setOf_smul_inter_nonempty G _
@@ -152,7 +143,7 @@ theorem Group.Generators.isQuasiIsometry_smul_const {ι : Type*} [Finite ι] (P 
   -- The orbit map: right multiplication by a generator moves the orbit point by at most `D`.
   have hf : Metric.CoarseLipschitzWith D.toNNReal 0
       fun g : P.WithWordMetric ↦ g.ofWordMetric • x₀ := by
-    intro g h
+    refine .of_dist_le fun g h ↦ ?_
     rw [WithWordMetric.dist_eq, NNReal.coe_zero, add_zero]
     refine P.dist_le_mul_wordLength (φ := (· • x₀)) (fun g i ↦ ?_) _ _
     rw [mul_smul, dist_smul]
@@ -164,118 +155,15 @@ theorem Group.Generators.isQuasiIsometry_smul_const {ι : Type*} [Finite ι] (P 
     hr.coarseLipschitzWith fun y y' hyy' ↦ by
       rw [WithWordMetric.dist_eq]
       exact_mod_cast hK ⟨_, inv_mul_mem_of_dist_le (hψ y) (hψ y') hyy', rfl⟩
-  refine hf.isQuasiIsometry hψ' ⟨K, fun g ↦ ?_⟩ ⟨(Metric.diam (insert x₀ s)).toNNReal, fun y ↦ ?_⟩
-  · -- `(ψ (g • x₀))⁻¹ * g` maps `x₀` into `insert x₀ s`.
+  refine hf.isQuasiIsometry hψ' ⟨K, fun g ↦ ?_⟩ ⟨(Metric.diam (s)).toNNReal, fun y ↦ ?_⟩
+  · -- `(ψ (g • x₀))⁻¹ * g` maps `x₀` into `s`.
     simp only [Function.comp_apply, id_eq, WithWordMetric.dist_eq]
-    exact_mod_cast hK ⟨_, mem_of_smul_mem (s.mem_insert x₀)
+    exact_mod_cast hK ⟨_, mem_of_smul_mem (hx₀)
       (by rw [mul_smul]; exact Set.mem_smul_set_iff_inv_smul_mem.1 (hψ _)), rfl⟩
-  · -- `y` and `ψ y • x₀` both lie in `ψ y • insert x₀ s`.
+  · -- `y` and `ψ y • x₀` both lie in `ψ y • s`.
     obtain ⟨z, hz, hzy⟩ := Set.mem_smul_set.1 (hψ y)
     change dist (ψ y • x₀) y ≤ _
     calc dist (ψ y • x₀) y = dist (ψ y • x₀) (ψ y • z) := by rw [hzy]
       _ = dist x₀ z := dist_smul _ _ _
-      _ ≤ _ := (Metric.dist_le_diam_of_mem hs (s.mem_insert x₀) hz).trans
+      _ ≤ _ := (Metric.dist_le_diam_of_mem hs (hx₀) hz).trans
         (Real.le_coe_toNNReal _)
-
-/-- **Švarc–Milnor lemma**, topological form, finite generation: a group acting isometrically,
-properly discontinuously and cocompactly on a nonempty proper geodesic pseudometric space is
-finitely generated.
-
-[C. Löh, *Geometric Group Theory*][loeh2017], Corollary 5.4.2. -/
-theorem Group.fg_of_properlyDiscontinuousSMul [Nonempty X] [ProperSpace X]
-    [ProperlyDiscontinuousSMul G X] [CompactSpace (MulAction.orbitRel.Quotient G X)]
-    [Metric.IsGeodesicSpace X] : Group.FG G :=
-  Group.fg_of_isCoboundedSMul X
-
-/-- **Švarc–Milnor lemma**, topological form, quasi-isometry: for a group acting isometrically,
-properly discontinuously and cocompactly on a proper geodesic pseudometric space, every orbit map
-`g ↦ g • x₀` is a quasi-isometry for the word metric of any finite generating family.
-
-[C. Löh, *Geometric Group Theory*][loeh2017], Corollary 5.4.2. -/
-theorem Group.Generators.isQuasiIsometry_smul_const_of_properlyDiscontinuousSMul {ι : Type*}
-    [Finite ι] (P : Generators G ι) [ProperSpace X] [ProperlyDiscontinuousSMul G X]
-    [CompactSpace (MulAction.orbitRel.Quotient G X)] [Metric.IsGeodesicSpace X] (x₀ : X) :
-    Metric.IsQuasiIsometry fun g : P.WithWordMetric ↦ g.ofWordMetric • x₀ :=
-  P.isQuasiIsometry_smul_const x₀
-
-/-- A subgroup of finite index of a group with a finite generating family is quasi-isometric to
-the group: the inclusion is a quasi-isometry for the word metrics of any finite generating
-families. -/
-theorem Subgroup.isQuasiIsometry_subtype (H : Subgroup G) [H.FiniteIndex] {ι κ : Type*}
-    [Finite ι] [Finite κ] (P : Group.Generators G ι) (Q : Group.Generators H κ) :
-    Metric.IsQuasiIsometry fun h : Q.WithWordMetric ↦
-      Group.Generators.WithWordMetric.toWordMetric P (h.ofWordMetric : G) := by
-  -- `H` acts on `P.WithWordMetric` by left multiplication; the orbit map of `1` is the inclusion.
-  convert Q.isQuasiIsometry_smul_const (1 : P.WithWordMetric) using 2
-  exact congrArg (Group.Generators.WithWordMetric.toWordMetric P) (mul_one _).symm
-
-/-- The quotient of a group by a finite normal subgroup is quasi-isometric to the group: the
-quotient map is a quasi-isometry for the word metrics of any finite generating families.
-
-[C. Löh, *Geometric Group Theory*][loeh2017], Corollary 5.4.7. -/
-theorem QuotientGroup.isQuasiIsometry_mk (N : Subgroup G) [N.Normal] [Finite N] {ι κ : Type*}
-    [Finite ι] [Finite κ] (P : Group.Generators G ι) (Q : Group.Generators (G ⧸ N) κ) :
-    Metric.IsQuasiIsometry fun g : P.WithWordMetric ↦
-      Group.Generators.WithWordMetric.toWordMetric Q (g.ofWordMetric : G ⧸ N) := by
-  -- `G` acts on `Q.WithWordMetric` through the quotient map; the orbit map of `1` is the quotient
-  -- map.
-  let _ : MulAction G Q.WithWordMetric := MulAction.compHom _ (QuotientGroup.mk' N)
-  have : IsIsometricSMul G Q.WithWordMetric :=
-    ⟨fun g ↦ isometry_smul Q.WithWordMetric (g : G ⧸ N)⟩
-  -- The action is metrically proper: `{g | (g • s ∩ s).Nonempty}` is the preimage under the
-  -- quotient map of a finite set, and the fibres of the quotient map are cosets of `N`.
-  have : IsMetricallyProperSMul G Q.WithWordMetric := ⟨fun s hs ↦
-    (IsMetricallyProperSMul.finite_setOf_smul_inter_nonempty (G ⧸ N) s hs).preimage' fun b _ ↦ by
-      obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective b
-      refine (Set.finite_range fun h : N ↦ g * h).subset fun x hx ↦
-        ⟨⟨g⁻¹ * x, QuotientGroup.eq.1 (Set.mem_singleton_iff.1 hx).symm⟩, mul_inv_cancel_left g x⟩⟩
-  -- The action is cobounded, with the set `{1}`, as the quotient map is surjective.
-  have : IsCoboundedSMul G Q.WithWordMetric :=
-    ⟨{1}, Bornology.isBounded_singleton, Set.eq_univ_of_forall fun x ↦ by
-      obtain ⟨g, hg⟩ := QuotientGroup.mk_surjective x.ofWordMetric
-      refine Set.mem_iUnion.2 ⟨g, Set.mem_smul_set.2 ⟨1, rfl, ?_⟩⟩
-      change Group.Generators.WithWordMetric.toWordMetric Q ((g : G ⧸ N) * 1) = x
-      rw [mul_one, hg, Group.Generators.WithWordMetric.toWordMetric_ofWordMetric]⟩
-  convert P.isQuasiIsometry_smul_const (1 : Q.WithWordMetric) using 2
-  exact congrArg (Group.Generators.WithWordMetric.toWordMetric Q) (mul_one _).symm
-
-/-- `ℤⁿ` with the word metric of a finite generating family is quasi-isometric to `ℝⁿ`.
-
-[C. Löh, *Geometric Group Theory*][loeh2017], Example 5.2.8. -/
-theorem Int.quasiIsometric_pi_euclideanSpace {n : ℕ} {ι : Type*} [Finite ι]
-    (P : AddGroup.Generators (Fin n → ℤ) ι) :
-    Metric.QuasiIsometric P.WithWordMetric (EuclideanSpace ℝ (Fin n)) := by
-  -- `ℤⁿ` acts on `ℝⁿ` by translations.
-  let e : (Fin n → ℤ) →+ EuclideanSpace ℝ (Fin n) :=
-    AddMonoidHom.mk' (fun v ↦ WithLp.toLp 2 fun i ↦ (v i : ℝ)) fun v w ↦ by ext; simp
-  let _ : AddAction (Fin n → ℤ) (EuclideanSpace ℝ (Fin n)) := AddAction.compHom _ e
-  have : IsIsometricVAdd (Fin n → ℤ) (EuclideanSpace ℝ (Fin n)) :=
-    ⟨fun v ↦ isometry_vadd (EuclideanSpace ℝ (Fin n)) (e v)⟩
-  -- Metrically proper: if `e v + a = b` with `a, b ∈ s`, the coordinates of `v` are at most
-  -- `diam s` in absolute value.
-  have : IsMetricallyProperVAdd (Fin n → ℤ) (EuclideanSpace ℝ (Fin n)) := by
-    refine ⟨fun s hs ↦ ?_⟩
-    set D := Metric.diam s
-    refine (Set.Finite.pi (t := fun _ ↦ Set.Icc (-⌈D⌉) ⌈D⌉) fun _ ↦ Set.finite_Icc _ _).subset ?_
-    rintro v ⟨_, ⟨a, ha, rfl⟩, hb⟩ i -
-    have hv : |(v i : ℝ)| ≤ D := by
-      have h₁ := Metric.dist_le_diam_of_mem hs hb ha
-      change dist (e v + a) a ≤ D at h₁
-      rw [dist_add_self_left] at h₁
-      simpa [e] using (PiLp.norm_apply_le (e v) i).trans h₁
-    obtain ⟨hv₁, hv₂⟩ := abs_le.1 hv
-    have hD := Int.le_ceil D
-    have h₁ : (-⌈D⌉ : ℝ) ≤ v i := by linarith
-    have h₂ : (v i : ℝ) ≤ ⌈D⌉ := by linarith
-    exact ⟨by exact_mod_cast h₁, by exact_mod_cast h₂⟩
-  -- Cobounded: the translates of the unit cube cover `ℝⁿ`.
-  have : IsCoboundedVAdd (Fin n → ℤ) (EuclideanSpace ℝ (Fin n)) := by
-    refine ⟨WithLp.toLp 2 '' Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) 1,
-      ((isCompact_univ_pi fun _ ↦ isCompact_Icc).image (PiLp.continuous_toLp 2 _)).isBounded,
-      Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨fun i ↦ ⌊x.ofLp i⌋, ?_⟩⟩
-    refine Set.mem_vadd_set.2 ⟨WithLp.toLp 2 fun i ↦ Int.fract (x.ofLp i),
-      ⟨_, fun i _ ↦ ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩, rfl⟩, ?_⟩
-    change e _ + _ = x
-    ext i
-    simp [e, Int.floor_add_fract]
-  exact ⟨_, P.isQuasiIsometry_vadd_const (0 : EuclideanSpace ℝ (Fin n))⟩

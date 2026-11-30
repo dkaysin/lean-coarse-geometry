@@ -6,7 +6,7 @@ Authors: Dmitry Kaysin
 module
 
 public import Coarse.Topology.MetricSpace.CoarseLipschitz
-public import Mathlib.Analysis.Normed.Module.Basic
+public import Coarse.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
@@ -24,8 +24,6 @@ if any two points `x` and `y` are joined by an `r`-chain with at most `L * dist 
   are adjacent.
 * `Metric.IsCoarselyConnectedSpaceWith X r`: `X` is nonempty and any two of its points are joined
   by an `r`-chain.
-* `Metric.IsCoarseGeodesicWith L C p`: the `r`-chain `p` from `x` to `x'` has at most
-  `L * dist x x' + C` steps.
 * `Metric.IsCoarselyGeodesicSpaceWith X r L C`: any two points `x`, `y` of `X` are joined by an
   `r`-chain with at most `L * dist x y + C` steps.
 * `Metric.IsCoarselyConnectedSpace X`, `Metric.IsCoarselyGeodesicSpace X`: the same for some
@@ -33,24 +31,18 @@ if any two points `x` and `y` are joined by an `r`-chain with at most `L * dist 
 
 ## Main statements
 
-* `SimpleGraph.Walk.dist_le_mul_length`: a map from the vertices of a graph into a pseudometric
-  space that moves adjacent vertices by at most `K` moves the endpoints of a walk by at most `K`
-  times its length.
-* `SimpleGraph.Walk.dist_getVert_le_mul`: the same for the vertices at positions `i ≤ j` of a walk,
-  with `j - i` in place of the length.
 * `Metric.exists_ripsGraph_walk_length_le`: a sequence of points whose first `n` steps have length
   at most `r` gives an `r`-chain with at most `n` steps.
 * `Metric.IsCoarselyGeodesicSpaceWith.coarseLipschitzWith`: on an `(r, L, C)`-coarsely geodesic
   space, a map that moves points at distance at most `r` by at most `A` is
   `(A * L, A * C)`-coarse Lipschitz.
-* `NormedSpace.isCoarselyGeodesicSpaceWith`: a real normed space is `(r, r⁻¹, 1)`-coarsely
-  geodesic for every `r > 0`.
 
 ## Implementation notes
 
 An `r`-chain is a walk in `Metric.ripsGraph X r`, and its number of steps is the length of the
 walk. A walk does not repeat a point in consecutive steps; dropping such repetitions only shortens
-a chain.
+a chain. The bounds along a walk are `SimpleGraph.Walk.dist_le_mul_length` and
+`SimpleGraph.Walk.dist_getVert_le_mul`, in `Coarse/Combinatorics/SimpleGraph/Metric.lean`.
 
 ## References
 
@@ -64,29 +56,6 @@ coarsely geodesic, coarsely connected, chain, Rips graph, quasi-geodesic, coarse
 @[expose] public section
 
 open scoped NNReal
-
-/-- If `φ` moves adjacent vertices of `G` by at most `K`, then it moves the endpoints of a walk
-by at most `K` times the length of the walk. -/
-theorem SimpleGraph.Walk.dist_le_mul_length {V X : Type*} [PseudoMetricSpace X]
-    {G : SimpleGraph V} {φ : V → X} {K : ℝ} (hφ : ∀ u v, G.Adj u v → Dist.dist (φ u) (φ v) ≤ K)
-    {u v : V} (p : G.Walk u v) : Dist.dist (φ u) (φ v) ≤ K * p.length := by
-  induction p with
-  | nil => simp
-  | cons h p ih =>
-    grw [dist_triangle _ (φ _), hφ _ _ h, ih]
-    rw [length_cons, Nat.cast_succ]
-    linarith
-
-/-- If `φ` moves adjacent vertices of `G` by at most `K`, then it moves the vertices at positions
-`i ≤ j ≤ p.length` of a walk `p` by at most `K * (j - i)`. -/
-theorem SimpleGraph.Walk.dist_getVert_le_mul {V X : Type*} [PseudoMetricSpace X]
-    {G : SimpleGraph V} {φ : V → X} {K : ℝ} (hφ : ∀ u v, G.Adj u v → Dist.dist (φ u) (φ v) ≤ K)
-    {u v : V} (p : G.Walk u v) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ p.length) :
-    Dist.dist (φ (p.getVert i)) (φ (p.getVert j)) ≤ K * (j - i : ℕ) := by
-  -- Apply `dist_le_mul_length` to the subwalk from position `i` to position `j`.
-  have h := ((p.drop i).take (j - i)).dist_le_mul_length hφ
-  rwa [take_length, drop_length, drop_getVert, Nat.add_sub_cancel' hij,
-    min_eq_left (by omega)] at h
 
 namespace Metric
 
@@ -116,17 +85,32 @@ joined by a chain of points in which consecutive points are at distance at most 
 def IsCoarselyConnectedSpaceWith (X : Type*) [PseudoMetricSpace X] (r : ℝ≥0) : Prop :=
   (ripsGraph X r).Connected
 
-/-- An `r`-chain `p` from `x` to `x'` is an **`(L, C)`-coarse geodesic** if it has at most
-`L * dist x x' + C` steps. The bound is on the total number of steps only: unlike a geodesic or a
-quasi-geodesic, a part of a coarse geodesic need not be one. -/
-structure IsCoarseGeodesicWith {X : Type*} [PseudoMetricSpace X] {r : ℝ≥0} (L C : ℝ≥0)
-    {x x' : X} (p : (ripsGraph X r).Walk x x') : Prop where
-  length_le : (p.length : ℝ) ≤ L * dist x x' + C
-
-/-- A pseudometric space is **`(r, L, C)`-coarsely geodesic** if any two points are joined by an
-`r`-chain that is an `(L, C)`-coarse geodesic. -/
+/-- A pseudometric space is **`(r, L, C)`-coarsely geodesic** if any two points `x` and `x'` are
+joined by an `r`-chain with at most `L * dist x x' + C` steps. The bound is on the total number of
+steps only: unlike a geodesic or a quasi-geodesic, a part of such a chain need not be one. -/
 def IsCoarselyGeodesicSpaceWith (X : Type*) [PseudoMetricSpace X] (r L C : ℝ≥0) : Prop :=
-  ∀ x x' : X, ∃ p : (ripsGraph X r).Walk x x', IsCoarseGeodesicWith L C p
+  ∀ x x' : X, ∃ p : (ripsGraph X r).Walk x x', (p.length : ℝ) ≤ L * dist x x' + C
+
+theorem isCoarselyConnectedSpaceWith_iff {X : Type*} [PseudoMetricSpace X] {r : ℝ≥0} :
+    IsCoarselyConnectedSpaceWith X r ↔ (ripsGraph X r).Connected :=
+  .rfl
+
+/-- In an `r`-coarsely connected space, the Rips graph at scale `r` is connected. -/
+theorem IsCoarselyConnectedSpaceWith.connected {X : Type*} [PseudoMetricSpace X] {r : ℝ≥0}
+    (h : IsCoarselyConnectedSpaceWith X r) : (ripsGraph X r).Connected :=
+  h
+
+theorem isCoarselyGeodesicSpaceWith_iff {X : Type*} [PseudoMetricSpace X] {r L C : ℝ≥0} :
+    IsCoarselyGeodesicSpaceWith X r L C ↔
+      ∀ x x' : X, ∃ p : (ripsGraph X r).Walk x x', (p.length : ℝ) ≤ L * dist x x' + C :=
+  .rfl
+
+/-- In an `(r, L, C)`-coarsely geodesic space, two points `x` and `x'` are joined by an `r`-chain
+with at most `L * dist x x' + C` steps. -/
+theorem IsCoarselyGeodesicSpaceWith.exists_walk {X : Type*} [PseudoMetricSpace X] {r L C : ℝ≥0}
+    (h : IsCoarselyGeodesicSpaceWith X r L C) (x x' : X) :
+    ∃ p : (ripsGraph X r).Walk x x', (p.length : ℝ) ≤ L * dist x x' + C :=
+  h x x'
 
 /-- A pseudometric space is **coarsely connected** if it is `r`-coarsely connected for some
 `r`. -/
@@ -152,7 +136,7 @@ theorem IsCoarselyGeodesicSpaceWith.isCoarselyGeodesicSpace {X : Type*} [PseudoM
 theorem IsCoarselyGeodesicSpaceWith.isCoarselyConnectedSpaceWith {X : Type*} [PseudoMetricSpace X]
     [Nonempty X] {r L C : ℝ≥0} (h : IsCoarselyGeodesicSpaceWith X r L C) :
     IsCoarselyConnectedSpaceWith X r :=
-  .mk fun x y ↦ ⟨(h x y).choose⟩
+  isCoarselyConnectedSpaceWith_iff.2 (.mk fun x y ↦ ⟨(h.exists_walk x y).choose⟩)
 
 /-- A nonempty coarsely geodesic space is coarsely connected. -/
 instance IsCoarselyGeodesicSpace.isCoarselyConnectedSpace {X : Type*} [PseudoMetricSpace X]
@@ -168,45 +152,12 @@ for geodesic spaces. -/
 theorem IsCoarselyGeodesicSpaceWith.coarseLipschitzWith {X Y : Type*} [PseudoMetricSpace X]
     [PseudoMetricSpace Y] {r L C A : ℝ≥0} (hX : IsCoarselyGeodesicSpaceWith X r L C) {f : X → Y}
     (hf : ∀ x y, dist x y ≤ r → dist (f x) (f y) ≤ A) : CoarseLipschitzWith (A * L) (A * C) f := by
-  intro x y
+  refine .of_dist_le fun x y ↦ ?_
   -- Follow a chain from `x` to `y` with at most `L * dist x y + C` steps.
-  obtain ⟨p, ⟨hp⟩⟩ := hX x y
+  obtain ⟨p, hp⟩ := hX.exists_walk x y
   calc dist (f x) (f y) ≤ A * p.length :=
         p.dist_le_mul_length fun u v (h : (ripsGraph X r).Adj u v) ↦ hf u v h.2
     _ ≤ A * (L * dist x y + C) := by gcongr
     _ = A * L * dist x y + A * C := by ring
 
 end Metric
-
-/-- A real normed space is `(r, r⁻¹, 1)`-coarsely geodesic for every `r > 0`. -/
-theorem NormedSpace.isCoarselyGeodesicSpaceWith {E : Type*} [SeminormedAddCommGroup E]
-    [NormedSpace ℝ E] {r : ℝ≥0} (hr : 0 < r) : Metric.IsCoarselyGeodesicSpaceWith E r r⁻¹ 1 := by
-  intro x y
-  -- Cut the segment from `x` to `y` into `m ≥ ‖x - y‖ / r` steps of equal length.
-  set m := max ⌈‖x - y‖ / r⌉₊ 1
-  have hm : (0 : ℝ) < m := Nat.cast_pos.2 (by omega)
-  have hstep (k : ℕ) (_ : k < m) :
-      dist (x + ((k : ℝ) / m) • (y - x)) (x + (((k + 1 : ℕ) : ℝ) / m) • (y - x)) ≤ r := by
-    have hlen : ‖x - y‖ ≤ m * r := by
-      rw [← div_le_iff₀ (by exact_mod_cast hr)]
-      exact (Nat.le_ceil _).trans (by exact_mod_cast le_max_left _ _)
-    rw [dist_add_left, dist_eq_norm, ← sub_smul, norm_smul, Real.norm_eq_abs, norm_sub_rev y x,
-      Nat.cast_succ, ← sub_div, abs_div, abs_of_pos hm, sub_add_cancel_left, abs_neg, abs_one,
-      div_mul_eq_mul_div, one_mul, div_le_iff₀ hm, mul_comm]
-    exact hlen
-  obtain ⟨p, hp⟩ := Metric.exists_ripsGraph_walk_length_le _ m hstep
-  refine ⟨p.copy (by simp) (by simp [hm.ne']), ⟨?_⟩⟩
-  -- The number of steps is `m ≤ ‖x - y‖ / r + 1`.
-  have hm' : (m : ℝ) ≤ ‖x - y‖ / r + 1 := by
-    rcases max_choice ⌈‖x - y‖ / r⌉₊ 1 with h | h <;> rw [show m = _ from h]
-    · exact (Nat.ceil_lt_add_one (by positivity)).le
-    · simp only [Nat.cast_one, le_add_iff_nonneg_left]
-      positivity
-  rw [SimpleGraph.Walk.length_copy, dist_eq_norm, NNReal.coe_one, NNReal.coe_inv,
-    inv_mul_eq_div]
-  exact (Nat.cast_le.2 hp).trans hm'
-
-/-- A real normed space is coarsely geodesic. -/
-instance NormedSpace.isCoarselyGeodesicSpace {E : Type*} [SeminormedAddCommGroup E]
-    [NormedSpace ℝ E] : Metric.IsCoarselyGeodesicSpace E :=
-  (NormedSpace.isCoarselyGeodesicSpaceWith one_pos).isCoarselyGeodesicSpace

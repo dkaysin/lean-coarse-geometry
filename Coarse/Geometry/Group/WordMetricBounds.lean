@@ -5,6 +5,7 @@ Authors: Dmitry Kaysin
 -/
 module
 
+public import Coarse.Geometry.Group.CayleyGraphMetric
 public import Coarse.Geometry.Group.CayleySimpleGraph
 public import Coarse.Geometry.Group.WithWordMetric
 public import Coarse.Topology.Bornology.MetricallyProperSMul
@@ -86,13 +87,10 @@ theorem dist_le_mul_wordLength {X : Type*} [PseudoMetricSpace X] {φ : G → X} 
     · exact hφ g i
     · rw [dist_comm]
       exact hφ h i
-  -- A geodesic word for `g⁻¹ * h` gives a walk in the Cayley graph from `g` to `h`.
-  obtain ⟨l, hl, hlg⟩ := P.exists_isGeodesic (g⁻¹ * h)
-  obtain ⟨p, hp⟩ := P.exists_walk_of_word g l
-  calc dist (φ g) (φ h) = dist (φ g) (φ (g * P.wordProd l)) := by rw [hlg, mul_inv_cancel_left]
-    _ ≤ K * p.length := p.dist_le_mul_length hadj
-    _ ≤ K * l.length := by gcongr
-    _ = K * P.wordLength (g⁻¹ * h) := by rw [← hlg, hl.eq]
+  -- By the chain principle on the connected Cayley graph, whose distance is the word length.
+  calc dist (φ g) (φ h) ≤ K * P.cayleySimpleGraph.dist g h :=
+        (P.connected_cayleySimpleGraph.preconnected g h).dist_le_mul_dist hadj
+    _ = K * P.wordLength (g⁻¹ * h) := by rw [P.dist_cayleySimpleGraph]
 
 /-- If every generator of `P` has word length at most `K` for `Q`, then the word length for `Q` is
 at most `K` times the word length for `P`.
@@ -107,6 +105,19 @@ theorem wordLength_le_mul_wordLength (Q : Generators G κ) {K : ℕ}
     (fun g i ↦ by simpa [WithWordMetric.dist_eq] using hK i) 1 g
   simp only [WithWordMetric.dist_eq, inv_one, one_mul, NNReal.coe_natCast] at hg
   exact_mod_cast hg
+
+/-- Reindexing a generating family along a surjection does not change the word length. -/
+@[simp]
+theorem wordLength_reindex {e : κ → ι} (he : Function.Surjective e) (g : G) :
+    (P.reindex he).wordLength g = P.wordLength g := by
+  -- Each generator of one family is a generator of the other.
+  have h₁ (i : ι) : (P.reindex he).wordLength (P.val i) ≤ 1 := by
+    obtain ⟨j, rfl⟩ := he i
+    simpa using (P.reindex he).wordLength_wordProd_le [(j, true)]
+  have h₂ (j : κ) : P.wordLength ((P.reindex he).val j) ≤ 1 := by
+    simpa using P.wordLength_wordProd_le [(e j, true)]
+  exact le_antisymm (by simpa using P.wordLength_le_mul_wordLength _ h₁ g)
+    (by simpa using (P.reindex he).wordLength_le_mul_wordLength P h₂ g)
 
 /-- For a finite generating family, there are finitely many elements of word length at most
 `n`. -/
@@ -128,10 +139,10 @@ theorem isCoarselyGeodesicSpaceWith :
         WithWordMetric.ofWordMetric_toWordMetric, ← hx]
       exact_mod_cast P.wordLength_wordProd_le [x]⟩
   -- A geodesic word for `x⁻¹ * y` gives a walk in the Cayley graph from `x` to `y`.
-  intro x y
+  refine Metric.isCoarselyGeodesicSpaceWith_iff.2 fun x y ↦ ?_
   obtain ⟨l, hl, hlg⟩ := P.exists_isGeodesic (x.ofWordMetric⁻¹ * y.ofWordMetric)
   obtain ⟨p, hp⟩ := P.exists_walk_of_word x.ofWordMetric l
-  refine ⟨(p.map φ).copy rfl (by simp [φ, hlg]), ⟨?_⟩⟩
+  refine ⟨(p.map φ).copy rfl (by simp [φ, hlg]), ?_⟩
   rw [SimpleGraph.Walk.length_copy, SimpleGraph.Walk.length_map, WithWordMetric.dist_eq, ← hlg,
     hl.eq]
   simpa using hp

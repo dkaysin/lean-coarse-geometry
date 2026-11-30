@@ -81,6 +81,18 @@ class IsCoboundedSMul (G X : Type*) [SMul G X] [Bornology X] : Prop where
   exists_isBounded_iUnion_smul_eq_univ (G X) :
     ∃ s : Set X, Bornology.IsBounded s ∧ ⋃ g : G, g • s = Set.univ
 
+/-- For a cobounded action, every point `x₀` lies in a bounded set `s` such that every point lies
+in a translate of `s`. -/
+@[to_additive /-- For a cobounded additive action, every point `x₀` lies in a bounded set `s` such
+that every point lies in a translate of `s`. -/]
+theorem IsCoboundedSMul.exists_isBounded_forall_mem_smul (G : Type*) {X : Type*} [SMul G X]
+    [Bornology X] [IsCoboundedSMul G X] (x₀ : X) :
+    ∃ s : Set X, Bornology.IsBounded s ∧ x₀ ∈ s ∧ ∀ y, ∃ g : G, y ∈ g • s := by
+  obtain ⟨s, hs, hcov⟩ := exists_isBounded_iUnion_smul_eq_univ G X
+  refine ⟨insert x₀ s, hs.insert x₀, s.mem_insert x₀, fun y ↦ ?_⟩
+  obtain ⟨g, hg⟩ := Set.mem_iUnion.1 (hcov ▸ Set.mem_univ y)
+  exact ⟨g, Set.smul_set_mono (Set.subset_insert x₀ s) hg⟩
+
 /-- A properly discontinuous action on a proper metric space is metrically proper: bounded sets
 have compact closures. -/
 @[to_additive /-- A properly discontinuous additive action on a proper metric space is metrically
@@ -98,12 +110,6 @@ metrically proper. -/]
 instance IsMetricallyProperSMul.subgroup {G X : Type*} [Group G] [MulAction G X] [Bornology X]
     [IsMetricallyProperSMul G X] (H : Subgroup G) : IsMetricallyProperSMul H X :=
   ⟨fun s hs ↦ (finite_setOf_smul_inter_nonempty G s hs).preimage Subtype.val_injective.injOn⟩
-
-/-- The restriction of an isometric action to a subgroup is isometric. -/
-@[to_additive /-- The restriction of an isometric additive action to a subgroup is isometric. -/]
-instance Subgroup.isIsometricSMul {G X : Type*} [Group G] [PseudoEMetricSpace X] [MulAction G X]
-    [IsIsometricSMul G X] (H : Subgroup G) : IsIsometricSMul H X :=
-  ⟨fun h ↦ isometry_smul X (h : G)⟩
 
 /-- An isometric action on a pseudometric space with compact orbit space is cobounded. -/
 @[to_additive /-- An isometric additive action on a pseudometric space with compact orbit space
@@ -134,3 +140,40 @@ instance IsCoboundedSMul.of_finiteIndex {G X : Type*} [Group G] [PseudoMetricSpa
   · rw [hk, mul_inv_rev, inv_inv, mul_smul, Set.smul_mem_smul_set_iff]
     exact hg
   · simp [Subgroup.smul_def]
+
+section CompHom
+
+variable {G H X : Type*} [Group G] [Group H] [SMul G X] [MulAction H X] [Bornology X]
+  {f : G →* H}
+
+omit [Bornology X] in
+private theorem smul_set_eq_map_smul_set (hf : ∀ (g : G) (x : X), g • x = f g • x) (g : G)
+    (s : Set X) : g • s = f g • s := by
+  ext x
+  simp only [Set.mem_smul_set, hf]
+
+/-- If `G` acts through a homomorphism `f : G →* H` with finite kernel, and the action of `H` is
+metrically proper, then so is the action of `G`. -/
+theorem IsMetricallyProperSMul.compHom [IsMetricallyProperSMul H X] [Finite f.ker]
+    (hf : ∀ (g : G) (x : X), g • x = f g • x) : IsMetricallyProperSMul G X := by
+  -- `{g | (g • s ∩ s).Nonempty}` is the preimage under `f` of a finite set, and the fibres of `f`
+  -- are cosets of its kernel.
+  refine ⟨fun s hs ↦ ?_⟩
+  simp only [smul_set_eq_map_smul_set hf]
+  refine (finite_setOf_smul_inter_nonempty H s hs).preimage' fun h _ ↦ ?_
+  rcases (f ⁻¹' {h}).eq_empty_or_nonempty with he | ⟨g, hg⟩
+  · simp [he]
+  refine (Set.finite_range fun k : f.ker ↦ g * k).subset fun x hx ↦
+    ⟨⟨g⁻¹ * x, by simp_all [MonoidHom.mem_ker]⟩, mul_inv_cancel_left g x⟩
+
+/-- If `G` acts through a surjective homomorphism `f : G →* H`, and the action of `H` is cobounded,
+then so is the action of `G`. -/
+theorem IsCoboundedSMul.compHom [IsCoboundedSMul H X] (hsurj : Function.Surjective f)
+    (hf : ∀ (g : G) (x : X), g • x = f g • x) : IsCoboundedSMul G X := by
+  obtain ⟨s, hs, hcov⟩ := exists_isBounded_iUnion_smul_eq_univ H X
+  refine ⟨s, hs, Set.eq_univ_of_forall fun x ↦ ?_⟩
+  obtain ⟨h, hh⟩ := Set.mem_iUnion.1 (hcov ▸ Set.mem_univ x)
+  obtain ⟨g, rfl⟩ := hsurj h
+  exact Set.mem_iUnion.2 ⟨g, smul_set_eq_map_smul_set hf g s ▸ hh⟩
+
+end CompHom

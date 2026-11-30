@@ -19,8 +19,9 @@ the Schreier graph of the group acting on itself by right multiplication.
 \paragraph{Differences from the references.} L\"oh defines the ends of a geodesic space by proper
 rays (Definition 8.2.1) and proves their invariance under quasi-isometries (Proposition 8.2.8). This
 chapter works with graphs: ends are counted through components of complements of finite vertex
-sets, as in Mathlib and in Dru\c{t}u--Kapovich, and invariance is proved for bijections that move
-adjacent vertices a bounded distance, which is what a change of generators gives. For a connected
+sets, as in Mathlib and in Dru\c{t}u--Kapovich, and invariance is proved for quasi-isometries of
+the graph metrics (Chapter~\ref{chap:coarsely-geodesic}) of preconnected locally finite graphs.
+For a connected
 locally finite graph the two notions of ends agree; that comparison is not formalized. The sources
 use right actions and right cosets $H\backslash G$; this chapter uses left actions and left cosets
 $G/H$, as Mathlib does. Inversion $Hg \mapsto g^{-1}H$ identifies the two graphs with the same
@@ -49,7 +50,9 @@ The choice of Schreier graphs, the conventions and the encodings are design deci
 
 \inputleannode{SimpleGraph.numEnds_eq_card_end}
 
-\inputleannode{SimpleGraph.numEnds_eq_of_equiv}
+\inputleannode{SimpleGraph.numEnds_eq_of_isQuasiIsometry}
+
+\inputleannode{Quiver.SchreierGraph.isQuasiIsometry_congr}
 
 \inputleannode{Quiver.SchreierGraph.numEnds_quotient_eq}
 

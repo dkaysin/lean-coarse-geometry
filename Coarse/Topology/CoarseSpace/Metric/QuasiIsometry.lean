@@ -52,7 +52,7 @@ theorem CoarseLipschitzWith.isControlledMap (hf : CoarseLipschitzWith L C f) :
   obtain ⟨r, hr⟩ := Metric.isControlled_iff.1 hs
   refine Metric.isControlled_iff.2 ⟨L * r + C, ?_⟩
   rintro _ ⟨p, hp, rfl⟩
-  calc dist (f p.1) (f p.2) ≤ L * dist p.1 p.2 + C := hf p.1 p.2
+  calc dist (f p.1) (f p.2) ≤ L * dist p.1 p.2 + C := hf.dist_le p.1 p.2
     _ ≤ L * r + C := by gcongr; exact hr p hp
 
 /-- A coarse antilipschitz map is coarsely proper for the metric coarse structures. -/
@@ -61,7 +61,7 @@ theorem CoarseAntilipschitzWith.isCoarselyProperMap (hf : CoarseAntilipschitzWit
   intro s hs
   rw [isCoarselyBounded_iff_isBounded] at hs ⊢
   obtain ⟨r, hr⟩ := Metric.isBounded_iff.1 hs
-  refine Metric.isBounded_iff.2 ⟨L * r + C, fun x hx y hy ↦ (hf x y).trans ?_⟩
+  refine Metric.isBounded_iff.2 ⟨L * r + C, fun x hx y hy ↦ (hf.le_mul_dist x y).trans ?_⟩
   gcongr
   exact hr hx hy
 
