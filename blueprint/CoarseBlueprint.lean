@@ -728,9 +728,7 @@ Blueprint nodes for milestone M6. None is formalized yet.
 Blueprint nodes for `Coarse/Topology/MetricSpace/Hyperbolic.lean` and
 `Coarse/Geometry/Group/Hyperbolic.lean` (copies of open Mathlib pull requests, the first with our
 section on slim triangles), and for `Coarse/Topology/MetricSpace/Geodesic.lean` and
-`Coarse/Topology/MetricSpace/QuasiHyperbolic.lean` and
-`Coarse/Geometry/Group/HyperbolicGenerators.lean` (milestone M7), and the corollary of stability
-in `Coarse/Topology/MetricSpace/QuasiGeodesicStability.lean`.
+`Coarse/Topology/MetricSpace/QuasiHyperbolic.lean` (milestone M7).
 -/
 
 attribute [blueprint "Metric.IsHyperbolicWith"
@@ -765,19 +763,39 @@ attribute [blueprint "Metric.HasSlimTrianglesWith"
     triangle in $X$ is $\delta$-slim. -/)]
   Metric.HasSlimTrianglesWith
 
+attribute [blueprint "Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add"
+  (latexEnv := "lemma")
+  (title := /-- cf.\ Dru\c{t}u--Kapovich Lem.~11.22 -/)
+  (statement := /-- Let $X$ be a geodesic pseudometric space with $\delta$-slim triangles, $S$ a
+    geodesic segment from $x$ to $y$ and $p \in X$. The distance from $p$ to $S$ is at most
+    $(x \cdot y)_p + 2\delta$. -/)
+  (proof := /-- Let $\gamma$ be a geodesic with image $S$. Choose geodesics from $y$ to $p$ and from
+    $p$ to $x$; with $\gamma$ they form a $\delta$-slim triangle. The parameters $t$ for which
+    $\gamma(t)$ is within $\delta$ of the side from $p$ to $x$, respectively from $y$ to $p$, form
+    two closed sets covering the interval of $\gamma$ and containing its left, respectively right,
+    endpoint; since the interval is connected, some $z = \gamma(t)$ is within $\delta$ of a point
+    $a$ of the first side and a point $b$ of the second. Then $d(p, z) \le d(p, a) + \delta = d(p,
+    x) - d(a, x) + \delta \le d(p, x) - d(x, z) + 2\delta$, and likewise $d(p, z) \le d(p, y) - d(y,
+    z) + 2\delta$. Adding, with $d(x, z) + d(z, y) = d(x, y)$, gives $d(p, z) \le (x \cdot y)_p +
+    2\delta$, which bounds the distance from $p$ to $S$. -/)]
+  Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add
+
 attribute [blueprint "Metric.HasSlimTrianglesWith.isHyperbolicWith" (latexEnv := "lemma")
   (title := /-- Slim triangles give the four-point condition, cf.\ Bridson--Haefliger
     Prop.~III.H.1.22 -/)
   (statement := /-- If $X$ has $\delta$-slim triangles and is geodesic, then $X$ satisfies the
     four-point condition with constant $3\delta$. -/)
-  (proof := /-- For a geodesic $\sigma$ from $x$ to $y$: (a) $(x \cdot y)_w \le d(w, p)$ for every
-    $p$ on $\sigma$, by the triangle inequality; (b) some $p$ on $\sigma$ has $d(w, p) \le (x \cdot
-    y)_w + 2\delta$, because by slimness of a triangle $w, x, y$ with side $\sigma$
-    (Definition~\ref{Metric.HasSlimTrianglesWith}) and connectedness of $\sigma$ some $p$ is within
-    $\delta$ of both other sides. Given $w, x, y, z$, take $p$ as in (b) on a side of a triangle $x,
-    y, z$. It is within $\delta$ of a point $q$ on another side, say from $x$ to $z$, and (a) gives
-    $(x \cdot z)_w \le d(w, q) \le (x \cdot y)_w + 3\delta$. -/)
-  (proofUses := ["Metric.HasSlimTrianglesWith", "Metric.IsHyperbolicWith"])]
+  (proof := /-- For a geodesic segment $S$ from $x$ to $y$ and a point $w$: (a) $(x \cdot y)_w \le
+    d(w, p)$ for every $p \in S$, by the triangle inequality; (b) the distance from $w$ to $S$ is
+    at most $(x \cdot y)_w + 2\delta$
+    (Lemma~\ref{Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add}). Given $w, x, y, z$ and
+    $\varepsilon > 0$, choose a geodesic triangle with vertices $x, y, z$ and, by (b), a point $p$
+    on its side from $x$ to $z$ with $d(w, p) \le (x \cdot z)_w + 2\delta + \varepsilon$. It is
+    within $\delta$ of a point $q$ on another side, say from $x$ to $y$, and (a) gives
+    $(x \cdot y)_w \le d(w, q) \le (x \cdot z)_w + 3\delta + \varepsilon$. As $\varepsilon$ is
+    arbitrary, $\min\{(x \cdot y)_w, (y \cdot z)_w\} - 3\delta \le (x \cdot z)_w$. -/)
+  (proofUses := ["Metric.HasSlimTrianglesWith", "Metric.IsHyperbolicWith",
+    "Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add"])]
   Metric.HasSlimTrianglesWith.isHyperbolicWith
 
 attribute [blueprint "Metric.IsHyperbolicWith.hasSlimTrianglesWith" (latexEnv := "lemma")
@@ -852,36 +870,6 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic"
     $c_0(\delta + b_0)$-slim. -/)]
   Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic
 
-attribute [blueprint "Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith"
-  (latexEnv := "corollary")
-  (title := /-- Hyperbolicity and quasi-isometric embeddings, Bridson--Haefliger Thm.~III.H.1.9,
-    L\"oh Cor.~7.2.13 -/)
-  (statement := /-- Let $X$ and $Y$ be geodesic pseudometric spaces and $f \colon X \to Y$ a
-    quasi-isometric embedding. If $Y$ has $\delta$-slim triangles for some $\delta$, then $X$ has
-    $\delta'$-slim triangles for some $\delta'$. -/)
-  (proof := /-- $Y$ is quasi-hyperbolic
-    (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}), $X$ is coarsely
-    geodesic (Lemma~\ref{Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith}), so $X$ is
-    quasi-hyperbolic (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}) and has slim
-    triangles (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith} again). -/)
-  (proofUses := ["Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith",
-    "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic",
-    "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith"])]
-  Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith
-
-attribute [blueprint "Group.Generators.isHyperbolic_iff"
-  (title := /-- Independence of the generating family -/)
-  (statement := /-- For a finite generating family $P$ of $G$, $G$ is hyperbolic if and only if it
-    is $\delta$-hyperbolic for the word metric of $P$ for some $\delta$: whether $G$ is hyperbolic
-    does not depend on the family. -/)
-  (proof := /-- By Theorem~\ref{Group.Generators.isHyperbolic_iff_isQuasiHyperbolic}, $G$ is
-    hyperbolic if and only if the word metric of $P$ is quasi-hyperbolic, and by
-    Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} this holds if and only if that word metric
-    satisfies the four-point condition with some constant. -/)
-  (proofUses := ["Group.Generators.isHyperbolic_iff_isQuasiHyperbolic",
-    "Group.Generators.isQuasiHyperbolic_iff"])]
-  Group.Generators.isHyperbolic_iff
-
 /-! ## Geometric realisation and stability of quasi-geodesics
 
 Blueprint nodes for `Coarse/Topology/MetricSpace/QuasiGeodesicStability.lean` (milestone M8).
@@ -935,46 +923,64 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.exists_hausdorffDist_le"
     gives the bound $R$. Both images are bounded, so the Hausdorff distance is finite. -/)]
   Metric.HasSlimTrianglesWith.exists_hausdorffDist_le
 
-/-! ## Schreier graphs and ends
+/-! ## Quasi-isometry invariance of hyperbolicity
 
-Blueprint nodes for milestone M9. None is formalized yet.
+Blueprint nodes for milestone M9: the corollary of stability in
+`Coarse/Topology/MetricSpace/QuasiGeodesicStability.lean` and
+`Coarse/Geometry/Group/HyperbolicGenerators.lean`.
 -/
 
-/-! ## The Gromov boundary
+attribute [blueprint "Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith"
+  (latexEnv := "corollary")
+  (title := /-- Hyperbolicity and quasi-isometric embeddings, Bridson--Haefliger Thm.~III.H.1.9,
+    L\"oh Cor.~7.2.13 -/)
+  (statement := /-- Let $X$ and $Y$ be geodesic pseudometric spaces and $f \colon X \to Y$ a
+    quasi-isometric embedding. If $Y$ has $\delta$-slim triangles for some $\delta$, then $X$ has
+    $\delta'$-slim triangles for some $\delta'$. -/)
+  (proof := /-- $Y$ is quasi-hyperbolic
+    (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}), $X$ is coarsely
+    geodesic (Lemma~\ref{Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith}), so $X$ is
+    quasi-hyperbolic (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}) and has slim
+    triangles (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith} again). -/)
+  (proofUses := ["Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith",
+    "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic",
+    "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith"])]
+  Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith
+
+attribute [blueprint "Group.Generators.isHyperbolic_iff"
+  (title := /-- Independence of the generating family -/)
+  (statement := /-- For a finite generating family $P$ of $G$, $G$ is hyperbolic if and only if it
+    is $\delta$-hyperbolic for the word metric of $P$ for some $\delta$: whether $G$ is hyperbolic
+    does not depend on the family. -/)
+  (proof := /-- By Theorem~\ref{Group.Generators.isHyperbolic_iff_isQuasiHyperbolic}, $G$ is
+    hyperbolic if and only if the word metric of $P$ is quasi-hyperbolic, and by
+    Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} this holds if and only if that word metric
+    satisfies the four-point condition with some constant. -/)
+  (proofUses := ["Group.Generators.isHyperbolic_iff_isQuasiHyperbolic",
+    "Group.Generators.isQuasiHyperbolic_iff"])]
+  Group.Generators.isHyperbolic_iff
+
+/-! ## Schreier graphs and ends
 
 Blueprint nodes for milestone M10. None is formalized yet.
 -/
 
-/-! ## Quasi-isometry invariance of the Gromov boundary
+/-! ## The Gromov boundary
 
-Blueprint nodes for milestone M11, and the lemma on Gromov products and geodesics in
-`Coarse/Topology/MetricSpace/Hyperbolic.lean`.
+Blueprint nodes for milestone M11. None is formalized yet.
 -/
 
-attribute [blueprint "Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add"
-  (latexEnv := "lemma")
-  (title := /-- cf.\ Dru\c{t}u--Kapovich Lem.~11.22 -/)
-  (statement := /-- Let $X$ be a geodesic pseudometric space with $\delta$-slim triangles, $S$ a
-    geodesic segment from $x$ to $y$ and $p \in X$. The distance from $p$ to $S$ is at most
-    $(x \cdot y)_p + 2\delta$. -/)
-  (proof := /-- Let $\gamma$ be a geodesic with image $S$. Choose geodesics from $y$ to $p$ and from
-    $p$ to $x$; with $\gamma$ they form a $\delta$-slim triangle. The parameters $t$ for which
-    $\gamma(t)$ is within $\delta$ of the side from $p$ to $x$, respectively from $y$ to $p$, form
-    two closed sets covering the interval of $\gamma$ and containing its left, respectively right,
-    endpoint; since the interval is connected, some $z = \gamma(t)$ is within $\delta$ of a point
-    $a$ of the first side and a point $b$ of the second. Then $d(p, z) \le d(p, a) + \delta = d(p,
-    x) - d(a, x) + \delta \le d(p, x) - d(x, z) + 2\delta$, and likewise $d(p, z) \le d(p, y) - d(y,
-    z) + 2\delta$. Adding, with $d(x, z) + d(z, y) = d(x, y)$, gives $d(p, z) \le (x \cdot y)_p +
-    2\delta$, which bounds the distance from $p$ to $S$. This is the step (b) of the proof of
-    Lemma~\ref{Metric.HasSlimTrianglesWith.isHyperbolicWith}. -/)]
-  Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add
-
-/-! ## Houghton groups and permutational wreath products
+/-! ## Quasi-isometry invariance of the Gromov boundary
 
 Blueprint nodes for milestone M12. None is formalized yet.
 -/
 
-/-! ## Derivations of group algebras
+/-! ## Houghton groups and permutational wreath products
 
 Blueprint nodes for milestone M13. None is formalized yet.
+-/
+
+/-! ## Derivations of group algebras
+
+Blueprint nodes for milestone M14. None is formalized yet.
 -/

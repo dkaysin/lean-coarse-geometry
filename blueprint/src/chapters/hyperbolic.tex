@@ -2,7 +2,8 @@
 \label{chap:hyperbolic}
 
 Milestone M7. This chapter collects the definitions of hyperbolicity the project uses and the
-equivalences between them. There are three, one for each class of spaces on which it is meaningful:
+relations between them that need only elementary arguments. There are three definitions, one for
+each class of spaces on which it is meaningful:
 \begin{itemize}
   \item Gromov's \emph{four-point condition}, for every pseudometric space; the definitions of
         hyperbolic spaces and groups below, copies of open Mathlib pull requests, use it;
@@ -17,19 +18,12 @@ does not satisfy the four-point condition). Quasi-hyperbolicity is preserved by 
 embeddings of coarsely geodesic spaces, by an elementary argument
 (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
 
-The equivalences:
-\begin{itemize}
-  \item on geodesic spaces, the four-point condition and slim triangles agree, by elementary
-        arguments (Theorem~\ref{Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith});
-  \item on geodesic spaces, slim triangles and quasi-hyperbolicity agree
-        (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}); this uses the
-        stability of quasi-geodesics (Chapter~\ref{chap:stability});
-  \item on word metrics, the four-point condition and quasi-hyperbolicity agree
-        (Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff}), through the geometric realisation of
-        the Cayley graph (Chapter~\ref{chap:stability}; design decision D28).
-\end{itemize}
-For groups, the last one shows that the definition of hyperbolic groups below agrees with L\"oh's
-(Definition 7.3.1), and that it does not depend on the generating family.
+On geodesic spaces, the four-point condition and slim triangles agree, by elementary arguments
+(Theorem~\ref{Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith}). The other equivalences need
+the stability of quasi-geodesics and are in Chapter~\ref{chap:hyperbolic-invariance}: on geodesic
+spaces, slim triangles and quasi-hyperbolicity agree; on word metrics, the four-point condition
+and quasi-hyperbolicity agree, so that the definition of hyperbolic groups below agrees with
+L\"oh's (Definition 7.3.1) and does not depend on the generating family.
 
 The literature has further definitions, not formalized here: thin triangles and the insize of
 triangles (Bridson--Haefliger, Definition III.H.1.16 and Proposition III.H.1.17), the divergence of
@@ -67,7 +61,11 @@ thin triangles and the
 insize of a triangle (Definition III.H.1.16, Propositions III.H.1.17 and III.H.1.22). The two
 lemmas below go directly between slim triangles and the four-point condition instead
 (design decision D19), so neither thin triangles nor insize is needed, and the constant is
-$3\delta$ in both directions.
+$3\delta$ in both directions. The first of them uses the following comparison of the Gromov
+product $(x \cdot y)_p$ with the distance from $p$ to a geodesic from $x$ to $y$
+(Dru\c{t}u--Kapovich, Lemma 11.22), which Chapter~\ref{chap:boundary-invariance} uses again.
+
+\inputleannode{Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add}
 
 \inputleannode{Metric.HasSlimTrianglesWith.isHyperbolicWith}
 
@@ -103,109 +101,11 @@ $\{2^n \mid n \in \N\} \subseteq \R$.
 
 \inputleannode{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}
 
-\begin{theorem}[Hyperbolicity and quasi-hyperbolicity, L\"oh Thm.~7.2.10]
-  \label{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}
-  \uses{Metric.IsQuasiHyperbolic, Metric.HasSlimTrianglesWith, Metric.IsGeodesic}
-  A geodesic pseudometric space is quasi-hyperbolic if and only if it has $\delta$-slim triangles
-  for some $\delta$.
-\end{theorem}
-\begin{proof}
-  \uses{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le,
-    Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith, Metric.IsQuasiGeodesicWith,
-    Metric.IsGeodesic.isQuasiGeodesicWith}
-  ``Only if'': a geodesic triangle is a $(1, 0)$-quasi-geodesic triangle, so take $\delta$ for $c =
-  1$, $b = 0$. ``If'': a geodesic space is coarsely geodesic
-  (Lemma~\ref{Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith}). Let the triangles be
-  $\delta$-slim, $c, b \ge 0$, and $R$ as in
-  Theorem~\ref{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le}. Given a $(c,
-  b)$-quasi-geodesic triangle, choose geodesics between its vertices; they form a $\delta$-slim
-  geodesic triangle. A point of one quasi-geodesic side is within $R + 1$ of a point of the
-  geodesic side with the same endpoints, which is within $\delta$ of a point of another geodesic
-  side, which is within $R + 1$ of a point of the corresponding quasi-geodesic side. So the
-  quasi-geodesic triangle is $(2R + \delta + 2)$-slim.
-\end{proof}
-
-\inputleannode{Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith}
-
-This is L\"oh's proof. Bridson--Haefliger prove the corollary directly from the stability of
-quasi-geodesics, without quasi-hyperbolicity.
-
 \section*{Hyperbolic groups}
 
 \inputleannode{Group.Generators.IsHyperbolicWith}
 
 L\"oh (Definition 7.3.1) calls a finitely generated group hyperbolic if its Cayley graph for some,
-hence every, finite generating set is quasi-hyperbolic. The Cayley graph with its graph metric is
-the group with its word metric
-(Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}), and the word metric of a generating
-family is that of the set of its elements. ``Hence every'' is elementary for quasi-hyperbolicity
-(Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic} and the change of generators,
-Corollary~\ref{Group.Generators.WithWordMetric.isQuasiIsometry_congr}), but not for the
-four-point condition. The definition above agrees with L\"oh's
-(Theorem~\ref{Group.Generators.isHyperbolic_iff_isQuasiHyperbolic}), through the following
-theorem, which needs the stability of quasi-geodesics.
-
-\begin{theorem}[Four-point condition and quasi-hyperbolicity for word metrics]
-  \label{Group.Generators.isQuasiHyperbolic_iff}
-  \uses{Metric.IsQuasiHyperbolic, Group.Generators.IsHyperbolicWith,
-    Group.Generators.WithWordMetric}
-  Let $P$ be a finite generating family of a group $G$. The word metric of $P$ is quasi-hyperbolic
-  if and only if it satisfies the four-point condition with some constant $\delta$.
-\end{theorem}
-\begin{proof}
-  \uses{SimpleGraph.Realization, SimpleGraph.Realization.dist_vertex,
-    SimpleGraph.Realization.isGeodesicSpace, Group.Generators.dist_cayleySimpleGraph,
-    Metric.isQuasiIsometry_iff_quasiDenseRange, Group.Generators.isCoarselyGeodesicSpaceWith,
-    Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith,
-    Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange,
-    Metric.IsHyperbolicWith.hasSlimTrianglesWith, Metric.HasSlimTrianglesWith.isHyperbolicWith,
-    Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith,
-    Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}
-  The Cayley graph of $P$ is connected, as $P$ generates $G$; write $|P|$ for its geometric
-  realisation (Definition~\ref{SimpleGraph.Realization}) and $\iota \colon (G, d_P) \to |P|$ for the
-  vertex map. By Lemma~\ref{SimpleGraph.Realization.dist_vertex} and
-  Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}, $\iota$ is isometric and every point of
-  $|P|$ is within $\frac12$ of its image, so it is a quasi-isometry
-  (Theorem~\ref{Metric.isQuasiIsometry_iff_quasiDenseRange}); $|P|$ is geodesic
-  (Lemma~\ref{SimpleGraph.Realization.isGeodesicSpace}) and $(G, d_P)$ is coarsely geodesic
-  (Lemma~\ref{Group.Generators.isCoarselyGeodesicSpaceWith}).
-
-  ``If'': by Lemma~\ref{Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange}, $|P|$ satisfies
-  the four-point condition with constant $\delta + 3$, so it has slim triangles
-  (Lemma~\ref{Metric.IsHyperbolicWith.hasSlimTrianglesWith}) and is quasi-hyperbolic
-  (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}); then so is $(G, d_P)$,
-  through $\iota$ (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
-
-  ``Only if'': a quasi-inverse of $\iota$ is a quasi-isometric embedding $|P| \to (G, d_P)$, and
-  $|P|$ is coarsely geodesic, so $|P|$ is quasi-hyperbolic
-  (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}), has slim triangles
-  (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}) and satisfies the
-  four-point condition (Lemma~\ref{Metric.HasSlimTrianglesWith.isHyperbolicWith}). It passes to the
-  isometric image of $(G, d_P)$ with the same constant (restriction to a subspace, in the copied
-  pull request).
-\end{proof}
-
-\begin{theorem}[Hyperbolic groups, cf.\ L\"oh Def.~7.3.1]
-  \label{Group.Generators.isHyperbolic_iff_isQuasiHyperbolic}
-  \uses{Group.Generators.IsHyperbolicWith, Metric.IsQuasiHyperbolic,
-    Group.Generators.WithWordMetric}
-  Let $P$ be a finite generating family of a group $G$. Then $G$ is hyperbolic if and only if the
-  word metric of $P$ is quasi-hyperbolic.
-\end{theorem}
-\begin{proof}
-  \uses{Group.Generators.isQuasiHyperbolic_iff,
-    Group.Generators.WithWordMetric.isQuasiIsometry_congr,
-    Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic,
-    Group.Generators.isCoarselyGeodesicSpaceWith}
-  ``Only if'': some finite generating family $Q$ has a word metric satisfying the four-point
-  condition, which is then quasi-hyperbolic
-  (Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff}). The identity $(G, d_P) \to (G, d_Q)$ is a
-  quasi-isometry (Corollary~\ref{Group.Generators.WithWordMetric.isQuasiIsometry_congr}) and
-  $(G, d_P)$ is coarsely geodesic (Lemma~\ref{Group.Generators.isCoarselyGeodesicSpaceWith}), so
-  $(G, d_P)$ is quasi-hyperbolic (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
-  ``If'': by Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} the word metric of $P$ satisfies
-  the four-point condition. Reindexing $P$ along a bijection from $\{0, \dots, n - 1\}$ to its
-  index set does not change the word metric, so $G$ is hyperbolic.
-\end{proof}
-
-\inputleannode{Group.Generators.isHyperbolic_iff}
+hence every, finite generating set is quasi-hyperbolic.
+Chapter~\ref{chap:hyperbolic-invariance} shows that the two definitions agree, and that the one
+above does not depend on the generating family.

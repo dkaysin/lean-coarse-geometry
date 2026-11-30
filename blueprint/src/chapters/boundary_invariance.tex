@@ -1,7 +1,7 @@
 \chapter{Quasi-isometry invariance of the Gromov boundary}
 \label{chap:boundary-invariance}
 
-Milestone M11. A quasi-isometric embedding of geodesic hyperbolic spaces induces a uniform embedding
+Milestone M12. A quasi-isometric embedding of geodesic hyperbolic spaces induces a uniform embedding
 of their Gromov boundaries (Chapter~\ref{chap:gromov-boundary}), and a quasi-isometry a uniform
 equivalence (Bridson--Haefliger, Theorem III.H.3.9; Dru\c{t}u--Kapovich, Theorem 11.108;
 L\"oh, Proposition 8.3.3). Isometric maps with quasi-dense range induce uniform equivalences without
@@ -55,9 +55,10 @@ proposal and are not implemented until it is decided.
 \section*{Gromov products and geodesics}
 
 In any geodesic space, $(x \cdot y)_p \le d(p, q)$ for every point $q$ of a geodesic from $x$ to
-$y$, by the triangle inequality. With slim triangles there is a converse:
-
-\inputleannode{Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add}
+$y$, by the triangle inequality. With slim triangles there is a converse,
+Lemma~\ref{Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add} of
+Chapter~\ref{chap:hyperbolic}: the distance from $p$ to such a geodesic is at most
+$(x \cdot y)_p + 2\delta$.
 
 \begin{lemma}[Quasi-isometric embeddings and Gromov products]
   \label{Metric.IsQuasiIsometricEmbedding.exists_gromovProduct_le}
