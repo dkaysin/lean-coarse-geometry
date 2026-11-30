@@ -842,15 +842,28 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.isHyperbolicWith" (latexEnv :=
   (proof := /-- For a geodesic segment $S$ from $x$ to $y$ and a point $w$: (a) $(x \cdot y)_w \le
     d(w, p)$ for every $p \in S$, by the triangle inequality; (b) the distance from $w$ to $S$ is
     at most $(x \cdot y)_w + 2\delta$
-    (Lemma~\ref{Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add}). Given $w, x, y, z$ and
-    $\varepsilon > 0$, choose a geodesic triangle with vertices $x, y, z$ and, by (b), a point $p$
-    on its side from $x$ to $z$ with $d(w, p) \le (x \cdot z)_w + 2\delta + \varepsilon$. It is
-    within $\delta$ of a point $q$ on another side, say from $x$ to $y$, and (a) gives
-    $(x \cdot y)_w \le d(w, q) \le (x \cdot z)_w + 3\delta + \varepsilon$. As $\varepsilon$ is
-    arbitrary, $\min\{(x \cdot y)_w, (y \cdot z)_w\} - 3\delta \le (x \cdot z)_w$. -/)
-  (proofUses := ["Metric.HasSlimTrianglesWith", "Metric.IsHyperbolicWith",
-    "Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add"])]
+    (Lemma~\ref{Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add}). Given $w, x, y, z$,
+    choose a geodesic triangle with vertices $x, y, z$ and a point $p$ of its side from $x$ to $z$
+    nearest to $w$, which exists as the side is compact; by (b), $d(w, p) \le (x \cdot z)_w +
+    2\delta$. It is within $\delta$ of a point $q$ on another side, say from $x$ to $y$, and (a)
+    gives $(x \cdot y)_w \le d(w, q) \le (x \cdot z)_w + 3\delta$. So
+    $\min\{(x \cdot y)_w, (y \cdot z)_w\} - 3\delta \le (x \cdot z)_w$. -/)]
   Metric.HasSlimTrianglesWith.isHyperbolicWith
+
+attribute [blueprint "Metric.IsHyperbolicWith.exists_dist_le_gromovProduct_add"
+  (latexEnv := "lemma") (notReady := true)
+  (title := /-- Gromov products and geodesics under the four-point condition -/)
+  (statement := /-- Let $X$ satisfy the four-point condition with constant $\delta$, let $S$ be a
+    geodesic segment from $x$ to $y$ and $p \in X$. Some point $q$ of $S$ has
+    $d(p, q) \le (x \cdot y)_p + 2\delta$. -/)
+  (proof := /-- Let $q$ be the point of $S$ with $d(x, q) = (p \cdot y)_x$; then
+    $d(q, y) = (p \cdot x)_y$, as the two Gromov products add up to $d(x, y)$. Since $q$ lies
+    between $x$ and $y$, $(y \cdot q)_x = d(x, q)$ and $(x \cdot q)_y = d(y, q)$. The four-point
+    condition at $x$ for $p, y, q$ gives $(p \cdot y)_x - \delta \le (p \cdot q)_x$, and at $y$
+    for $p, x, q$ it gives $(p \cdot x)_y - \delta \le (p \cdot q)_y$. Adding the two,
+    $d(x, y) - 2\delta \le \frac12\bigl(d(x, p) + d(y, p) + d(x, y)\bigr) - d(p, q)$, which is
+    the claim. -/)]
+  Metric.IsHyperbolicWith.exists_dist_le_gromovProduct_add
 
 attribute [blueprint "Metric.IsHyperbolicWith.hasSlimTrianglesWith" (latexEnv := "lemma")
   (title := /-- The four-point condition gives slim triangles, cf.\ Bridson--Haefliger
@@ -858,11 +871,11 @@ attribute [blueprint "Metric.IsHyperbolicWith.hasSlimTrianglesWith" (latexEnv :=
   (statement := /-- If $X$ satisfies the four-point condition with constant $\delta$, then it has
     $3\delta$-slim triangles. -/)
   (proof := /-- Let $p$ lie on the side from $x$ to $y$ of a triangle $x, y, z$. As $(x \cdot y)_p =
-    0$, the four-point condition at $p$ gives, say, $(x \cdot z)_p \le \delta$. On the side from $x$
-    to $z$, the intermediate value theorem gives $q$ with $(x \cdot q)_p = (q \cdot z)_p$. Their sum
-    is $d(p, q) + (x \cdot z)_p$, and the four-point condition at $p$ bounds each by $(x \cdot z)_p
-    + \delta$, so $d(p, q) \le (x \cdot z)_p + 2\delta \le 3\delta$. -/)
-  (proofUses := ["Metric.HasSlimTrianglesWith", "Metric.IsHyperbolicWith"])]
+    0$, the four-point condition at $p$ gives $(x \cdot z)_p \le \delta$ or
+    $(z \cdot y)_p \le \delta$. In the first case
+    Lemma~\ref{Metric.IsHyperbolicWith.exists_dist_le_gromovProduct_add} gives a point $q$ of the
+    side from $z$ to $x$ with $d(p, q) \le (x \cdot z)_p + 2\delta \le 3\delta$; in the second,
+    a point of the side from $y$ to $z$. -/)]
   Metric.IsHyperbolicWith.hasSlimTrianglesWith
 
 attribute [blueprint "Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith"
@@ -872,9 +885,7 @@ attribute [blueprint "Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith"
   (proof := /-- ``If'' is Lemma~\ref{Metric.HasSlimTrianglesWith.isHyperbolicWith}, ``only if'' is
     Lemma~\ref{Metric.IsHyperbolicWith.hasSlimTrianglesWith}. L\"oh leaves the theorem as an
     exercise and suggests going through thin triangles (Exercise 7.E.9); Bridson--Haefliger go
-    through the insize. -/)
-  (proofUses := ["Metric.HasSlimTrianglesWith.isHyperbolicWith",
-    "Metric.IsHyperbolicWith.hasSlimTrianglesWith"])]
+    through the insize. -/)]
   Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith
 
 attribute [blueprint "Metric.HasSlimQuasiGeodesicTrianglesWith"
