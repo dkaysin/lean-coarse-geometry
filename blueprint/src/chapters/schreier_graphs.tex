@@ -7,12 +7,14 @@ their underlying simple graphs. The number of ends of a graph is the supremum, o
 of vertices, of the number of infinite components of the complement of $K$, as for spaces in
 Dru\c{t}u--Kapovich (Definition 9.3); for a connected locally finite graph it is the number of
 Mathlib's ends. The number of ends of the Schreier graph of the cosets $G/H$ does not depend on the
-finite generating family (Geoghegan, \S13.5). The conjugacy diagram of an element $u$, the Schreier
-graph of the conjugation action on the class of $u$, is the Schreier graph of the cosets of the
-centraliser of $u$ (Naianzin--Arutyunov, Proposition 1.4). Functions on the vertices that change
-across finitely many edges, modulo finitely supported functions, form a space whose dimension is
-the number of ends (Geoghegan, Proposition 13.4.11). The Cayley graph of Chapter~\ref{chap:word-metric} is the
-Schreier graph of the group acting on itself by right multiplication.
+finite generating family (Geoghegan, \S13.5). The orbit diagram of a point $u$, the Schreier
+graph of an action on the orbit of $u$, is the Schreier graph of the cosets of the stabiliser of
+$u$. The conjugacy diagram of an element $u$ is the orbit diagram of the conjugation action, and
+so the Schreier graph of the cosets of the centraliser of $u$ (Naianzin--Arutyunov,
+Proposition 1.4). Functions on the vertices that change across finitely many edges, modulo
+finitely supported functions, form a space whose dimension is the number of ends (Geoghegan,
+Proposition 13.4.11). The Cayley graph of Chapter~\ref{chap:word-metric} is the Schreier graph
+of the group acting on itself by right multiplication.
 
 \paragraph{Differences from the references.} L\"oh defines the ends of a geodesic space by proper
 rays (Definition 8.2.1) and proves their invariance under quasi-isometries (Proposition 8.2.8). This
@@ -30,6 +32,10 @@ The choice of Schreier graphs, the conventions and the encodings are design deci
 \section*{Schreier graphs}
 
 \inputleannode{Quiver.SchreierGraph.toSimpleGraph}
+
+\inputleannode{Quiver.SchreierGraph.OrbitDiagram}
+
+\inputleannode{Quiver.SchreierGraph.orbitDiagramIso}
 
 \inputleannode{Quiver.SchreierGraph.ConjDiagram}
 

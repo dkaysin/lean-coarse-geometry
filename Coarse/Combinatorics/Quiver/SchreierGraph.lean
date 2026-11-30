@@ -16,16 +16,21 @@ public import Mathlib.GroupTheory.GroupAction.Quotient
 
 The simple graph underlying a Schreier graph forgets labels, orientation, multiple arrows and
 loops. It is locally finite for finitely many generators, and connected for a transitive action
-and a generating family. The conjugacy diagram of an element `u` of a group is the Schreier graph
-of the conjugation action on the conjugacy class of `u`; it is isomorphic to the Schreier graph of
-the cosets of the centraliser of `u`. The Cayley graph `SimpleGraph.mulCayley` is the Schreier
-graph of the group acting on itself by right multiplication. The number of ends of the Schreier
-graph of a coset space does not depend on the finite generating family.
+and a generating family. The orbit diagram of a point `u` is the Schreier graph of the action on
+the orbit of `u`; it is isomorphic to the Schreier graph of the cosets of the stabiliser of `u`.
+The conjugacy diagram of an element `u` of a group is the orbit diagram of the conjugation
+action, and the stabiliser is the centraliser of `u`. The Cayley graph `SimpleGraph.mulCayley`
+is the Schreier graph of the group acting on itself by right multiplication. The number of ends
+of the Schreier graph of a coset space does not depend on the finite generating family.
 
 ## Main definitions
 
 * `Quiver.SchreierGraph.toSimpleGraph ι`: the simple graph underlying the Schreier graph of `ι`.
-* `Quiver.SchreierGraph.ConjDiagram ι u`: the conjugacy diagram of `u`.
+* `Quiver.SchreierGraph.OrbitDiagram ι u`: the Schreier graph of the action on the orbit of `u`.
+* `Quiver.SchreierGraph.orbitDiagramIso ι u`: the orbit diagram of `u` is the Schreier graph of
+  the cosets of the stabiliser of `u`.
+* `Quiver.SchreierGraph.ConjDiagram ι u`: the conjugacy diagram of `u`, the orbit diagram of the
+  conjugation action.
 * `Quiver.SchreierGraph.conjDiagramIso ι u`: the conjugacy diagram of `u` is the Schreier graph of
   the cosets of the centraliser of `u`.
 * `Quiver.SchreierGraph.mulCayleyIso ι`: the Cayley graph of `Set.range ι` is the Schreier graph
@@ -86,34 +91,49 @@ theorem connected_toSimpleGraph [MulAction.IsPretransitive M V] [Nonempty V]
     (hι : Subgroup.closure (Set.range ι) = ⊤) : (toSimpleGraph (V := V) ι).Connected := by
   sorry
 
+/-- The **orbit diagram** of `u`: the Schreier graph of `ι` acting on the orbit of `u`, an arrow
+labelled `s` joining `b` to `ι s • b`. -/
+abbrev OrbitDiagram (u : V) :=
+  SchreierGraph (MulAction.orbit M u) ι
+
+/-- The orbit diagram of `u` is the Schreier graph of the cosets of the stabiliser of `u`:
+`g • u ↦ g * stabilizer M u`. -/
+noncomputable def orbitDiagramIso (u : V) :
+    toSimpleGraph (V := MulAction.orbit M u) ι ≃g
+      toSimpleGraph (V := M ⧸ MulAction.stabilizer M u) ι where
+  toEquiv := (SchreierGraph.equiv _ _).symm.trans <|
+    (MulAction.orbitEquivQuotientStabilizer M u).trans (SchreierGraph.equiv _ _)
+  map_rel_iff' := sorry
+
 end Basic
 
 section Conj
 
 variable {G S : Type*} [Group G] (ι : S → G)
 
-/-- The **conjugacy diagram** of `u`: the Schreier graph of the conjugation action on the
-conjugacy class of `u`, an arrow labelled `s` joining `x` to `ι s * x * (ι s)⁻¹`.
+/-- The **conjugacy diagram** of `u`: the orbit diagram of `u` for the conjugation action, an
+arrow labelled `s` joining `x` to `ι s * x * (ι s)⁻¹`.
 
 [A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
 Definition 1.1, in left conventions. -/
 abbrev ConjDiagram (u : G) :=
-  SchreierGraph (MulAction.orbit (ConjAct G) u) (ConjAct.toConjAct ∘ ι)
+  OrbitDiagram (ConjAct.toConjAct ∘ ι) u
 
 /-- The conjugacy diagram of `u` is the Schreier graph of the cosets of the centraliser of `u`:
-`g * u * g⁻¹ ↦ g * centralizer {u}`.
+`g * u * g⁻¹ ↦ g * centralizer {u}`. This is `orbitDiagramIso` for the conjugation action, whose
+stabiliser of `u` is the centraliser of `u`.
 
 [A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
 Proposition 1.4, in left conventions. -/
 noncomputable def conjDiagramIso (u : G) :
     toSimpleGraph (V := MulAction.orbit (ConjAct G) u) (ConjAct.toConjAct ∘ ι) ≃g
-      toSimpleGraph (V := G ⧸ Subgroup.centralizer {u}) ι where
-  toEquiv := (SchreierGraph.equiv _ _).symm.trans <|
-    (MulAction.orbitEquivQuotientStabilizer (ConjAct G) u).trans <|
-      (Subgroup.quotientEquivOfEq (ConjAct.stabilizer_eq_centralizer u)).trans <|
-        -- `ConjAct G` is `G`, with the same group structure.
-        (Equiv.refl (G ⧸ Subgroup.centralizer {u})).trans (SchreierGraph.equiv _ _)
-  map_rel_iff' := sorry
+      toSimpleGraph (V := G ⧸ Subgroup.centralizer {u}) ι :=
+  (orbitDiagramIso _ u).trans
+    { toEquiv := (SchreierGraph.equiv _ _).symm.trans <|
+        (Subgroup.quotientEquivOfEq (ConjAct.stabilizer_eq_centralizer u)).trans <|
+          -- `ConjAct G` is `G`, with the same group structure.
+          (Equiv.refl (G ⧸ Subgroup.centralizer {u})).trans (SchreierGraph.equiv _ _)
+      map_rel_iff' := sorry }
 
 /-- The Cayley graph of `Set.range ι`, with right multiplication, is the simple graph of the
 Schreier graph of `ι` acting on `G` by right multiplication, a left action of `Gᵐᵒᵖ`. -/
