@@ -860,10 +860,28 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.exists_hausdorffDist_le"
 
 /-! ## Quasi-isometry invariance of hyperbolicity
 
-Blueprint nodes for milestone M9: the corollary of stability in
+Blueprint nodes for milestone M9: the consequences of stability in
 `Coarse/Topology/MetricSpace/QuasiGeodesicStability.lean` and
 `Coarse/Geometry/Group/HyperbolicGenerators.lean`.
 -/
+
+attribute [blueprint "Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith"
+  (title := /-- Hyperbolicity and quasi-hyperbolicity, L\"oh Thm.~7.2.10 -/)
+  (statement := /-- A geodesic pseudometric space is quasi-hyperbolic if and only if it has
+    $\delta$-slim triangles for some $\delta$. -/)
+  (proof := /-- ``Only if'': a geodesic triangle is a $(1, 0)$-quasi-geodesic triangle, so take
+    $\delta$ for $c = 1$, $b = 0$. ``If'': a geodesic space is coarsely geodesic
+    (Lemma~\ref{Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith}). Let the triangles be
+    $\delta$-slim, $c, b \ge 0$, and $R$ as in
+    Theorem~\ref{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le}. Given a $(c,
+    b)$-quasi-geodesic triangle, choose geodesics between its vertices; they form a $\delta$-slim
+    geodesic triangle. A point of one quasi-geodesic side is within $R + 1$ of a point of the
+    geodesic side with the same endpoints, which is within $\delta$ of a point of another geodesic
+    side, which is within $R + 1$ of a point of the corresponding quasi-geodesic side. So the
+    quasi-geodesic triangle is $(2R + \delta + 2)$-slim. The Hausdorff distance gives these points
+    because both sides are nonempty and bounded: a geodesic segment is compact, and a $(c,
+    b)$-quasi-geodesic on $[t, t']$ stays within $c(t' - t) + b$ of its start. -/)]
+  Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith
 
 attribute [blueprint "Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith"
   (latexEnv := "corollary")
@@ -876,10 +894,7 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWi
     (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}), $X$ is coarsely
     geodesic (Lemma~\ref{Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith}), so $X$ is
     quasi-hyperbolic (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}) and has slim
-    triangles (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith} again). -/)
-  (proofUses := ["Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith",
-    "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic",
-    "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith"])]
+    triangles (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith} again). -/)]
   Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith
 
 attribute [blueprint "Group.Generators.isHyperbolic_iff"

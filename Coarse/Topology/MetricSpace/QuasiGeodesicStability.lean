@@ -6,7 +6,7 @@ Authors: Dmitry Kaysin
 module
 
 public import Coarse.Topology.MetricSpace.Hyperbolic
-public import Coarse.Topology.MetricSpace.QuasiGeodesic
+public import Coarse.Topology.MetricSpace.QuasiHyperbolic
 public import Mathlib.Data.Nat.Log
 
 /-!
@@ -15,11 +15,14 @@ public import Mathlib.Data.Nat.Log
 In a geodesic space with `δ`-slim triangles, a `(c, b)`-quasi-geodesic stays within a bounded
 distance of any geodesic segment with the same endpoints, and conversely: the Hausdorff distance
 between its image and the segment is bounded by a constant that depends only on the space, `c` and
-`b`. Hence having slim triangles passes back along quasi-isometric embeddings of geodesic spaces.
+`b`. Hence a geodesic space with slim triangles is quasi-hyperbolic, and having slim triangles
+passes back along quasi-isometric embeddings of geodesic spaces.
 
 ## Main statements
 
 * `Metric.HasSlimTrianglesWith.exists_hausdorffDist_le`: stability of quasi-geodesics.
+* `Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith`: a geodesic space is quasi-hyperbolic
+  if and only if it has `δ`-slim triangles for some `δ`.
 * `Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith`: a geodesic space with a
   quasi-isometric embedding into a geodesic space with slim triangles has slim triangles.
 
@@ -39,12 +42,12 @@ quasi-geodesic.
 
 * [M. Bridson, A. Haefliger, *Metric Spaces of Non-Positive Curvature*][bridson1999],
   Theorems III.H.1.7 and III.H.1.9
-* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Theorem 7.2.11 and
+* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Theorems 7.2.10 and 7.2.11,
   Corollary 7.2.13
 
 ## Tags
 
-stability of quasi-geodesics, Morse lemma, slim triangles, hyperbolic space
+stability of quasi-geodesics, Morse lemma, slim triangles, hyperbolic space, quasi-hyperbolic space
 -/
 
 @[expose] public section
@@ -408,6 +411,55 @@ theorem HasSlimTrianglesWith.exists_hausdorffDist_le [IsGeodesicSpace X]
   rw [dist_comm (γ a₁) (γ' σ)] at h5
   linarith
 
+/-- A geodesic space is quasi-hyperbolic if and only if it has `δ`-slim triangles for some `δ`.
+
+[C. Löh, *Geometric Group Theory*][loeh2017], Theorem 7.2.10. -/
+theorem isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith [IsGeodesicSpace X] :
+    IsQuasiHyperbolic X ↔ ∃ δ, HasSlimTrianglesWith X δ := by
+  refine ⟨fun h ↦ ?_, fun ⟨δ, h⟩ ↦ { exists_hasSlimQuasiGeodesicTrianglesWith := fun c b ↦ ?_ }⟩
+  · -- A geodesic triangle is a `(1, 0)`-quasi-geodesic triangle.
+    obtain ⟨δ, hδ⟩ := h.exists_hasSlimQuasiGeodesicTrianglesWith 1 0
+    have hseg {s : Set X} {x y : X} (hs : IsGeodesicSegment s x y) :
+        IsQuasiGeodesicSegmentWith 1 0 s x y :=
+      let ⟨γ, t, t', hγ, hs⟩ := hs
+      ⟨γ, t, t', hγ.isQuasiGeodesicWith, hs⟩
+    exact ⟨δ, fun x y z s₁ s₂ s₃ h₁ h₂ h₃ ↦ hδ (hseg h₁) (hseg h₂) (hseg h₃)⟩
+  -- A quasi-geodesic side is within Hausdorff distance `R` of a geodesic side with the same
+  -- endpoints, and the two sets are bounded.
+  obtain ⟨R, hR⟩ := h.exists_hausdorffDist_le c b
+  have hnear ⦃s g : Set X⦄ ⦃x y : X⦄ (hs : IsQuasiGeodesicSegmentWith c b s x y)
+      (hg : IsGeodesicSegment g x y) :
+      hausdorffDist s g < R + 1 ∧ hausdorffEDist s g ≠ ⊤ := by
+    obtain ⟨γ, t, t', hγ, rfl⟩ := hs
+    refine ⟨(hR hγ hg).trans_lt (lt_add_one R), hausdorffEDist_ne_top_of_nonempty_of_bounded
+      ⟨x, t, Set.left_mem_Icc.2 hγ.le, hγ.apply_left⟩ ⟨x, hg.left_mem⟩
+      ((isBounded_closedBall (x := x) (r := c * (t' - t) + b)).subset ?_)
+      hg.isCompact.isBounded⟩
+    rintro _ ⟨σ, hσ, rfl⟩
+    have h1 := hγ.dist_le σ hσ t (Set.left_mem_Icc.2 hγ.le)
+    rw [hγ.apply_left, abs_of_nonneg (sub_nonneg.2 hσ.1)] at h1
+    rw [mem_closedBall]
+    exact h1.trans (by gcongr; exact hσ.2)
+  -- A point of the first quasi-geodesic side is near the geodesic side with the same endpoints,
+  -- which is `δ`-slim, and a point of another geodesic side is near a quasi-geodesic side.
+  refine ⟨2 * (R + 1) + δ, fun x y z s₁ s₂ s₃ h₁ h₂ h₃ p hp ↦ ?_⟩
+  obtain ⟨g₁, hg₁⟩ := IsGeodesicSpace.exists_isGeodesicSegment x y
+  obtain ⟨g₂, hg₂⟩ := IsGeodesicSpace.exists_isGeodesicSegment y z
+  obtain ⟨g₃, hg₃⟩ := IsGeodesicSpace.exists_isGeodesicSegment z x
+  obtain ⟨q₁, hq₁, hpq₁⟩ :=
+    exists_dist_lt_of_hausdorffDist_lt hp (hnear h₁ hg₁).1 (hnear h₁ hg₁).2
+  obtain ⟨q₂, hq₂, hq₁₂⟩ := h hg₁ hg₂ hg₃ q₁ hq₁
+  obtain ⟨q, hq, hq₂q⟩ : ∃ q ∈ s₂ ∪ s₃, dist q q₂ < R + 1 := by
+    rcases hq₂ with hq₂ | hq₂
+    · obtain ⟨q, hq, hd⟩ :=
+        exists_dist_lt_of_hausdorffDist_lt' hq₂ (hnear h₂ hg₂).1 (hnear h₂ hg₂).2
+      exact ⟨q, Or.inl hq, hd⟩
+    · obtain ⟨q, hq, hd⟩ :=
+        exists_dist_lt_of_hausdorffDist_lt' hq₂ (hnear h₃ hg₃).1 (hnear h₃ hg₃).2
+      exact ⟨q, Or.inr hq, hd⟩
+  refine ⟨q, hq, ?_⟩
+  linarith [dist_triangle4 p q₁ q₂ q, dist_comm q q₂]
+
 /-- A geodesic space with a quasi-isometric embedding into a geodesic space with `δ`-slim triangles
 has `δ'`-slim triangles for some `δ'`.
 
@@ -415,7 +467,8 @@ has `δ'`-slim triangles for some `δ'`.
 Theorem III.H.1.9; [C. Löh, *Geometric Group Theory*][loeh2017], Corollary 7.2.13. -/
 theorem IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith {f : X → Y}
     (hf : IsQuasiIsometricEmbedding f) [IsGeodesicSpace X] [IsGeodesicSpace Y]
-    (h : HasSlimTrianglesWith Y δ) : ∃ δ', HasSlimTrianglesWith X δ' := by
-  sorry
+    (h : HasSlimTrianglesWith Y δ) : ∃ δ', HasSlimTrianglesWith X δ' :=
+  have : IsQuasiHyperbolic Y := isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith.2 ⟨δ, h⟩
+  isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith.1 hf.isQuasiHyperbolic
 
 end Metric
