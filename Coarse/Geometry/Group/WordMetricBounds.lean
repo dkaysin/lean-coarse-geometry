@@ -31,8 +31,8 @@ the group on itself.
 * `Group.Generators.isCoarselyGeodesicSpaceWith`: a group with the word metric is
   `(1, 1, 0)`-coarsely geodesic.
 * `Group.Generators.WithWordMetric.isMetricallyProperSMul`,
-  `Group.Generators.WithWordMetric.isCoboundedSMul`: for a finite generating family, `G` acts on
-  itself with the word metric metrically properly and coboundedly.
+  `Group.Generators.WithWordMetric.isCoboundedSMul`: `G` acts on itself with the word metric
+  metrically properly, for a finite generating family, and coboundedly.
 * `Group.Generators.WithWordMetric.exists_lipschitzWith_congr`: for a finite generating family
   `P`, the identity of the group is Lipschitz from the word metric of `P` to any other word metric.
 * `Group.Generators.WithWordMetric.isQuasiIsometry_congr`: for two finite generating families,

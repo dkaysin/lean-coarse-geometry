@@ -103,6 +103,7 @@ theorem IsQuasiIsometricEmbeddingWith.mono (hf : IsQuasiIsometricEmbeddingWith c
 
 /-- A map `f` between pseudometric spaces is a **quasi-isometric embedding** if it is a
 `(c, b)`-quasi-isometric embedding for some constants `c` and `b`.
+
 [C. Löh, *Geometric Group Theory*][loeh2017], Definition 5.1.6. -/
 def IsQuasiIsometricEmbedding (f : α → β) : Prop :=
   ∃ c b, IsQuasiIsometricEmbeddingWith c b f

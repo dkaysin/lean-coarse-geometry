@@ -72,6 +72,8 @@ theorem coarseAntilipschitzWith_iff_inv_mul_sub_le (hL : L ≠ 0) :
 
 namespace CoarseAntilipschitzWith
 
+/-- An `(L, C)`-coarse antilipschitz map is `(L', C')`-coarse antilipschitz for `L ≤ L'` and
+`C ≤ C'`. -/
 theorem mono (hf : CoarseAntilipschitzWith L C f) (hL : L ≤ L') (hC : C ≤ C') :
     CoarseAntilipschitzWith L' C' f := fun x y ↦ by
   grw [hf x y, hL, hC]

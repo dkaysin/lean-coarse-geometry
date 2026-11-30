@@ -14,8 +14,7 @@ public import Coarse.Topology.MetricSpace.QuasiGeodesic
 In a geodesic space with `δ`-slim triangles, a `(c, b)`-quasi-geodesic stays within a bounded
 distance of any geodesic segment with the same endpoints, and conversely: the Hausdorff distance
 between its image and the segment is bounded by a constant that depends only on the space, `c` and
-`b`. Hence having
-slim triangles passes back along quasi-isometric embeddings of geodesic spaces.
+`b`. Hence having slim triangles passes back along quasi-isometric embeddings of geodesic spaces.
 
 ## Main statements
 

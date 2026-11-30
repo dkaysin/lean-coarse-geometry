@@ -58,8 +58,7 @@ theorem _root_.LipschitzWith.coarseLipschitzWith (hf : LipschitzWith L f) :
 
 namespace CoarseLipschitzWith
 
-/-- (L, C)-coarse Lipschitz map is also (L', C')-coarse Lipschitz
-for L ≤ L' and C ≤ C'. -/
+/-- An `(L, C)`-coarse Lipschitz map is `(L', C')`-coarse Lipschitz for `L ≤ L'` and `C ≤ C'`. -/
 theorem mono (hf : CoarseLipschitzWith L C f) (hL : L ≤ L') (hC : C ≤ C') :
     CoarseLipschitzWith L' C' f := fun x y ↦ by
   grw [hf x y, hL, hC]

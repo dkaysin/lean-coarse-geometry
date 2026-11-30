@@ -17,7 +17,7 @@ up to finite distance.
 
 ## Main definitions
 
-* `Metric.HasFiniteDist f g`: there is a constant `C` with `dist (f x) (g x) ≤ c` for all `x`.
+* `Metric.HasFiniteDist f g`: there is a constant `c` with `dist (f x) (g x) ≤ c` for all `x`.
 
 ## Main statements
 
@@ -63,21 +63,21 @@ protected theorem rfl : HasFiniteDist f f :=
 
 @[symm]
 protected theorem symm (h : HasFiniteDist f g) : HasFiniteDist g f :=
-  let ⟨C, hC⟩ := h
-  ⟨C, fun x ↦ (dist_comm (g x) (f x)).trans_le (hC x)⟩
+  let ⟨c, hc⟩ := h
+  ⟨c, fun x ↦ (dist_comm (g x) (f x)).trans_le (hc x)⟩
 
 @[trans]
 protected theorem trans (hfg : HasFiniteDist f g) (hgk : HasFiniteDist g k) :
     HasFiniteDist f k :=
-  let ⟨C₁, h₁⟩ := hfg
-  let ⟨C₂, h₂⟩ := hgk
-  ⟨C₁ + C₂, fun x ↦ (dist_triangle (f x) (g x) (k x)).trans (add_le_add (h₁ x) (h₂ x))⟩
+  let ⟨c₁, h₁⟩ := hfg
+  let ⟨c₂, h₂⟩ := hgk
+  ⟨c₁ + c₂, fun x ↦ (dist_triangle (f x) (g x) (k x)).trans (add_le_add (h₁ x) (h₂ x))⟩
 
 /-- Precomposition with any map preserves finite distance, with the same constant. -/
 theorem comp_right {γ : Type*} (h : HasFiniteDist f g) (k : γ → α) :
     HasFiniteDist (f ∘ k) (g ∘ k) :=
-  let ⟨C, hC⟩ := h
-  ⟨C, fun x ↦ hC (k x)⟩
+  let ⟨c, hc⟩ := h
+  ⟨c, fun x ↦ hc (k x)⟩
 
 end HasFiniteDist
 

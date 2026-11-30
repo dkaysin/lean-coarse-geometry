@@ -21,7 +21,7 @@ for all `c, b`, its `(c, b)`-quasi-geodesic triangles are uniformly slim.
   `X` is `δ`-slim.
 * `Metric.IsQuasiHyperbolic X`: `X` is quasi-hyperbolic.
 
-## Main results
+## Main statements
 
 * `Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp`: a quasi-isometric embedding
   maps quasi-geodesics to quasi-geodesics.

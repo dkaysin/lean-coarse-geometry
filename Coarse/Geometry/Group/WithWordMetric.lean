@@ -35,7 +35,7 @@ synonym, so that `G` and `P.WithWordMetric` are not identified by unfolding.
 
 ## Tags
 
-word metric, generating family, type synonym
+word metric, generating family
 -/
 
 @[expose] public section

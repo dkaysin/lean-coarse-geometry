@@ -477,7 +477,8 @@ attribute [blueprint "IsCoboundedSMul.of_finiteIndex" (latexEnv := "lemma")
     $H$ acts coboundedly. -/)
   (proof := /-- If $s$ works for $G$ and $g_1, \dots, g_k$ represent the left cosets $g_j H$,
     then $\bigcup_j g_j^{-1} s$ is bounded, since the action is isometric, and works for $H$: for
-    $x \in g s$, write $g^{-1} = g_j h$ with $h \in H$; then $h^{-1} x \in g_j^{-1} s$. -/)]
+    $x \in g s$, write $g^{-1} = g_j h$ with $h \in H$; then $h x \in g_j^{-1} s$, so
+    $x \in h^{-1} g_j^{-1} s$. -/)]
   IsCoboundedSMul.of_finiteIndex
 
 attribute [blueprint "isCoboundedSMul_of_compactSpace_quotient" (latexEnv := "lemma")
