@@ -50,9 +50,9 @@ A *`(c, b)`-quasi-geodesic segment* is the image of a `(c, b)`-quasi-geodesic.
 
 A quasi-geodesic is a map `γ : ℝ → X` of which only the values on `[t, t']` matter, as for
 `Metric.IsGeodesic`; its two bounds are stated for parameters in `[t, t']` rather than through
-`Metric.IsQuasiIsometricEmbeddingWith`, which would need the subtype `[t, t']`. The constants may be
-`0`. The quasi-geodesics built from
-chains are step functions on `[0, n]`.
+`Metric.IsQuasiIsometricEmbeddingWith`, which would need the subtype `[t, t']`;
+`Metric.isQuasiGeodesicWith_iff` relates the two. The constants may be `0`. The quasi-geodesics
+built from chains are step functions on `[0, n]`.
 
 ## References
 
@@ -84,6 +84,17 @@ structure IsQuasiGeodesicWith (c b : ℝ≥0) (γ : ℝ → X) (t t' : ℝ) (x x
   apply_right : γ t' = x'
   dist_le : ∀ s ∈ Set.Icc t t', ∀ s' ∈ Set.Icc t t', dist (γ s) (γ s') ≤ c * |s - s'| + b
   le_dist : ∀ s ∈ Set.Icc t t', ∀ s' ∈ Set.Icc t t', |s - s'| ≤ c * dist (γ s) (γ s') + c * b
+
+/-- A map `γ : ℝ → X` is a `(c, b)`-quasi-geodesic on `[t, t']` from `x` to `x'` if and only if
+`t ≤ t'`, `γ t = x`, `γ t' = x'` and the restriction of `γ` to `[t, t']` is a
+`(c, b)`-quasi-isometric embedding. -/
+theorem isQuasiGeodesicWith_iff {c b : ℝ≥0} {γ : ℝ → X} {t t' : ℝ} {x x' : X} :
+    IsQuasiGeodesicWith c b γ t t' x x' ↔ t ≤ t' ∧ γ t = x ∧ γ t' = x' ∧
+      IsQuasiIsometricEmbeddingWith c b ((Set.Icc t t').domRestrict γ) :=
+  ⟨fun ⟨hle, hl, hr, h₁, h₂⟩ ↦
+    ⟨hle, hl, hr, fun s s' ↦ h₁ s s.prop s' s'.prop, fun s s' ↦ h₂ s s.prop s' s'.prop⟩,
+   fun ⟨hle, hl, hr, h₁, h₂⟩ ↦
+    ⟨hle, hl, hr, fun s hs s' hs' ↦ h₁ ⟨s, hs⟩ ⟨s', hs'⟩, fun s hs s' hs' ↦ h₂ ⟨s, hs⟩ ⟨s', hs'⟩⟩⟩
 
 /-- A set `s` is a **`(c, b)`-quasi-geodesic segment** from `x` to `x'` if it is the image of a
 `(c, b)`-quasi-geodesic from `x` to `x'`. -/

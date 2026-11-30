@@ -857,14 +857,10 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_c
   (title := /-- Quasi-isometric embeddings preserve quasi-geodesics -/)
   (statement := /-- Let $f$ be a $(c_0, b_0)$-quasi-isometric embedding. If $\gamma$ is a
     $(c, b)$-quasi-geodesic, then $f \circ \gamma$ is a $(c', b')$-quasi-geodesic with
-    $c' = (c_0 + 1)(c + 1)$ and $b' = c_0 b + b_0 + c_0 b_0 + b$. -/)
-  (proof := /-- The upper bound of $f$ composed with that of $\gamma$ gives
-    $d(f\gamma(s), f\gamma(s')) \le c_0 c\,|s - s'| + c_0 b + b_0$; the lower bound of $\gamma$
-    composed with that of $f$ gives
-    $|s - s'| \le c c_0\, d(f\gamma(s), f\gamma(s')) + c c_0 b_0 + c b$.
-    Both are bounded by the $(c', b')$-bounds, since $c' \ge c_0 c$, $c' \ge c$ and
-    $b' \ge c_0 b_0 + b$. The constants are chosen so that no case distinction on $c_0 = 0$ is
-    needed. -/)]
+    $c' = \max\{c_0, 1\}\, c$ and $b' = \max\{c_0, 1\}\, b + b_0$. -/)
+  (proof := /-- A $(c, b)$-quasi-geodesic on $[t, t']$ is a map whose restriction to $[t, t']$ is a
+    $(c, b)$-quasi-isometric embedding, with the two endpoint conditions. Compose with $f$
+    (Lemma~\ref{Metric.IsQuasiIsometricEmbeddingWith.comp}). -/)]
   Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp
 
 attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic"

@@ -86,48 +86,20 @@ section QuasiIsometricEmbedding
 variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] {c₀ b₀ : ℝ≥0} {f : X → Y}
 
 /-- A `(c₀, b₀)`-quasi-isometric embedding maps `(c, b)`-quasi-geodesics to
-`((c₀ + 1) * (c + 1), c₀ * b + b₀ + (c₀ * b₀ + b))`-quasi-geodesics. -/
+`(max c₀ 1 * c, max c₀ 1 * b + b₀)`-quasi-geodesics. -/
 theorem IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp
     (hf : IsQuasiIsometricEmbeddingWith c₀ b₀ f) {c b : ℝ≥0} {γ : ℝ → X} {t t' : ℝ} {x x' : X}
     (hγ : IsQuasiGeodesicWith c b γ t t' x x') :
-    IsQuasiGeodesicWith ((c₀ + 1) * (c + 1)) (c₀ * b + b₀ + (c₀ * b₀ + b)) (f ∘ γ) t t'
-      (f x) (f x') where
-  le := hγ.le
-  apply_left := by simp [hγ.apply_left]
-  apply_right := by simp [hγ.apply_right]
-  dist_le s hs s' hs' := by
-    have h₁ := hf.coarseLipschitzWith (γ s) (γ s')
-    have h₂ := hγ.dist_le s hs s' hs'
-    have h₃ : (0 : ℝ) ≤ |s - s'| := abs_nonneg _
-    simp only [Function.comp_apply]
-    push_cast at h₁ h₂ ⊢
-    nlinarith [c₀.coe_nonneg, c.coe_nonneg, b.coe_nonneg, b₀.coe_nonneg,
-      mul_le_mul_of_nonneg_left h₂ c₀.coe_nonneg]
-  le_dist s hs s' hs' := by
-    have h₁ := hf.coarseAntilipschitzWith (γ s) (γ s')
-    have h₂ := hγ.le_dist s hs s' hs'
-    have h₃ : (0 : ℝ) ≤ dist (f (γ s)) (f (γ s')) := dist_nonneg
-    simp only [Function.comp_apply]
-    push_cast at h₁ h₂ ⊢
-    have hc₀ := c₀.coe_nonneg
-    have hc := c.coe_nonneg
-    have hb := b.coe_nonneg
-    have hb₀ := b₀.coe_nonneg
-    have hA := mul_le_mul_of_nonneg_left h₁ hc
-    have hB : (c : ℝ) * c₀ * dist (f (γ s)) (f (γ s')) ≤
-        (c₀ + 1) * (c + 1) * dist (f (γ s)) (f (γ s')) :=
-      mul_le_mul_of_nonneg_right (by nlinarith) h₃
-    have hC : (c : ℝ) * (c₀ * b₀ + b) ≤ (c₀ + 1) * (c + 1) * (c₀ * b + b₀ + (c₀ * b₀ + b)) :=
-      mul_le_mul (by nlinarith) (by nlinarith) (by positivity) (by positivity)
-    nlinarith
+    IsQuasiGeodesicWith (max c₀ 1 * c) (max c₀ 1 * b + b₀) (f ∘ γ) t t' (f x) (f x') := by
+  obtain ⟨hle, hl, hr, h⟩ := isQuasiGeodesicWith_iff.1 hγ
+  exact isQuasiGeodesicWith_iff.2 ⟨hle, by simp [hl], by simp [hr], hf.comp h⟩
 
 /-- The image of a `(c, b)`-quasi-geodesic segment under a `(c₀, b₀)`-quasi-isometric embedding
-is a `((c₀ + 1) * (c + 1), c₀ * b + b₀ + (c₀ * b₀ + b))`-quasi-geodesic segment. -/
+is a `(max c₀ 1 * c, max c₀ 1 * b + b₀)`-quasi-geodesic segment. -/
 theorem IsQuasiIsometricEmbeddingWith.isQuasiGeodesicSegmentWith_image
     (hf : IsQuasiIsometricEmbeddingWith c₀ b₀ f) {c b : ℝ≥0} {s : Set X} {x x' : X}
     (hs : IsQuasiGeodesicSegmentWith c b s x x') :
-    IsQuasiGeodesicSegmentWith ((c₀ + 1) * (c + 1)) (c₀ * b + b₀ + (c₀ * b₀ + b)) (f '' s)
-      (f x) (f x') := by
+    IsQuasiGeodesicSegmentWith (max c₀ 1 * c) (max c₀ 1 * b + b₀) (f '' s) (f x) (f x') := by
   obtain ⟨γ, t, t', hγ, rfl⟩ := hs
   exact ⟨f ∘ γ, t, t', hf.isQuasiGeodesicWith_comp hγ, by rw [Set.image_comp]⟩
 
@@ -140,7 +112,7 @@ theorem IsQuasiIsometricEmbedding.isQuasiHyperbolic (hf : IsQuasiIsometricEmbedd
   obtain ⟨c₀, b₀, hf⟩ := hf
   refine { exists_hasSlimQuasiGeodesicTrianglesWith := fun c b ↦ ?_ }
   obtain ⟨δ, hδ⟩ := IsQuasiHyperbolic.exists_hasSlimQuasiGeodesicTrianglesWith (X := Y)
-    ((c₀ + 1) * (c + 1)) (c₀ * b + b₀ + (c₀ * b₀ + b))
+    (max c₀ 1 * c) (max c₀ 1 * b + b₀)
   refine ⟨c₀ * δ + c₀ * b₀, fun x y z s₁ s₂ s₃ h₁ h₂ h₃ p hp ↦ ?_⟩
   obtain ⟨q', hq', hpq'⟩ := hδ (hf.isQuasiGeodesicSegmentWith_image h₁)
     (hf.isQuasiGeodesicSegmentWith_image h₂) (hf.isQuasiGeodesicSegmentWith_image h₃) (f p)
