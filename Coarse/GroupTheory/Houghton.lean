@@ -36,6 +36,8 @@ permutations and whose image is the lattice of vectors with sum zero.
 
 ## Main statements
 
+* `HoughtonGroup.mem_iff_raysEquiv`: with the rays and their points numbered from `1`, the
+  Houghton group is the group of Naianzin–Arutyunov, Definition 1.5.
 * `HoughtonGroup.mem_ker_shift_iff`, `HoughtonGroup.mem_range_shift_iff`: the kernel of the shift
   homomorphism is the group of finitary permutations, and its image is the lattice of vectors
   with sum zero.
@@ -66,6 +68,8 @@ quasi-isometry of graph metrics `Quiver.SchreierGraph.isQuasiIsometry_congr`.
 * [C. H. Houghton, *The first cohomology of a group with permutation module
   coefficients*][houghton1978], §3
 * [C. Druțu, M. Kapovich, *Geometric Group Theory*][drutu2018], Example 18.57
+* [A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
+  Definition 1.5
 
 ## Tags
 
@@ -650,4 +654,60 @@ theorem numEnds_toSimpleGraph (hn : 2 ≤ n) {S : Type*} [Finite S] (ι : S → 
   rw [SimpleGraph.numEnds_eq_of_isQuasiIsometry _ (isQuasiIsometry_congr
     (fun s ↦ hκ ▸ Subgroup.mem_top _) fun t ↦ hι ▸ Subgroup.mem_top _), numEnds_gens hjk]
 
+
+/-! ### Rays numbered from `1` -/
+
+/-- The bijection `(i, m) ↦ (i + 1, m + 1)` from the rays `Fin n × ℕ` onto `{1, …, n} × ℕ⁺`, the
+rays as numbered in Naianzin–Arutyunov. -/
+def raysEquiv (n : ℕ) : Fin n × ℕ ≃ Set.Icc 1 n × ℕ+ :=
+  Equiv.prodCongr
+    { toFun i := ⟨i + 1, Nat.le_add_left 1 i, i.isLt⟩
+      invFun j := ⟨j.val - 1, by have := Set.mem_Icc.1 j.prop; omega⟩
+      left_inv i := by ext; simp
+      right_inv j := by
+        have := Set.mem_Icc.1 j.prop
+        ext
+        simp only
+        omega }
+    Equiv.pnatEquivNat.symm
+
+@[simp]
+theorem raysEquiv_apply (x : Fin n × ℕ) :
+    raysEquiv n x = (⟨x.1 + 1, Nat.le_add_left 1 x.1, x.1.isLt⟩, x.2.succPNat) :=
+  rfl
+
+/-- The Houghton group is the group of Naianzin–Arutyunov, Definition 1.5, with the rays and their
+points numbered from `1`: conjugated by `raysEquiv n`, a permutation `σ` of `Fin n × ℕ` lies in
+`HoughtonGroup n` if and only if there are a finite set `K` and integers `t i` with
+`σ (i, m) = (i, m + t i)` for all `(i, m) ∉ K`.
+
+[A. V. Naianzin, A. A. Arutyunov][naianzin2026], Definition 1.5. -/
+theorem mem_iff_raysEquiv (σ : Equiv.Perm (Fin n × ℕ)) :
+    σ ∈ HoughtonGroup n ↔ ∃ K : Set (Set.Icc 1 n × ℕ+), K.Finite ∧ ∃ t : Set.Icc 1 n → ℤ,
+      ∀ x ∉ K, ((raysEquiv n).permCongr σ x).1 = x.1 ∧
+        (((raysEquiv n).permCongr σ x).2 : ℤ) = x.2 + t x.1 := by
+  set e := raysEquiv n
+  -- Read both conditions at `x` and at `e x`: `e` adds `1` to both coordinates.
+  have key (x : Fin n × ℕ) (t : Fin n → ℤ) (t' : Set.Icc 1 n → ℤ) (htt : t' (e x).1 = t x.1) :
+      ((e.permCongr σ (e x)).1 = (e x).1 ∧
+        ((e.permCongr σ (e x)).2 : ℤ) = (e x).2 + t' (e x).1) ↔
+      ((σ x).1 = x.1 ∧ ((σ x).2 : ℤ) = x.2 + t x.1) := by
+    rw [htt, Equiv.permCongr_apply, Equiv.symm_apply_apply]
+    simp only [e, raysEquiv_apply, Subtype.mk.injEq, Nat.succPNat_coe, Nat.cast_succ,
+      add_left_inj, Fin.val_inj]
+    constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨h₁, by linarith⟩
+  constructor
+  · rintro ⟨t, ht⟩
+    let t' (j : Set.Icc 1 n) : ℤ := t ⟨j.val - 1, by have := Set.mem_Icc.1 j.prop; omega⟩
+    refine ⟨e '' {x | ¬((σ x).1 = x.1 ∧ ((σ x).2 : ℤ) = x.2 + t x.1)},
+      (eventually_cofinite.1 ht).image _, t', fun y hy ↦ ?_⟩
+    obtain ⟨x, rfl⟩ := e.surjective y
+    refine (key x t t' (congrArg t (Fin.ext (by simp [e])))).2 ?_
+    by_contra hx
+    exact hy ⟨x, hx, rfl⟩
+  · rintro ⟨K, hK, t, ht⟩
+    refine ⟨fun i ↦ t (e (i, 0)).1, eventually_cofinite.2 ((hK.preimage e.injective.injOn).subset
+      fun x hx ↦ ?_)⟩
+    by_contra hxK
+    exact hx ((key x (fun i ↦ t (e (i, 0)).1) t rfl).1 (ht (e x) hxK))
 end HoughtonGroup

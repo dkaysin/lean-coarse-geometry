@@ -1224,6 +1224,20 @@ attribute [blueprint "HoughtonGroup"
     ray outside both exceptional sets. -/)]
   HoughtonGroup
 
+attribute [blueprint "HoughtonGroup.mem_iff_raysEquiv" (latexEnv := "proposition")
+  (title := /-- Rays numbered from $1$, cf.\ Naianzin--Arutyunov Def.~1.5 -/)
+  (statement := /-- Let $X'_n = \{1, \dots, n\} \times \{1, 2, \dots\}$. Naianzin and Arutyunov
+    define the Houghton group $\mathcal{G}_n$ as the group of all bijections $\sigma$ of $X'_n$ for
+    which there are a finite set $K \subseteq X'_n$ and integers $t_1(\sigma), \dots,
+    t_n(\sigma)$ with $\sigma(i, m) = (i, m + t_i(\sigma))$ for all $(i, m) \notin K$. The bijection
+    $(i, m) \mapsto (i + 1, m + 1)$ from $X_n$ onto $X'_n$ conjugates $H_n$ onto
+    $\mathcal{G}_n$. -/)
+  (proof := /-- The bijection maps each ray onto a ray and adds $1$ to the position on it, so a
+    permutation translates the ray $i$ by $t$ outside a finite set if and only if its conjugate
+    translates the ray $i + 1$ by $t$ outside the image of that set. -/)
+  (proofUses := ["HoughtonGroup"])]
+  HoughtonGroup.mem_iff_raysEquiv HoughtonGroup.raysEquiv
+
 attribute [blueprint "HoughtonGroup.shift"
   (title := /-- The shifts, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
   (statement := /-- The map $\sigma \mapsto (t_0, \dots, t_{n-1})$ is a homomorphism
