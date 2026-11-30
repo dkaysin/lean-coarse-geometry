@@ -19,6 +19,8 @@ import Coarse.Geometry.Group.SvarcMilnorCoarse
 import Coarse.Geometry.Group.WithWordMetric
 import Mathlib.Geometry.Group.WordMetric
 import Coarse.Geometry.Group.WordMetricBounds
+import Coarse.GroupTheory.Houghton
+import Coarse.GroupTheory.PermWreathProduct
 import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
 import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry
@@ -1206,8 +1208,110 @@ Blueprint nodes for milestone M12. None is formalized yet.
 
 /-! ## Houghton groups and permutational wreath products
 
-Blueprint nodes for milestone M13. None is formalized yet.
+Blueprint nodes for milestone M13, in `Coarse/GroupTheory/{Houghton, PermWreathProduct}.lean`.
 -/
+
+attribute [blueprint "HoughtonGroup"
+  (title := /-- Houghton group, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
+  (statement := /-- The \emph{Houghton group} $H_n$ on $n$ rays is the group of permutations
+    $\sigma$ of $X_n = \{0, \dots, n - 1\} \times \N$ for which there are integers $t_0, \dots,
+    t_{n-1}$ with $\sigma(i, m) = (i, m + t_i)$ for all but finitely many $(i, m)$. The $t_i$ are
+    unique, since each ray is infinite. -/)
+  (proof := /-- If $\sigma$ and $\tau$ translate the rays by $t$ and $s$ outside finite sets, then
+    $\sigma \tau$ translates them by $t + s$ outside a finite set, since $\tau$ is injective and so
+    takes only finitely many points into the exceptional set of $\sigma$; and $\sigma^{-1}$
+    translates them by $-t$. Two vectors of translations agree on the infinitely many points of a
+    ray outside both exceptional sets. -/)]
+  HoughtonGroup
+
+attribute [blueprint "HoughtonGroup.shift"
+  (title := /-- The shifts, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
+  (statement := /-- The map $\sigma \mapsto (t_0, \dots, t_{n-1})$ is a homomorphism
+    $H_n \to \Z^n$, the \emph{shifts}. Its kernel is the group of finitary permutations of $X_n$,
+    those that fix all but finitely many points, and its image is the lattice of vectors with sum
+    $0$. So $1 \to \mathrm{FSym}(X_n) \to H_n \to \Z^{n-1} \to 1$ is exact. -/)
+  (proof := /-- The shifts are additive by Definition~\ref{HoughtonGroup}. A permutation with
+    shifts $0$ fixes all but finitely many points, and a finitary permutation has shifts $0$ by
+    uniqueness. For the image, let $N$ be larger than every point of the exceptional set of
+    $\sigma$ and every $|t_i|$, and $F$ the $nN$ points $(i, m)$ with $m < N$. Then $\sigma$ maps
+    the complement of $F$ onto the points $(i, m)$ with $m \ge N + t_i$, so $\sigma(F)$, which has
+    $nN$ points, consists of the $\sum_i (N + t_i)$ points with $m < N + t_i$, and
+    $\sum_i t_i = 0$. Conversely, the permutation of Theorem~\ref{HoughtonGroup.closure_rayShift}
+    from the ray $j$ to the ray $k$ has shifts $e_k - e_j$, and these vectors generate the lattice
+    of vectors with sum $0$. -/)
+  (proofUses := ["HoughtonGroup"])]
+  HoughtonGroup.shift HoughtonGroup.mem_ker_shift_iff HoughtonGroup.mem_range_shift_iff
+  HoughtonGroup.sum_shift
+
+attribute [blueprint "HoughtonGroup.closure_rayShift" (latexEnv := "theorem")
+  (title := /-- Houghton's generators, cf.\ Houghton \S3 -/)
+  (statement := /-- For rays $j \ne k$, let $g_{jk}$ be the permutation of $X_n$ that moves the
+    points of the ray $j$ one step towards the origin, the origin $(j, 0)$ to $(k, 0)$, and the
+    points of the ray $k$ one step away from the origin, fixing the other rays. It lies in $H_n$,
+    with shifts $e_k - e_j$. If $n \ge 3$, then for each ray $j$ the permutations $g_{jk}$,
+    $k \ne j$, generate $H_n$. This is Houghton's definition of the group, for $j$ the first
+    ray. -/)
+  (proof := /-- Let $C$ be the subgroup they generate. For distinct $k, l \ne j$, the commutator
+    $g_{jk} g_{jl} g_{jk}^{-1} g_{jl}^{-1}$ is the transposition of $(k, 0)$ and $(l, 0)$, by a
+    direct computation on the rays $j$, $k$ and $l$. Its conjugates by the powers of $g_{jk}$, which
+    fix the ray $l$, are the transpositions of $(l, 0)$ with every point of the rays $j$ and $k$,
+    and likewise with the roles of the rays exchanged. So the transpositions in $C$ form a connected
+    graph on $X_n$, and generate the finitary permutations (Mathlib's
+    \texttt{mem\_closure\_isSwap}). Thus $C$ contains the kernel of the shifts, and its image under
+    the shifts contains the vectors $e_k - e_j$, which generate the image
+    (Definition~\ref{HoughtonGroup.shift}). Hence $C = H_n$. -/)
+  (proofUses := ["HoughtonGroup.shift"])]
+  HoughtonGroup.closure_rayShift HoughtonGroup.rayShift HoughtonGroup.rayShift_mem
+
+attribute [blueprint "HoughtonGroup.fg" (latexEnv := "corollary")
+  (title := /-- Finite generation, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
+  (statement := /-- If $n \ge 2$, then $H_n$ is finitely generated. -/)
+  (proof := /-- For rays $j \ne k$, the permutations $g_{jr}$, $r \ne j$, and the transposition
+    of $(j, 0)$ and $(k, 0)$ generate $H_n$, by the argument of
+    Theorem~\ref{HoughtonGroup.closure_rayShift} with this transposition in place of the
+    commutator. Conjugating it by the powers of $g_{jk}$ and of its inverse gives the
+    transpositions of neighbouring points on the rays $j$ and $k$, and by the powers of $g_{jr}$
+    the transpositions of $(k, 0)$ with the points of the ray $r$. -/)
+  (proofUses := ["HoughtonGroup.closure_rayShift"])]
+  HoughtonGroup.fg HoughtonGroup.gens HoughtonGroup.closure_range_gens
+
+attribute [blueprint "HoughtonGroup.numEnds_toSimpleGraph" (latexEnv := "theorem")
+  (title := /-- The rays have $n$ ends -/)
+  (statement := /-- Let $n \ge 2$. For every finite generating family of $H_n$, the simple graph of
+    the Schreier graph of $H_n$ acting on $X_n$ has $n$ ends. -/)
+  (proof := /-- For the generators of Corollary~\ref{HoughtonGroup.fg}, the simple graph is the
+    union of the $n$ rays, each a path, joined at $(j, 0)$: every edge between two rays has
+    $(j, 0)$ as an endpoint. Removing a finite set inside $\{(i, m) : m < N\}$ leaves the tail of
+    each ray beyond $N$ in one component, and each infinite component contains such a tail, so
+    there are at most $n$ infinite components. Removing $(j, 0)$ leaves exactly $n$, one per
+    ray. So the graph has $n$ ends. The action is
+    transitive, since $H_n$ contains the finitary permutations, so the Schreier graphs of any two
+    finite generating families are connected and have quasi-isometric graph metrics
+    (Lemma~\ref{Quiver.SchreierGraph.isQuasiIsometry_congr}), hence the same number of ends
+    (Theorem~\ref{SimpleGraph.numEnds_eq_of_isQuasiIsometry}). -/)
+  (proofUses := ["HoughtonGroup.fg", "Quiver.SchreierGraph.isQuasiIsometry_congr",
+    "SimpleGraph.numEnds_eq_of_isQuasiIsometry"])]
+  HoughtonGroup.numEnds_toSimpleGraph HoughtonGroup.numEnds_gens
+
+attribute [blueprint "PermWreathProduct"
+  (title := /-- Permutational wreath product, cf.\ Dru\c{t}u--Kapovich Def.~5.32 -/)
+  (statement := /-- Let $A$ be an abelian group and $Q$ a group acting on a set $X$. The
+    \emph{restricted permutational wreath product} $A \wr_X Q$ is the semidirect product
+    $A^{(X)} \rtimes Q$ of the finitely supported functions $f \colon X \to A$ by $Q$, acting by
+    $(q f)(x) = f(q^{-1} x)$. Dru\c{t}u and Kapovich define it for $Q$ acting on itself. -/)]
+  PermWreathProduct PermWreathProduct.action
+
+attribute [blueprint "PermWreathProduct.closure_eq_top" (latexEnv := "proposition")
+  (title := /-- Generators of a permutational wreath product -/)
+  (statement := /-- If $Q$ acts transitively on $X$, $T$ generates $Q$, $B$ generates $A$ and
+    $x_0 \in X$, then $A \wr_X Q$ is generated by $T$ and the functions $a \delta_{x_0}$,
+    $a \in B$, supported at $x_0$. -/)
+  (proof := /-- The subgroup they generate contains $Q$ and the functions $a \delta_{x_0}$ for all
+    $a \in A$. Conjugating $a \delta_{x_0}$ by $q \in Q$ gives $a \delta_{q x_0}$, so by
+    transitivity it contains every $a \delta_x$. These generate the finitely supported functions,
+    and with $Q$ they generate the semidirect product. -/)
+  (proofUses := ["PermWreathProduct"])]
+  PermWreathProduct.closure_eq_top
 
 /-! ## Derivations of group algebras
 
