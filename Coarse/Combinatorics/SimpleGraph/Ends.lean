@@ -173,6 +173,16 @@ private lemma finite_setOf_dist_le [G.LocallyFinite] (hG : G.Connected) (u : V) 
     | cons h q =>
       exact Or.inr (Set.mem_biUnion (x := _) ⟨q, by simp at hp; omega⟩ (h.symm : G.Adj _ v))
 
+/-- In a connected locally finite graph, the vertices within distance `r` of the image of a finite
+set form a finite set. -/
+private lemma exists_finset_dist_le {X : Type*} [G.LocallyFinite] (hG : G.Connected)
+    (A : Finset X) (f : X → V) (r : ℕ) :
+    ∃ B : Finset V, ∀ v, v ∈ B ↔ ∃ a ∈ A, G.dist (f a) v ≤ r := by
+  have hB : {v | ∃ a ∈ A, G.dist (f a) v ≤ r}.Finite :=
+    (A.finite_toSet.biUnion fun a _ ↦ finite_setOf_dist_le G hG (f a) r).subset
+      fun v ⟨a, ha, hv⟩ ↦ Set.mem_biUnion ha hv
+  exact ⟨hB.toFinset, fun v ↦ hB.mem_toFinset⟩
+
 /-- A map moving adjacent vertices at most `C` apart is `C`-Lipschitz for the graph distances. -/
 private lemma dist_le_mul {H : SimpleGraph W} {f : V → W} {C : ℕ} (hG : G.Connected)
     (hH : H.Connected) (hf : ∀ ⦃x y⦄, G.Adj x y → H.dist (f x) (f y) ≤ C) (x y : V) :
@@ -219,6 +229,17 @@ private lemma exists_componentCompl_map {H : SimpleGraph W} {f : V → W} {C : �
   · rintro D x ⟨hx, rfl⟩
     exact H.componentComplMk_mem _
 
+/-- An infinite component of the complement of `K` contains an infinite component of the
+complement of any larger finite set. -/
+private lemma exists_infinite_hom_eq [G.LocallyFinite] [Fact G.Preconnected] {K : Set V}
+    {L : Finset V} (h : K ⊆ L) (C : G.ComponentCompl K) (hC : (C : Set V).Infinite) :
+    ∃ D : G.ComponentCompl (L : Set V), (D : Set V).Infinite ∧ D.hom h = C := by
+  by_contra! hfin
+  refine (hC.sdiff L.finite_toSet) (Set.Finite.subset (Set.finite_iUnion fun D ↦
+    Set.finite_iUnion fun hD : D.hom h = C ↦ Set.not_infinite.1 fun hD' ↦ hfin D hD' hD) ?_)
+  rintro v ⟨⟨vK, rfl⟩, vL⟩
+  exact Set.mem_iUnion₂.2 ⟨G.componentComplMk vL, rfl, G.componentComplMk_mem vL⟩
+
 /-- One half of `numEnds_eq_of_equiv`. -/
 private lemma numEnds_le_of_equiv {H : SimpleGraph W} [G.LocallyFinite] [H.LocallyFinite]
     (hG : G.Connected) (hH : H.Connected) (e : V ≃ W) {C : ℕ}
@@ -230,18 +251,10 @@ private lemma numEnds_le_of_equiv {H : SimpleGraph W} [G.LocallyFinite] [H.Local
   refine iSup_le fun K ↦ ?_
   have lip₁ := dist_le_mul G hG hH h₁
   have lip₂ := dist_le_mul H hH hG h₂
-  -- `L`: the vertices of `H` within `C * C` of `e '' K`
-  have hLf : {w | ∃ k ∈ K, H.dist (e k) w ≤ C * C}.Finite :=
-    (K.finite_toSet.biUnion fun k _ ↦ finite_setOf_dist_le H hH (e k) (C * C)).subset
-      fun w ⟨k, hk, hw⟩ ↦ Set.mem_biUnion hk hw
-  obtain ⟨L, hL⟩ : ∃ L : Finset W, ∀ w, w ∈ L ↔ ∃ k ∈ K, H.dist (e k) w ≤ C * C :=
-    ⟨hLf.toFinset, fun w ↦ hLf.mem_toFinset⟩
-  -- `K₁`: the vertices of `G` within `C * C` of `e.symm '' L`
-  have hK₁f : {x | ∃ l ∈ L, G.dist (e.symm l) x ≤ C * C}.Finite :=
-    (L.finite_toSet.biUnion fun l _ ↦ finite_setOf_dist_le G hG (e.symm l) (C * C)).subset
-      fun x ⟨l, hl, hx⟩ ↦ Set.mem_biUnion hl hx
-  obtain ⟨K₁, hK₁⟩ : ∃ K₁ : Finset V, ∀ x, x ∈ K₁ ↔ ∃ l ∈ L, G.dist (e.symm l) x ≤ C * C :=
-    ⟨hK₁f.toFinset, fun x ↦ hK₁f.mem_toFinset⟩
+  -- `L`: the vertices of `H` within `C * C` of `e '' K`; `K₁`: those of `G` within `C * C` of
+  -- `e.symm '' L`
+  obtain ⟨L, hL⟩ := exists_finset_dist_le H hH K e (C * C)
+  obtain ⟨K₁, hK₁⟩ := exists_finset_dist_le G hG L e.symm (C * C)
   have hKK₁ : (K : Set V) ⊆ K₁ := fun k hk ↦
     (hK₁ k).2 ⟨e k, (hL _).2 ⟨k, hk, by simp⟩, by simp⟩
   -- Components of `G - K₁` map to components of `H - L`
@@ -261,26 +274,16 @@ private lemma numEnds_le_of_equiv {H : SimpleGraph W} [G.LocallyFinite] [H.Local
     have h := hΦ₂ _ _ (hΦ₁ _ _ hx)
     rw [e.symm_apply_apply] at h
     exact ComponentCompl.eq_of_mem G h (D.subset_hom hKK₁ hx)
-  -- Each infinite component of `G - K` contains an infinite component of `G - K₁`
-  have hD : ∀ C' : G.ComponentCompl K, (C' : Set V).Infinite →
-      ∃ D : G.ComponentCompl K₁, D.hom hKK₁ = C' ∧ (D : Set V).Infinite := by
-    intro C' hC'
-    by_contra! h
-    refine hC' ((K₁.finite_toSet.union (Set.finite_iUnion fun D : G.ComponentCompl K₁ ↦
-      Set.finite_iUnion fun hD : D.hom hKK₁ = C' ↦ h D hD)).subset fun x hx ↦ ?_)
-    by_cases hx₁ : x ∈ K₁
-    · exact Or.inl hx₁
-    · exact Or.inr (Set.mem_iUnion₂.2 ⟨G.componentComplMk hx₁,
-        ComponentCompl.eq_of_mem G (G.componentComplMk_mem_hom hx₁ hKK₁) hx,
-        G.componentComplMk_mem hx₁⟩)
-  -- The resulting injection of infinite components
+  -- Each infinite component of `G - K` contains an infinite component of `G - K₁`, which gives
+  -- an injection of infinite components
   let Ψ : {C' : G.ComponentCompl K // (C' : Set V).Infinite} →
       {E : H.ComponentCompl L // (E : Set W).Infinite} := fun C' ↦
-    ⟨Φ₁ (hD C'.val C'.property).choose,
-      ((hD C'.val C'.property).choose_spec.2.image e.injective.injOn).mono
+    ⟨Φ₁ (G.exists_infinite_hom_eq hKK₁ C'.val C'.property).choose,
+      ((G.exists_infinite_hom_eq hKK₁ C'.val C'.property).choose_spec.1.image
+        e.injective.injOn).mono
         (by rintro _ ⟨x, hx, rfl⟩; exact hΦ₁ _ _ hx)⟩
   have hΨ : ∀ C', Φ₂ (Ψ C').val = C'.val := fun C' ↦
-    (key _).trans (hD C'.val C'.property).choose_spec.1
+    (key _).trans (G.exists_infinite_hom_eq hKK₁ C'.val C'.property).choose_spec.2
   refine le_iSup_of_le L (ENat.card_le_card_of_injective (f := Ψ) fun C₁ C₂ h ↦ Subtype.ext ?_)
   rw [← hΨ C₁, ← hΨ C₂, h]
 
@@ -331,17 +334,6 @@ private lemma indicator_mem_almostConst [G.LocallyFinite] {K : Set V} (hK : K.Fi
     ⟨fun hu ↦ ComponentCompl.mem_of_adj u v hu h.2 huv,
       fun hv ↦ ComponentCompl.mem_of_adj v u hv h.1 huv.symm⟩
   classical exact hne (by simp only [Set.indicator_apply, SetLike.mem_coe, hiff])
-
-/-- An infinite component of the complement of `K` contains an infinite component of the
-complement of any larger finite set. -/
-private lemma exists_infinite_hom_eq [G.LocallyFinite] [Fact G.Preconnected] {K : Set V}
-    {L : Finset V} (h : K ⊆ L) (C : G.ComponentCompl K) (hC : (C : Set V).Infinite) :
-    ∃ D : G.ComponentCompl (L : Set V), (D : Set V).Infinite ∧ D.hom h = C := by
-  by_contra! hfin
-  refine (hC.sdiff L.finite_toSet) (Set.Finite.subset (Set.finite_iUnion fun D ↦
-    Set.finite_iUnion fun hD : D.hom h = C ↦ Set.not_infinite.1 fun hD' ↦ hfin D hD' hD) ?_)
-  rintro v ⟨⟨vK, rfl⟩, vL⟩
-  exact Set.mem_iUnion₂.2 ⟨G.componentComplMk vL, rfl, G.componentComplMk_mem vL⟩
 
 /-- An almost constant function is constant, up to finitely many vertices, on each infinite
 component of the complement of a finite set that realises the number of ends. -/
