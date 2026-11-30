@@ -36,8 +36,8 @@ triangles (Bridson--Haefliger, Definition III.H.1.16 and Proposition III.H.1.17)
 geodesics (Bridson--Haefliger, III.H.1.24--1.26), linear isoperimetric inequalities, and, for
 groups, linear Dehn functions.
 
-How quasi-hyperbolic spaces are defined is an open design decision (D29); the definition below is
-its proposal, and the nodes that use it are not implemented until it is decided.
+How quasi-hyperbolic spaces are defined is design decision D29; the definition below follows
+it.
 
 \section*{The four-point condition}
 
@@ -86,14 +86,7 @@ L\"oh takes $c, b > 0$; here $c, b \ge 0$, as for quasi-geodesics. A geodesic is
 $(1, 0)$-quasi-geodesic and conversely, so $\delta$-slim $(1, 0)$-quasi-geodesic triangles are
 $\delta$-slim geodesic triangles (Definition~\ref{Metric.HasSlimTrianglesWith}).
 
-\begin{definition}[Quasi-hyperbolic space, cf.\ L\"oh Def.~7.2.6]
-  \label{Metric.IsQuasiHyperbolic}
-  \uses{Metric.IsCoarselyGeodesicSpace, Metric.HasSlimQuasiGeodesicTrianglesWith}
-  A pseudometric space $X$ is \emph{quasi-hyperbolic} if it is coarsely geodesic
-  (Definition~\ref{Metric.IsCoarselyGeodesicSpace}) and for all $c, b \ge 0$ there is $\delta$ such
-  that $X$ has $\delta$-slim $(c, b)$-quasi-geodesic triangles
-  (Definition~\ref{Metric.HasSlimQuasiGeodesicTrianglesWith}).
-\end{definition}
+\inputleannode{Metric.IsQuasiHyperbolic}
 
 \paragraph{Differences from L\"oh's definition.} L\"oh asks that $X$ be $(c, b)$-quasi-geodesic
 for some $c, b > 0$, and that for all $c' \ge c$, $b' \ge b$ there be $\delta$ such that the
@@ -106,22 +99,9 @@ triangles for small constants are among those for large ones. Without a hypothes
 condition would hold in spaces where quasi-geodesics join only nearby points, such as
 $\{2^n \mid n \in \N\} \subseteq \R$.
 
-\begin{lemma}[Invariance of quasi-hyperbolicity, L\"oh Prop.~7.2.9]
-  \label{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}
-  \uses{Metric.IsQuasiHyperbolic, Metric.IsQuasiIsometricEmbedding, Metric.IsCoarselyGeodesicSpace}
-  Let $f \colon X \to Y$ be a quasi-isometric embedding of pseudometric spaces. If $X$ is coarsely
-  geodesic and $Y$ is quasi-hyperbolic, then $X$ is quasi-hyperbolic.
-\end{lemma}
-\begin{proof}
-  \uses{Metric.IsQuasiGeodesicWith}
-  Let $f$ be a $(c_0, b_0)$-quasi-isometric embedding and $c, b \ge 0$. Composed with $f$, a
-  $(c, b)$-quasi-geodesic of $X$ is a $(c', b')$-quasi-geodesic of $Y$, with $c', b'$ depending
-  only on $c, b, c_0, b_0$; take $\delta$ for $c', b'$ in $Y$. The image under $f$ of a
-  $(c, b)$-quasi-geodesic triangle of $X$ is a $(c', b')$-quasi-geodesic triangle of $Y$, so for a
-  point $p$ of one side there is a point $q$ of another side with $d(f p, f q) \le \delta$. The
-  lower bound of $f$ gives $d(p, q) \le c_0 \delta + c_0 b_0$. So the $(c, b)$-quasi-geodesic
-  triangles of $X$ are $c_0(\delta + b_0)$-slim.
-\end{proof}
+\inputleannode{Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp}
+
+\inputleannode{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}
 
 \begin{theorem}[Hyperbolicity and quasi-hyperbolicity, L\"oh Thm.~7.2.10]
   \label{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}

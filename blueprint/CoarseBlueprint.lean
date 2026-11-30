@@ -814,6 +814,43 @@ attribute [blueprint "Metric.HasSlimQuasiGeodesicTrianglesWith"
     triangle in $X$ is $\delta$-slim. -/)]
   Metric.HasSlimQuasiGeodesicTrianglesWith
 
+attribute [blueprint "Metric.IsQuasiHyperbolic"
+  (title := /-- Quasi-hyperbolic space, cf.\ L\"oh Def.~7.2.6 -/)
+  (statement := /-- A pseudometric space $X$ is \emph{quasi-hyperbolic} if it is coarsely geodesic
+    (Definition~\ref{Metric.IsCoarselyGeodesicSpace}) and for all $c, b \ge 0$ there is $\delta$
+    such that $X$ has $\delta$-slim $(c, b)$-quasi-geodesic triangles
+    (Definition~\ref{Metric.HasSlimQuasiGeodesicTrianglesWith}). -/)]
+  Metric.IsQuasiHyperbolic
+
+attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp"
+  (latexEnv := "lemma") (notReady := true)
+  (title := /-- Quasi-isometric embeddings preserve quasi-geodesics -/)
+  (statement := /-- Let $f$ be a $(c_0, b_0)$-quasi-isometric embedding. If $\gamma$ is a
+    $(c, b)$-quasi-geodesic, then $f \circ \gamma$ is a $(c', b')$-quasi-geodesic with
+    $c' = (c_0 + 1)(c + 1)$ and $b' = c_0 b + b_0 + c_0 b_0 + b$. -/)
+  (proof := /-- The upper bound of $f$ composed with that of $\gamma$ gives
+    $d(f\gamma(s), f\gamma(s')) \le c_0 c\,|s - s'| + c_0 b + b_0$; the lower bound of $\gamma$
+    composed with that of $f$ gives
+    $|s - s'| \le c c_0\, d(f\gamma(s), f\gamma(s')) + c c_0 b_0 + c b$.
+    Both are bounded by the $(c', b')$-bounds, since $c' \ge c_0 c$, $c' \ge c$ and
+    $b' \ge c_0 b_0 + b$. The constants are chosen so that no case distinction on $c_0 = 0$ is
+    needed. -/)]
+  Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp
+
+attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic"
+  (latexEnv := "lemma")
+  (title := /-- Invariance of quasi-hyperbolicity, L\"oh Prop.~7.2.9 -/)
+  (statement := /-- Let $f \colon X \to Y$ be a quasi-isometric embedding of pseudometric spaces. If
+    $X$ is coarsely geodesic and $Y$ is quasi-hyperbolic, then $X$ is quasi-hyperbolic. -/)
+  (proof := /-- Let $f$ be a $(c_0, b_0)$-quasi-isometric embedding and $c, b \ge 0$. By
+    Lemma~\ref{Metric.IsQuasiIsometricEmbeddingWith.isQuasiGeodesicWith_comp}, the image under $f$
+    of a $(c, b)$-quasi-geodesic triangle of $X$ is a $(c', b')$-quasi-geodesic triangle of $Y$;
+    take $\delta$ for $c', b'$ in $Y$. For a point $p$ of one side there is then a point $q$ of
+    another side with $d(f p, f q) \le \delta$, and the lower bound of $f$ gives
+    $d(p, q) \le c_0 \delta + c_0 b_0$. So the $(c, b)$-quasi-geodesic triangles of $X$ are
+    $c_0(\delta + b_0)$-slim. -/)]
+  Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic
+
 attribute [blueprint "Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith"
   (latexEnv := "corollary")
   (title := /-- Hyperbolicity and quasi-isometric embeddings, Bridson--Haefliger Thm.~III.H.1.9,
