@@ -1,0 +1,61 @@
+\chapter{Coarse spaces with a group action}
+\label{chap:coarse-actions}
+
+Milestone M15. A coarse structure (Chapter~\ref{chap:coarse-spaces}) is \emph{connected} if every
+pair of points lies in a controlled set (Roe, Definition 2.11). In a connected coarse space the
+union of two bounded sets is bounded, and in any coarse space the image $E[B]$ of a bounded set
+under a controlled set is bounded (Roe, Proposition 2.19). The metric coarse structure of a
+pseudometric space is connected.
+
+Let a group $H$ act on a connected coarse space $X$, and let the action be uniformly controlled:
+the union of the translates of a controlled set is controlled. Let $k$ be a field. The chapter is
+about the functions $F \colon X \to k$ such that
+\begin{enumerate}
+  \item $F(h \cdot x) = F(x) + \kappa(h)$ for all $h$ and $x$, for some function $\kappa$ on $H$;
+  \item for every controlled set $E$ there is a bounded set $B$ with $F(x) = F(y)$ whenever
+        $(x, y) \in E$ and neither $x$ nor $y$ lies in $H \cdot B$.
+\end{enumerate}
+They form a vector space, and $\kappa$ is a homomorphism $H \to k$ that depends linearly on $F$.
+Its values are the \emph{admissible} homomorphisms of the action. The constants plus the invariant
+functions that vanish outside $H \cdot B$ for some bounded $B$ form a subspace. The quotient of the
+space by this subspace maps onto the admissible homomorphisms, and the kernel is the invariant
+functions among those satisfying the second condition, modulo the subspace.
+
+For a group $G$ acting on a set, the relations that lie in the graphs $\{(x, g \cdot x)\}$ of
+finitely many elements $g$ are the controlled sets of a coarse structure. It is connected if the
+action is transitive, and an action that commutes with that of $G$ is uniformly controlled for
+it. For $G$ acting on itself by left multiplication, right multiplication by a subgroup is such an
+action.
+
+The comparison with Chapter~\ref{chap:group-action-characters}: let $G$ act on a set, let $u$ be a
+point and $H$ its stabiliser, acting on $G$ by right multiplication, where $G$ has the coarse
+structure above for left multiplication. Then the functions of this chapter that vanish at $1$ are
+the functions on $G$ that correspond to the locally finite characters of the action of $G$ on the
+orbit of $u$, and the subspace corresponds to the coboundaries of finitely supported functions.
+So the quotient is $H^1(G, k[G \cdot u])$, and the admissible homomorphisms of the two chapters
+agree.
+
+Invariance: let $H$ act on connected coarse spaces $X$ and $X'$ by uniformly controlled actions
+with finite point stabilisers, and let $e \colon X \to X'$ be the map of a coarse equivalence
+with $e(h \cdot x) = h \cdot e(x)$. Then $F' \mapsto F' \circ e$ induces an isomorphism of the
+quotients for $X'$ and $X$ that commutes with the maps to $\operatorname{Hom}(H, k)$. In
+particular the two actions have the same admissible homomorphisms. The invariance is that of the
+action: a coarse equivalence that is not equivariant, or is equivariant for a smaller group only,
+induces no such isomorphism.
+
+\paragraph{Differences from the references.} Roe calls the coarse structures of his
+Definition 2.11 connected, and coarsely connected where there is danger of confusion. This chapter
+says connected. The coarsely connected spaces of Chapter~\ref{chap:coarsely-geodesic} are another
+notion, that of Cornulier--de la Harpe: two points are joined by a chain with steps of bounded
+length. A pseudometric space is always connected in Roe's sense, and need not be coarsely
+connected in theirs. The coarse structure of a group acting on itself by left multiplication is
+the standard coarse structure of a group (Roe, Example 2.13) transported by inversion: Roe's
+controlled sets lie in the graphs of finitely many right multiplications. On a general set with a
+group action it differs from the structure of that example, which is invariant under the group.
+The functions of this chapter and their invariance are not taken from a reference text.
+
+The setting is design decision D44. Its first question is decided: the space is a coarse space
+with a uniformly controlled action. Its other questions are open, among them how a group carries
+the coarse structure of its translations and the source of the definitions, and the nodes they
+affect are not implemented until they are decided. The name of connected coarse structures is
+design decision D43, decided.
