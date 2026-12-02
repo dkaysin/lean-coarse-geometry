@@ -18,17 +18,17 @@ import Mathlib.Tactic.Abel
 # Characters of group actions
 
 A character of an action of a group `G` on a set `Ω` is a function `χ` on `G × Ω` with
-`χ (h₂ * h₁) b = χ h₁ b + χ h₂ (h₁ • b)`: an additive function on the morphisms `b ⟶ h • b` of
-the action groupoid. This file defines characters, the coboundary `f (h • b) - f b` of a function
+`χ (g₂ * g₁) x = χ g₁ x + χ g₂ (g₁ • x)`: an additive function on the morphisms `x ⟶ g • x` of
+the action groupoid. This file defines characters, the coboundary `f (g • x) - f x` of a function
 `f` on `Ω`, the restriction of a character to the stabiliser of a point, and the functions on `G`
 that correspond to the characters of a transitive action.
 
 ## Main definitions
 
 * `MulAction.characters k G Ω`: the characters of the action, a submodule of `G → Ω → k`.
-* `MulAction.locallyFiniteCharacters k G Ω`: the characters `χ` such that `χ h` has finite support
-  for each `h`.
-* `MulAction.coboundary k G Ω`: the linear map taking `f : Ω → k` to `fun h b ↦ f (h • b) - f b`.
+* `MulAction.locallyFiniteCharacters k G Ω`: the characters `χ` such that `χ g` has finite support
+  for each `g`.
+* `MulAction.coboundary k G Ω`: the linear map taking `f : Ω → k` to `fun g x ↦ f (g • x) - f x`.
 * `MulAction.finiteCoboundaries k G Ω`: the coboundaries of the finitely supported functions.
 * `MulAction.locallyFiniteCoboundaries k G Ω`: the locally finite characters that are
   coboundaries.
@@ -37,9 +37,9 @@ that correspond to the characters of a transitive action.
 * `MulAction.admissible k G Ω u`: the homomorphisms on the stabiliser of `u` that are restrictions
   of locally finite characters.
 * `MulAction.heightFunctions k G Ω u`: the functions `F` on `G` with `F 1 = 0` and
-  `F (g * h) = F g + κ h` for `h` in the stabiliser of `u`, for some `κ`.
+  `F (x * h) = F x + κ h` for `h` in the stabiliser of `u`, for some `κ`.
 * `MulAction.heightFunction k G Ω u`: the linear map taking a character `χ` to the height
-  function `g ↦ χ g u`.
+  function `x ↦ χ x u`.
 
 ## Main statements
 
@@ -53,8 +53,8 @@ that correspond to the characters of a transitive action.
 ## Implementation notes
 
 The sources work with the action groupoid and call an additive function on its morphisms a
-character. Here a character is a function `χ : G → Ω → k`, and `χ h b` is its value on the
-morphism from `b` to `h • b`. The sources use right actions.
+character. Here a character is a function `χ : G → Ω → k`, and `χ g x` is its value on the
+morphism from `x` to `g • x`. The sources use right actions.
 
 ## References
 
@@ -77,33 +77,33 @@ variable (k G Ω : Type*) [CommRing k] [Group G] [MulAction G Ω]
 /-! ### Characters -/
 
 /-- The **characters** of an action of `G` on `Ω`: the functions `χ : G → Ω → k` with
-`χ (h₂ * h₁) b = χ h₁ b + χ h₂ (h₁ • b)`. The value `χ h b` is the value of an additive function
-on the morphism from `b` to `h • b` of the action groupoid.
+`χ (g₂ * g₁) x = χ g₁ x + χ g₂ (g₁ • x)`. The value `χ g x` is the value of an additive function
+on the morphism from `x` to `g • x` of the action groupoid.
 
 [A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
 Definition 2.4, for conjugation. -/
 def characters : Submodule k (G → Ω → k) where
-  carrier := {χ | ∀ (h₁ h₂ : G) (b : Ω), χ (h₂ * h₁) b = χ h₁ b + χ h₂ (h₁ • b)}
-  add_mem' {χ ψ} hχ hψ h₁ h₂ b := by
-    simp only [Pi.add_apply, hχ h₁ h₂ b, hψ h₁ h₂ b]
+  carrier := {χ | ∀ (g₁ g₂ : G) (x : Ω), χ (g₂ * g₁) x = χ g₁ x + χ g₂ (g₁ • x)}
+  add_mem' {χ ψ} hχ hψ g₁ g₂ x := by
+    simp only [Pi.add_apply, hχ g₁ g₂ x, hψ g₁ g₂ x]
     abel
-  zero_mem' h₁ h₂ b := by simp
-  smul_mem' c {χ} hχ h₁ h₂ b := by simp only [Pi.smul_apply, hχ h₁ h₂ b, smul_add]
+  zero_mem' g₁ g₂ x := by simp
+  smul_mem' c {χ} hχ g₁ g₂ x := by simp only [Pi.smul_apply, hχ g₁ g₂ x, smul_add]
 
-/-- The **locally finite characters**: the characters `χ` such that `χ h` has finite support for
-each `h`.
+/-- The **locally finite characters**: the characters `χ` such that `χ g` has finite support for
+each `g`.
 
 [A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
 Definition 2.4, for conjugation. -/
 def locallyFiniteCharacters : Submodule k (G → Ω → k) where
-  carrier := {χ | χ ∈ characters k G Ω ∧ ∀ h : G, (Function.support (χ h)).Finite}
+  carrier := {χ | χ ∈ characters k G Ω ∧ ∀ g : G, (Function.support (χ g)).Finite}
   add_mem' {χ ψ} hχ hψ :=
-    ⟨add_mem hχ.1 hψ.1, fun h ↦
-      ((hχ.2 h).union (hψ.2 h)).subset (Function.support_add (χ h) (ψ h))⟩
-  zero_mem' := ⟨zero_mem _, fun h ↦ by simp⟩
+    ⟨add_mem hχ.1 hψ.1, fun g ↦
+      ((hχ.2 g).union (hψ.2 g)).subset (Function.support_add (χ g) (ψ g))⟩
+  zero_mem' := ⟨zero_mem _, fun g ↦ by simp⟩
   smul_mem' c {χ} hχ :=
-    ⟨Submodule.smul_mem _ c hχ.1, fun h ↦
-      (hχ.2 h).subset (Function.support_const_smul_subset c (χ h))⟩
+    ⟨Submodule.smul_mem _ c hχ.1, fun g ↦
+      (hχ.2 g).subset (Function.support_const_smul_subset c (χ g))⟩
 
 theorem locallyFiniteCharacters_le_characters :
     locallyFiniteCharacters k G Ω ≤ characters k G Ω :=
@@ -111,22 +111,22 @@ theorem locallyFiniteCharacters_le_characters :
 
 /-! ### Coboundaries -/
 
-/-- The **coboundary** of a function `f` on `Ω` is the function `fun h b ↦ f (h • b) - f b`. A
+/-- The **coboundary** of a function `f` on `Ω` is the function `fun g x ↦ f (g • x) - f x`. A
 function whose coboundary is `χ` is a potential of `χ`. -/
 def coboundary : (Ω → k) →ₗ[k] G → Ω → k where
-  toFun f h b := f (h • b) - f b
-  map_add' f g := by
-    ext h b
+  toFun f g x := f (g • x) - f x
+  map_add' f₁ f₂ := by
+    ext g x
     simp only [Pi.add_apply]
     abel
   map_smul' c f := by
-    ext h b
+    ext g x
     simp [mul_sub]
 
 variable {k G Ω} in
 @[simp]
-theorem coboundary_apply (f : Ω → k) (h : G) (b : Ω) :
-    coboundary k G Ω f h b = f (h • b) - f b :=
+theorem coboundary_apply (f : Ω → k) (g : G) (x : Ω) :
+    coboundary k G Ω f g x = f (g • x) - f x :=
   rfl
 
 /-- The **finite coboundaries**: the coboundaries of the finitely supported functions. -/
@@ -145,11 +145,11 @@ on the stabiliser of `u`.
 [A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
 Proposition 2.11, for conjugation. -/
 def loopRestriction (u : Ω) : characters k G Ω →ₗ[k] Additive (stabilizer G u) →+ k where
-  toFun χ := AddMonoidHom.mk' (fun h ↦ (χ : G → Ω → k) (h.toMul : stabilizer G u) u) fun a b ↦ by
-    have hb : ((b.toMul : stabilizer G u) : G) • u = u := b.toMul.property
-    have h := χ.property (b.toMul : stabilizer G u) (a.toMul : stabilizer G u) u
-    rw [hb] at h
-    simpa [add_comm] using h
+  toFun χ := AddMonoidHom.mk' (fun h ↦ (χ : G → Ω → k) (h.toMul : stabilizer G u) u) fun h₂ h₁ ↦ by
+    have hu : ((h₁.toMul : stabilizer G u) : G) • u = u := h₁.toMul.property
+    have hχ := χ.property (h₁.toMul : stabilizer G u) (h₂.toMul : stabilizer G u) u
+    rw [hu] at hχ
+    simpa [add_comm] using hχ
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -209,35 +209,35 @@ noncomputable def quotientEquivAdmissible [IsPretransitive G Ω] (u : Ω) :
 /-! ### Height functions -/
 
 /-- The **height functions** at `u`: the functions `F` on `G` with `F 1 = 0` and
-`F (g * h) = F g + κ h` for all `h` in the stabiliser of `u`, for some function `κ`. -/
+`F (x * h) = F x + κ h` for all `h` in the stabiliser of `u`, for some function `κ`. -/
 def heightFunctions (u : Ω) : Submodule k (G → k) where
   carrier := {F | F 1 = 0 ∧
-    ∃ κ : stabilizer G u → k, ∀ (g : G) (h : stabilizer G u), F (g * h) = F g + κ h}
+    ∃ κ : stabilizer G u → k, ∀ (x : G) (h : stabilizer G u), F (x * h) = F x + κ h}
   add_mem' := by
-    rintro F F' ⟨h₁, κ, hκ⟩ ⟨h₁', κ', hκ'⟩
-    refine ⟨by simp [h₁, h₁'], κ + κ', fun g h ↦ ?_⟩
+    rintro F F' ⟨hF, κ, hκ⟩ ⟨hF', κ', hκ'⟩
+    refine ⟨by simp [hF, hF'], κ + κ', fun x h ↦ ?_⟩
     simp only [Pi.add_apply, hκ, hκ']
     abel
   zero_mem' := ⟨rfl, 0, fun _ _ ↦ by simp⟩
   smul_mem' := by
-    rintro c F ⟨h₁, κ, hκ⟩
-    exact ⟨by simp [h₁], c • κ, fun g h ↦ by simp [hκ, mul_add]⟩
+    rintro c F ⟨hF, κ, hκ⟩
+    exact ⟨by simp [hF], c • κ, fun x h ↦ by simp [hκ, mul_add]⟩
 
-/-- The **height function** of a character `χ` at `u` is the function `g ↦ χ g u` on `G`. -/
+/-- The **height function** of a character `χ` at `u` is the function `x ↦ χ x u` on `G`. -/
 def heightFunction (u : Ω) : characters k G Ω →ₗ[k] heightFunctions k G Ω u where
   toFun χ :=
-    ⟨fun g ↦ (χ : G → Ω → k) g u, by simpa using χ.property 1 1 u,
-      fun h ↦ (χ : G → Ω → k) h u, fun g h ↦ by
+    ⟨fun x ↦ (χ : G → Ω → k) x u, by simpa using χ.property 1 1 u,
+      fun h ↦ (χ : G → Ω → k) h u, fun x h ↦ by
         have hu : (h : G) • u = u := h.property
-        change (χ : G → Ω → k) (g * h) u = (χ : G → Ω → k) g u + (χ : G → Ω → k) h u
-        rw [χ.property h g u, hu, add_comm]⟩
+        change (χ : G → Ω → k) (x * h) u = (χ : G → Ω → k) x u + (χ : G → Ω → k) h u
+        rw [χ.property h x u, hu, add_comm]⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 variable {k G Ω} in
 @[simp]
-theorem heightFunction_apply (u : Ω) (χ : characters k G Ω) (g : G) :
-    (heightFunction k G Ω u χ : G → k) g = (χ : G → Ω → k) g u :=
+theorem heightFunction_apply (u : Ω) (χ : characters k G Ω) (x : G) :
+    (heightFunction k G Ω u χ : G → k) x = (χ : G → Ω → k) x u :=
   rfl
 
 /-- For a transitive action, a character is determined by its height function at a point, and
@@ -247,7 +247,7 @@ theorem heightFunction_bijective [IsPretransitive G Ω] (u : Ω) :
   sorry
 
 /-- For a transitive action, the characters are the height functions at a point: `χ` corresponds
-to `g ↦ χ g u`. -/
+to `x ↦ χ x u`. -/
 noncomputable def charactersEquivHeightFunctions [IsPretransitive G Ω] (u : Ω) :
     characters k G Ω ≃ₗ[k] heightFunctions k G Ω u :=
   LinearEquiv.ofBijective (heightFunction k G Ω u) (heightFunction_bijective k G Ω u)

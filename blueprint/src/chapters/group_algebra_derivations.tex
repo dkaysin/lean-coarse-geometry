@@ -6,16 +6,16 @@ $D(ab) = D(a)\,b + a\,D(b)$, and the inner derivations are the maps $a \mapsto c
 derivations are the derivations modulo the inner ones.
 
 Let $G$ be a group acting on itself by conjugation, and let $k$ be a field. For a derivation $D$
-of the group algebra $k[G]$, let $\chi_D(h, b)$ be the coefficient of $b$ in $h^{-1} D(h)$. Then
+of the group algebra $k[G]$, let $\chi_D(g, x)$ be the coefficient of $x$ in $g^{-1} D(g)$. Then
 $\chi_D$ is a locally finite character of the conjugation action
 (Chapter~\ref{chap:group-action-characters}), and $D \mapsto \chi_D$ is a linear bijection from
 the derivations onto the locally finite characters (Arutyunov--Mishchenko, Theorem 3). The inner
-derivation of $c = \sum_b f(b)\,b$ has the character $\delta f$, so the inner derivations
+derivation of $c = \sum_x f(x)\,x$ has the character $\delta f$, so the inner derivations
 correspond to the coboundaries of finitely supported functions. A derivation is
 \emph{quasi-inner} if its character has a potential (Naianzin--Arutyunov, Definition 2.6).
 
 With the identification of locally finite characters and cocycles of
-Chapter~\ref{chap:group-action-characters}, the map $D \mapsto (h \mapsto D(h)\,h^{-1})$ identifies
+Chapter~\ref{chap:group-action-characters}, the map $D \mapsto (g \mapsto D(g)\,g^{-1})$ identifies
 the derivations with the crossed homomorphisms $G \to k[G]$ for conjugation and the inner
 derivations with the principal ones. So the outer derivations are the first cohomology of the
 conjugation representation (Naianzin--Arutyunov, Remark 2.15). The conjugation representation is
@@ -29,7 +29,7 @@ admissible homomorphisms of the centraliser of $u$.
 functions on the morphisms of the conjugation groupoid. This chapter uses the characters of the
 conjugation action of Chapter~\ref{chap:group-action-characters}, which are these functions
 written on $G \times G$, and reaches Mathlib's group cohomology through crossed homomorphisms.
-The references conjugate on the right; this chapter uses the left action $h \cdot b = hbh^{-1}$,
+The references conjugate on the right; this chapter uses the left action $g \cdot x = gxg^{-1}$,
 as Mathlib does.
 
 Mathlib's derivations are defined for commutative algebras only. How derivations of a

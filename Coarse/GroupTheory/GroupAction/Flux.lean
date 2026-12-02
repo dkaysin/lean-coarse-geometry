@@ -11,8 +11,8 @@ public import Mathlib.Algebra.BigOperators.Finprod
 /-!
 # The flux of a character through a partial translation
 
-For an action of a group `G` on a set `Ω`, a pair `(h, b)` stands for the morphism from `b` to
-`h • b` of the action groupoid. A partial translation is a set of such pairs with finitely many
+For an action of a group `G` on a set `Ω`, a pair `(g, x)` stands for the morphism from `x` to
+`g • x` of the action groupoid. A partial translation is a set of such pairs with finitely many
 group elements, in which each point is the source of at most one pair and the target of at most
 one. The flux of a function on `G × Ω` through a set of pairs is the sum of its values on the set.
 
@@ -44,8 +44,8 @@ namespace MulAction
 
 variable {G Ω : Type*}
 
-/-- A set of pairs `(h, b)` is a **partial translation** if it has finitely many first
-components, and each point is the source `b` of at most one pair and the target `h • b` of at
+/-- A set of pairs `(g, x)` is a **partial translation** if it has finitely many first
+components, and each point is the source `x` of at most one pair and the target `g • x` of at
 most one pair. -/
 structure IsPartialTranslation [SMul G Ω] (U : Set (G × Ω)) : Prop where
   /-- The pairs have finitely many first components. -/

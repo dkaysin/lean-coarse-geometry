@@ -13,13 +13,13 @@ public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 
 For a group `G` acting on a set `Ω`, the locally finite characters of the action are the
 `1`-cocycles of `G` in the permutation module `k[Ω]`: a character `χ` corresponds to the cocycle
-`h ↦ ∑ b, χ h b • (h • b)`. The coboundaries of finitely supported functions correspond to the
+`g ↦ ∑ x, χ g x • (g • x)`. The coboundaries of finitely supported functions correspond to the
 `1`-coboundaries.
 
 ## Main definitions
 
 * `MulAction.cochain k G Ω`: the linear map taking a locally finite character `χ` to the function
-  `h ↦ ∑ b, χ h b • (h • b)` from `G` to `k[Ω]`.
+  `g ↦ ∑ x, χ g x • (g • x)` from `G` to `k[Ω]`.
 * `MulAction.locallyFiniteCharactersEquivCocycles k G Ω`: the linear equivalence of the locally
   finite characters with `groupCohomology.cocycles₁ (Rep.ofMulAction k G Ω)`.
 
@@ -30,7 +30,7 @@ For a group `G` acting on a set `Ω`, the locally finite characters of the actio
 
 ## Implementation notes
 
-The coefficient of `b` in `MulAction.cochain k G Ω χ h` is `χ h (h⁻¹ • b)`. The types `k`, `G`
+The coefficient of `x` in `MulAction.cochain k G Ω χ g` is `χ g (g⁻¹ • x)`. The types `k`, `G`
 and `Ω` are in one universe, as `Rep.ofMulAction` asks.
 
 ## References
@@ -56,26 +56,26 @@ open groupCohomology
 variable (k G Ω : Type u) [CommRing k] [Group G] [MulAction G Ω]
 
 /-- The linear map taking a locally finite character `χ` to the function
-`h ↦ ∑ b, χ h b • (h • b)` from `G` to the permutation module `k[Ω]`. -/
+`g ↦ ∑ x, χ g x • (g • x)` from `G` to the permutation module `k[Ω]`. -/
 noncomputable def cochain : locallyFiniteCharacters k G Ω →ₗ[k] G → Rep.ofMulAction k G Ω :=
-  LinearMap.pi fun h ↦ (MonoidAlgebra.coeffLinearEquiv k).symm.toLinearMap ∘ₗ
-    { toFun := fun χ ↦ Finsupp.ofSupportFinite (fun b ↦ (χ : G → Ω → k) h (h⁻¹ • b))
-        (((χ.property.2 h).image (h • ·)).subset fun b hb ↦ ⟨h⁻¹ • b, hb, smul_inv_smul h b⟩)
+  LinearMap.pi fun g ↦ (MonoidAlgebra.coeffLinearEquiv k).symm.toLinearMap ∘ₗ
+    { toFun := fun χ ↦ Finsupp.ofSupportFinite (fun x ↦ (χ : G → Ω → k) g (g⁻¹ • x))
+        (((χ.property.2 g).image (g • ·)).subset fun x hx ↦ ⟨g⁻¹ • x, hx, smul_inv_smul g x⟩)
       map_add' := fun _ _ ↦ Finsupp.ext fun _ ↦ rfl
       map_smul' := fun _ _ ↦ Finsupp.ext fun _ ↦ rfl }
 
-/-- A locally finite character is determined by its function `h ↦ ∑ b, χ h b • (h • b)`. -/
+/-- A locally finite character is determined by its function `g ↦ ∑ x, χ g x • (g • x)`. -/
 theorem cochain_injective : Function.Injective (cochain k G Ω) := by
   sorry
 
-/-- The functions `h ↦ ∑ b, χ h b • (h • b)` of the locally finite characters are the
+/-- The functions `g ↦ ∑ x, χ g x • (g • x)` of the locally finite characters are the
 `1`-cocycles of `G` in the permutation module `k[Ω]`. -/
 theorem range_cochain :
     LinearMap.range (cochain k G Ω) = cocycles₁ (Rep.ofMulAction k G Ω) := by
   sorry
 
 /-- The locally finite characters of an action of `G` on `Ω` are the `1`-cocycles of `G` in the
-permutation module `k[Ω]`: `χ` corresponds to `h ↦ ∑ b, χ h b • (h • b)`.
+permutation module `k[Ω]`: `χ` corresponds to `g ↦ ∑ x, χ g x • (g • x)`.
 
 [A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
 Remark 2.15, for conjugation. -/
