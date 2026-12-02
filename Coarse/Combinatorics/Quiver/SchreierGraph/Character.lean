@@ -35,7 +35,7 @@ The vertices of the Schreier graph are `Quiver.SchreierGraph Ω ι`, a copy of `
 * [C. H. Houghton, *The first cohomology of a group with permutation module
   coefficients*][houghton1978], Theorem 1
 * [A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
-  Proposition 2.10
+  Theorem 2.7
 
 ## Tags
 
@@ -62,8 +62,9 @@ theorem coboundary_mem_locallyFiniteCharacters_iff
 family, has `n` ends, the locally finite coboundaries modulo the coboundaries of finitely
 supported functions form a space of dimension `n - 1`.
 
-[C. H. Houghton, *The first cohomology of a group with permutation module
-coefficients*][houghton1978], Theorem 1. -/
+[A. V. Naianzin, A. A. Arutyunov, *Number of ends of conjugacy diagrams*][naianzin2026],
+Theorem 2.7, for conjugation; [C. H. Houghton, *The first cohomology of a group with permutation
+module coefficients*][houghton1978], Theorem 1. -/
 theorem finrank_locallyFiniteCoboundaries_quotient [IsPretransitive G Ω] [Infinite Ω]
     (hι : Subgroup.closure (Set.range ι) = ⊤) {n : ℕ}
     (hn : (toSimpleGraph (V := Ω) ι).numEnds = n) :

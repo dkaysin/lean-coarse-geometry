@@ -1528,8 +1528,8 @@ attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff" (not
 
 attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient" (notReady := true)
   (latexEnv := "theorem")
-  (title := /-- Dimension of the locally finite coboundaries modulo the finite ones, Houghton
-    Thm.~1, Naianzin--Arutyunov Prop.~2.10 -/)
+  (title := /-- Dimension of the locally finite coboundaries modulo the finite ones,
+    Naianzin--Arutyunov Thm.~2.7, Houghton Thm.~1 -/)
   (statement := /-- Let $k$ be a field, let $\iota$ be a finite family that generates $G$, let the
     action be transitive and $\Omega$ infinite, and let the Schreier graph of $\iota$ have $n$
     ends, $n$ a natural number. Then the locally finite coboundaries modulo the finite
