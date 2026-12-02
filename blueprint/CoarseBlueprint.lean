@@ -1489,14 +1489,18 @@ attribute [blueprint "MulAction.flux" (notReady := true)
   MulAction.flux MulAction.IsPartialTranslation MulAction.IsTranslation
 
 attribute [blueprint "MulAction.flux_coboundary_eq_zero" (notReady := true) (latexEnv := "lemma")
-  (title := /-- The flux of a finite coboundary through a translation -/)
-  (statement := /-- If $f$ is finitely supported and $U$ is a translation, then
-    $\Phi_{\delta f}(U) = 0$. -/)
-  (proof := /-- Each point $b$ is the source of exactly one pair $(h_b, b)$ of $U$, and
-    $\sigma(b) = h_b \cdot b$ is a bijection of $\Omega$. So
-    $\Phi_{\delta f}(U) = \sum_b \bigl(f(\sigma(b)) - f(b)\bigr)$, where the terms vanish outside
-    the finite set $S \cup \sigma^{-1}(S)$, $S$ the support of $f$. Both $\sum_b f(\sigma(b))$ and
-    $\sum_b f(b)$ are finite sums, and they are equal because $\sigma$ is a bijection. -/)
+  (title := /-- The flux of a finite coboundary through a partial translation with the same
+    sources and targets -/)
+  (statement := /-- Let $f$ be finitely supported, and let $U$ be a partial translation such that
+    the set of the sources of its pairs is the set of their targets. Then
+    $\Phi_{\delta f}(U) = 0$. This holds for a translation, and for the pairs $(h, b)$ with $b$
+    in one orbit of the powers of $h$. -/)
+  (proof := /-- Let $A$ be the set of sources, which is the set of targets. Each point $b \in A$
+    is the source of exactly one pair $(h_b, b)$ of $U$, and $\sigma(b) = h_b \cdot b$ is a
+    bijection of $A$. So $\Phi_{\delta f}(U) = \sum_{b \in A} \bigl(f(\sigma(b)) - f(b)\bigr)$,
+    where the terms vanish outside the finite set $A \cap (S \cup \sigma^{-1}(S))$, $S$ the
+    support of $f$. Both $\sum_{b \in A} f(\sigma(b))$ and $\sum_{b \in A} f(b)$ are finite
+    sums, and they are equal because $\sigma$ is a bijection of $A$. -/)
   (proofUses := ["MulAction.flux", "MulAction.coboundary"])]
   MulAction.flux_coboundary_eq_zero
 
