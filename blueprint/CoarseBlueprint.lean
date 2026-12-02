@@ -7,6 +7,7 @@ module
 
 import Architect
 import Coarse.Combinatorics.Quiver.ConjDiagram
+import Coarse.Combinatorics.Quiver.SchreierGraph.Character
 import Coarse.Combinatorics.Quiver.SchreierGraph.Ends
 import Coarse.Combinatorics.SimpleGraph.Ends.AlmostConst
 import Coarse.Geometry.Group.CayleyGraphMetric
@@ -19,8 +20,10 @@ import Coarse.Geometry.Group.SvarcMilnorCoarse
 import Coarse.Geometry.Group.WithWordMetric
 import Mathlib.Geometry.Group.WordMetric
 import Coarse.Geometry.Group.WordMetricBounds
+import Coarse.GroupTheory.GroupAction.Flux
 import Coarse.GroupTheory.Houghton
 import Coarse.GroupTheory.PermWreathProduct
+import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
 import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
 import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry
@@ -1334,7 +1337,226 @@ attribute [blueprint "PermWreathProduct.closure_eq_top" (latexEnv := "propositio
   (proofUses := ["PermWreathProduct"])]
   PermWreathProduct.closure_eq_top
 
+/-! ## Characters of group actions
+
+Blueprint nodes for milestone M14, in `Coarse/GroupTheory/GroupAction/{Character, Flux}.lean`,
+`Coarse/RepresentationTheory/Homological/GroupCohomology/OfMulAction.lean` and
+`Coarse/Combinatorics/Quiver/SchreierGraph/Character.lean`.
+-/
+
+attribute [blueprint "MulAction.characters" (notReady := true)
+  (title := /-- Characters of an action, Naianzin--Arutyunov Def.~2.4, Houghton \S2 -/)
+  (statement := /-- The \emph{characters} of the action are the functions
+    $\chi \colon G \to \Omega \to k$ with
+    \[ \chi(g_2 g_1, x) = \chi(g_1, x) + \chi(g_2, g_1 \cdot x)
+       \qquad\text{for all } g_1, g_2 \in G,\ x \in \Omega. \]
+    They form a submodule of the functions $G \to \Omega \to k$. A character is \emph{locally
+    finite} if for each $g \in G$ the function $\chi(g, \cdot)$ has finite support. The locally
+    finite characters form a submodule. -/)]
+  MulAction.characters MulAction.locallyFiniteCharacters
+
+attribute [blueprint "MulAction.coboundary" (notReady := true)
+  (title := /-- Coboundaries and potentials, cf.\ Naianzin--Arutyunov after Def.~2.6 -/)
+  (statement := /-- The \emph{coboundary} of a function $f \colon \Omega \to k$ is the function
+    \[ (\delta f)(g, x) = f(g \cdot x) - f(x), \]
+    and $\delta$ is a linear map from the functions on $\Omega$ to the functions
+    $G \to \Omega \to k$. A function $f$ with $\delta f = \chi$ is a \emph{potential} of $\chi$.
+    The \emph{finite coboundaries} are the coboundaries of the finitely supported functions, and
+    the \emph{locally finite coboundaries} are the locally finite characters that are
+    coboundaries. -/)]
+  MulAction.coboundary MulAction.finiteCoboundaries MulAction.locallyFiniteCoboundaries
+
+attribute [blueprint "MulAction.loopRestriction" (notReady := true)
+  (title := /-- Restriction to loops and admissible homomorphisms, Naianzin--Arutyunov Def.~2.9
+    and Prop.~2.11 -/)
+  (statement := /-- Let $u \in \Omega$. The \emph{restriction to the loops at $u$} is the linear
+    map from the characters to $\operatorname{Hom}(G_u, k)$ that takes $\chi$ to
+    $h \mapsto \chi(h, u)$. It takes values in homomorphisms: for $h_1, h_2 \in G_u$ the identity
+    of a character at $x = u$ reads $\chi(h_2 h_1, u) = \chi(h_1, u) + \chi(h_2, u)$. The
+    \emph{admissible} homomorphisms at $u$ are the restrictions to the loops at $u$ of the locally
+    finite characters. They form a submodule of $\operatorname{Hom}(G_u, k)$. -/)]
+  MulAction.loopRestriction MulAction.admissible
+
+attribute [blueprint "MulAction.mem_range_coboundary_iff" (notReady := true) (latexEnv := "lemma")
+  (title := /-- Characters with a potential, cf.\ Naianzin--Arutyunov after Def.~2.6 and
+    Prop.~2.11 -/)
+  (statement := /-- A character is a coboundary if and only if its restriction to the loops at
+    every point is zero. If the action is transitive, then for every point $u$ the kernel of the
+    restriction to the loops at $u$ is the set of characters that are coboundaries. -/)
+  (proof := /-- If $\chi = \delta f$ and $h \in G_u$, then
+    $\chi(h, u) = f(h \cdot u) - f(u) = 0$.
+
+    Conversely, let the restrictions of $\chi$ to loops vanish at every point. Choose a point
+    $u_i$ in each orbit and put $f(y \cdot u_i) = \chi(y, u_i)$ for $y \in G$. This is well
+    defined: if $y \cdot u_i = y' \cdot u_i$, then $y' = y h$ with $h \in G_{u_i}$, and
+    $\chi(y h, u_i) = \chi(h, u_i) + \chi(y, h \cdot u_i) = \chi(y, u_i)$. For $x = y \cdot u_i$,
+    \[ (\delta f)(g, x) = \chi(g y, u_i) - \chi(y, u_i) = \chi(g, y \cdot u_i) = \chi(g, x). \]
+
+    The restrictions to loops at two points of one orbit vanish together: for $h \in G_u$ and
+    $y \in G$, the two ways of writing $y h = (y h y^{-1})\, y$ give
+    $\chi(h, u) + \chi(y, u) = \chi(y, u) + \chi(y h y^{-1}, y \cdot u)$, so
+    $\chi(y h y^{-1}, y \cdot u) = \chi(h, u)$, and $G_{y \cdot u} = y\, G_u\, y^{-1}$. For a
+    transitive action this gives the second statement. -/)
+  (proofUses := ["MulAction.coboundary", "MulAction.loopRestriction"])]
+  MulAction.mem_range_coboundary_iff MulAction.ker_loopRestriction
+
+attribute [blueprint "MulAction.quotientEquivAdmissible" (notReady := true)
+  (latexEnv := "theorem")
+  (title := /-- The exact sequence, Houghton Thm.~1, Naianzin--Arutyunov Prop.~2.10 -/)
+  (statement := /-- Let the action be transitive and let $u \in \Omega$. The restriction to the
+    loops at $u$ induces a linear equivalence from the locally finite characters modulo the
+    locally finite coboundaries onto the admissible homomorphisms at $u$. So, with $L$ the locally
+    finite characters, $P$ the locally finite coboundaries and $B$ the finite coboundaries, the
+    sequence
+    \[ 0 \to P/B \to L/B \to \{\text{admissible homomorphisms at } u\} \to 0 \]
+    is exact. -/)
+  (proof := /-- The image of $L$ under the restriction to the loops at $u$ is the space of
+    admissible homomorphisms, by definition. Its kernel on $L$ is the set of locally finite
+    characters that are coboundaries, by Lemma~\ref{MulAction.mem_range_coboundary_iff}, that is,
+    $P$. The equivalence is the first isomorphism theorem. The sequence follows since
+    $B \le P \le L$. -/)]
+  MulAction.quotientEquivAdmissible MulAction.ker_loopRestriction_comp_inclusion
+
+attribute [blueprint "MulAction.locallyFiniteCharactersEquivCocycles" (notReady := true)
+  (latexEnv := "theorem")
+  (title := /-- Locally finite characters are cocycles, Houghton \S2, Naianzin--Arutyunov
+    Rem.~2.15 -/)
+  (statement := /-- The map that takes a locally finite character $\chi$ to the function
+    \[ c_\chi(g) = \sum_{x \in \Omega} \chi(g, x)\,(g \cdot x) \]
+    from $G$ to $k[\Omega]$ is linear and injective, and its image is the space of $1$-cocycles of
+    $G$ in $k[\Omega]$. So it is a linear equivalence from the locally finite characters onto the
+    $1$-cocycles. It takes the finite coboundaries onto the $1$-coboundaries. -/)
+  (proof := /-- The sum is finite because $\chi$ is locally finite, and $\chi(g, x)$ is the
+    coefficient of $g \cdot x$ in $c_\chi(g)$. So $\chi \mapsto c_\chi$ is injective, and every
+    function $c \colon G \to k[\Omega]$ is $c_\chi$ for the function $\chi$ with $\chi(g, x)$ the
+    coefficient of $g \cdot x$ in $c(g)$, which has finite support in $x$ for each $g$. Compare
+    the coefficients of $g_2 g_1 \cdot x$ in $c(g_2 g_1) = g_2 \cdot c(g_1) + c(g_2)$: on the left
+    it is $\chi(g_2 g_1, x)$; in $g_2 \cdot c(g_1)$ it is the coefficient of $g_1 \cdot x$ in
+    $c(g_1)$, which is $\chi(g_1, x)$; in $c(g_2)$ it is $\chi(g_2, g_1 \cdot x)$. So $c_\chi$ is
+    a cocycle if and only if $\chi$ is a character.
+
+    For a finitely supported $f$ and $a = \sum_x f(x)\, x$,
+    \[ c_{\delta f}(g) = \sum_x f(g \cdot x)\,(g \cdot x) - \sum_x f(x)\,(g \cdot x)
+       = a - g \cdot a, \]
+    so the finite coboundaries go onto the $1$-coboundaries. -/)
+  (proofUses := ["MulAction.characters", "MulAction.coboundary"])]
+  MulAction.locallyFiniteCharactersEquivCocycles MulAction.cochain MulAction.cochain_injective
+  MulAction.range_cochain MulAction.map_finiteCoboundaries
+
+attribute [blueprint "MulAction.heightFunctions" (notReady := true)
+  (title := /-- Height functions -/)
+  (statement := /-- Let $u \in \Omega$. A \emph{height function} at $u$ is a function
+    $F \colon G \to k$ with $F(1) = 0$ for which there is a function $\kappa \colon G_u \to k$
+    with
+    \[ F(x h) = F(x) + \kappa(h) \qquad\text{for all } x \in G,\ h \in G_u. \]
+    The height functions at $u$ form a submodule of the functions on $G$. The \emph{height
+    function} of a character $\chi$ at $u$ is $F_\chi(x) = \chi(x, u)$. It is a height function,
+    with $\kappa(h) = \chi(h, u)$: the identity of a character with $g_1 = g_2 = 1$ gives
+    $\chi(1, u) = 0$, and with $g_1 = h \in G_u$, $g_2 = x$ it gives
+    $F_\chi(x h) = \chi(h, u) + \chi(x, u)$. The map $\chi \mapsto F_\chi$ is linear. -/)]
+  MulAction.heightFunctions MulAction.heightFunction
+
+attribute [blueprint "MulAction.charactersEquivHeightFunctions" (notReady := true)
+  (latexEnv := "theorem")
+  (title := /-- Characters of a transitive action as functions on the group -/)
+  (statement := /-- Let the action be transitive and let $u \in \Omega$. The map that takes a
+    character $\chi$ to its height function $F_\chi(x) = \chi(x, u)$ is bijective, so it is a
+    linear equivalence from the characters onto the height functions at $u$. The function $\kappa$
+    of $F_\chi$ is the restriction of $\chi$ to the loops at $u$, and
+    $\chi(g, x \cdot u) = F_\chi(g x) - F_\chi(x)$. -/)
+  (proof := /-- The identity of a character with $g_1 = x$, $g_2 = g$ at the point $u$ gives
+    $\chi(g, x \cdot u) = F_\chi(g x) - F_\chi(x)$, so $\chi$ is determined by $F_\chi$, every
+    point being $x \cdot u$ for some $x \in G$.
+
+    Conversely let $F$ be a height function with $\kappa$. Put
+    $\chi(g, x \cdot u) = F(g x) - F(x)$. This does not depend on $x$: for $h \in G_u$,
+    $F(g x h) - F(x h) = F(g x) + \kappa(h) - F(x) - \kappa(h)$. It is a character:
+    $\chi(g_2 g_1, x \cdot u) = \bigl(F(g_1 x) - F(x)\bigr) + \bigl(F(g_2 g_1 x) - F(g_1 x)\bigr)$.
+    And $F_\chi(x) = F(x) - F(1) = F(x)$. -/)
+  (proofUses := ["MulAction.heightFunctions", "MulAction.loopRestriction"])]
+  MulAction.charactersEquivHeightFunctions MulAction.heightFunction_bijective
+
+attribute [blueprint "MulAction.flux" (notReady := true)
+  (title := /-- Partial translations and the flux -/)
+  (statement := /-- A set $U \subseteq G \times \Omega$ is a \emph{partial translation} if its
+    pairs have finitely many first components and the maps $(g, x) \mapsto x$ and
+    $(g, x) \mapsto g \cdot x$ are injective on $U$. It is a \emph{translation} if moreover both
+    maps take $U$ onto $\Omega$. The \emph{flux} of a function $\chi$ on $G \times \Omega$ with
+    values in a commutative monoid through a set $U$ is
+    \[ \Phi_\chi(U) = \sum_{(g, x) \in U} \chi(g, x), \]
+    the sum being zero if infinitely many terms are nonzero. For a locally finite character and a
+    partial translation finitely many terms are nonzero. -/)]
+  MulAction.flux MulAction.IsPartialTranslation MulAction.IsTranslation
+
+attribute [blueprint "MulAction.flux_coboundary_eq_zero" (notReady := true) (latexEnv := "lemma")
+  (title := /-- The flux of a finite coboundary through a partial translation with the same
+    sources and targets -/)
+  (statement := /-- Let $f$ be finitely supported, and let $U$ be a partial translation such that
+    the set of the sources of its pairs is the set of their targets. Then
+    $\Phi_{\delta f}(U) = 0$. This holds for a translation, and for the pairs $(g, x)$ with $x$
+    in one orbit of the powers of $g$. -/)
+  (proof := /-- Let $A$ be the set of sources, which is the set of targets. Each point $x \in A$
+    is the source of exactly one pair $(g_x, x)$ of $U$, and $\sigma(x) = g_x \cdot x$ is a
+    bijection of $A$. So $\Phi_{\delta f}(U) = \sum_{x \in A} \bigl(f(\sigma(x)) - f(x)\bigr)$,
+    where the terms vanish outside the finite set $A \cap (S \cup \sigma^{-1}(S))$, $S$ the
+    support of $f$. Both $\sum_{x \in A} f(\sigma(x))$ and $\sum_{x \in A} f(x)$ are finite
+    sums, and they are equal because $\sigma$ is a bijection of $A$. -/)
+  (proofUses := ["MulAction.flux", "MulAction.coboundary"])]
+  MulAction.flux_coboundary_eq_zero
+
+attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff" (notReady := true)
+  (latexEnv := "lemma")
+  (title := /-- Locally finite coboundaries and almost constant functions, cf.\
+    Naianzin--Arutyunov after Def.~2.6 -/)
+  (statement := /-- Let $k$ be a field and let $\iota$ be a finite family that generates $G$. For
+    a function $f$ on $\Omega$, the coboundary $\delta f$ is locally finite if and only if $f$ is
+    almost constant on the Schreier graph of $\iota$
+    (Definition~\ref{SimpleGraph.almostConst}). -/)
+  (proof := /-- The function $f$ is almost constant if and only if for each $s$ the set of $x$
+    with $f(\iota(s) \cdot x) \ne f(x)$ is finite: there are finitely many $s$, and each edge is
+    given by some $s$ and one of its ends. That set is the support of
+    $(\delta f)(\iota(s), \cdot)$. So if $\delta f$ is locally finite, $f$ is almost constant.
+    Conversely, if $(\delta f)(\iota(s), \cdot)$ has finite support for each $s$, then
+    $(\delta f)(g, \cdot)$ has finite support for every $g$ in the subgroup generated by $\iota$,
+    which is $G$: the support of $\chi(g_2 g_1, \cdot)$ lies in the union of the support of
+    $\chi(g_1, \cdot)$ and the preimage under $g_1$ of the support of $\chi(g_2, \cdot)$, and the
+    support of $\chi(g^{-1}, \cdot)$ is the image under $g$ of the support of
+    $\chi(g, \cdot)$. -/)
+  (proofUses := ["MulAction.coboundary", "SimpleGraph.almostConst",
+    "Quiver.SchreierGraph.toSimpleGraph"])]
+  MulAction.coboundary_mem_locallyFiniteCharacters_iff
+
+attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient" (notReady := true)
+  (latexEnv := "theorem")
+  (title := /-- Dimension of the locally finite coboundaries modulo the finite ones,
+    Naianzin--Arutyunov Thm.~2.7, Houghton Thm.~1 -/)
+  (statement := /-- Let $k$ be a field, let $\iota$ be a finite family that generates $G$, let the
+    action be transitive and $\Omega$ infinite, and let the Schreier graph of $\iota$ have $n$
+    ends, $n$ a natural number. Then the locally finite coboundaries modulo the finite
+    coboundaries form a space of dimension $n - 1$. -/)
+  (proof := /-- The graph is connected, because the action is transitive and $\iota$ generates
+    $G$, and locally finite, because the family is finite. Let $A$ be the almost constant
+    functions and $F$ the finitely supported functions; $F \le A$. By
+    Lemma~\ref{MulAction.coboundary_mem_locallyFiniteCharacters_iff}, $\delta$ takes $A$ onto the
+    locally finite coboundaries. Its kernel is the constants, since the action is transitive. A
+    function $f \in A$ has $\delta f$ a finite coboundary if and only if $f$ is the sum of a
+    finitely supported function and a constant. So $\delta$ induces a linear equivalence of
+    $A / (F + k \cdot 1)$ with the locally finite coboundaries modulo the finite ones.
+
+    The space $A / F$ has dimension $n$
+    (Theorem~\ref{SimpleGraph.finrank_almostConst_quotient}). The constant function $1$ is not
+    finitely supported, as $\Omega$ is infinite, so its image spans a line in $A / F$, and
+    $A / (F + k \cdot 1)$ is the quotient of $A / F$ by this line. Its dimension is $n - 1$. -/)
+  (proofUses := ["MulAction.coboundary_mem_locallyFiniteCharacters_iff",
+    "SimpleGraph.finrank_almostConst_quotient"])]
+  MulAction.finrank_locallyFiniteCoboundaries_quotient
+
+/-! ## Coarse spaces with a group action
+
+Blueprint nodes for milestone M15. None is formalized yet.
+-/
+
 /-! ## Derivations of group algebras
 
-Blueprint nodes for milestone M14. None is formalized yet.
+Blueprint nodes for milestone M16. None is formalized yet.
 -/
