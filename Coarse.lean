@@ -14,6 +14,7 @@ public import Coarse.Combinatorics.SimpleGraph.Ends.AlmostConst
 public import Coarse.Combinatorics.SimpleGraph.Ends.NumEnds
 public import Coarse.Combinatorics.SimpleGraph.Metric
 public import Coarse.Combinatorics.SimpleGraph.Paths
+public import Coarse.Combinatorics.SimpleGraph.Realization
 public import Coarse.Combinatorics.SimpleGraph.WithDist
 public import Coarse.Data.List.Chain
 public import Coarse.Geometry.Group.CayleyGraphMetric

@@ -10,6 +10,7 @@ import Coarse.Combinatorics.Quiver.ConjDiagram
 import Coarse.Combinatorics.Quiver.SchreierGraph.Character
 import Coarse.Combinatorics.Quiver.SchreierGraph.Ends
 import Coarse.Combinatorics.SimpleGraph.Ends.AlmostConst
+import Coarse.Combinatorics.SimpleGraph.Realization
 import Coarse.Geometry.Group.CayleyGraphMetric
 import Coarse.Geometry.Group.CayleySimpleGraph
 import Coarse.Geometry.Group.Hyperbolic
@@ -321,8 +322,7 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
 /-! ## Graphs as metric spaces
 
 Blueprint nodes of the chapter `graph_metrics.tex`, for
-`Coarse/Combinatorics/SimpleGraph/WithDist.lean`. The geometric realisation is not
-formalized yet.
+`Coarse/Combinatorics/SimpleGraph/{WithDist, Realization}.lean`.
 -/
 
 attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
@@ -341,6 +341,62 @@ attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
   SimpleGraph.WithDist SimpleGraph.WithDist.instMetricSpace
   SimpleGraph.WithDist.isCoarselyGeodesicSpaceWith SimpleGraph.Iso.isometry_withDist
   SimpleGraph.Preconnected.finite_setOf_dist_le
+
+attribute [blueprint "SimpleGraph.Realization"
+  (title := /-- Geometric realisation, cf.\ Bridson--Haefliger Def.~I.1.9 -/)
+  (statement := /-- Let $\Gamma$ be a simple graph with vertex set $V$ and graph distance
+    $d_\Gamma$. Its \emph{geometric realisation} $|\Gamma|$ is obtained from a copy of $[0, 1]$
+    for each edge by gluing the endpoints of the copy for the edge $\{u, u'\}$ to the vertices $u$
+    and $u'$. A point of $|\Gamma|$ is a vertex, or the point at parameter $s \in (0, 1)$ on the
+    edge from $u$ to $u'$, which is the point at parameter $1 - s$ on the edge from $u'$ to $u$.
+    Each vertex $v$ is a point of $|\Gamma|$, which defines the \emph{vertex map}
+    $V \to |\Gamma|$. The distance from a point $p$ to a vertex $v$ is $d_\Gamma(u, v)$ if $p$ is
+    the vertex $u$, and
+    \[ d(p, v) = \min\{s + d_\Gamma(u, v),\ 1 - s + d_\Gamma(u', v)\} \]
+    if $p$ is at parameter $s$ on the edge from $u$ to $u'$. The distance from $p$ to the point
+    $q$ at parameter $t$ on the edge from $v$ to $v'$ is the difference of the parameters of $p$
+    and $q$, read from the same endpoint, if $p$ lies inside the same edge, and
+    $\min\{d(p, v) + t,\ d(p, v') + 1 - t\}$ otherwise. If $\Gamma$ is preconnected, this
+    distance is a metric. -/)
+  (proof := /-- The formula does not depend on the endpoint from which a parameter is read:
+    exchanging the endpoints of an edge exchanges the two terms of each minimum. It is
+    symmetric, since both sides expand to the least of the four numbers
+    $d(p, a) + d_\Gamma(a, b) + d(b, q)$ over the endpoints $a$ of the edge of $p$ and $b$ of
+    the edge of $q$. It vanishes only on the diagonal: each of these numbers is positive, and two
+    points of one edge at distance $0$ have the same parameter. For the triangle inequality, each
+    number in the formula is the length of a path made of a piece of an edge, a walk in $\Gamma$
+    and a piece of an edge, and the distance is the least such length. A path from $p$ to $q$
+    followed by a path from $q$ to $r$ is a path from $p$ to $r$; if it meets a vertex, cutting
+    it at its first and last vertex shows that it is at least one of the numbers of the formula
+    for $p$ and $r$, and otherwise the three points lie inside one edge and the inequality is that
+    of $\mathbb{R}$. -/)]
+  SimpleGraph.Realization SimpleGraph.Realization.vertex SimpleGraph.Realization.instMetricSpace
+
+attribute [blueprint "SimpleGraph.Realization.dist_vertex"
+  (latexEnv := "lemma")
+  (title := /-- Vertices of the realisation -/)
+  (statement := /-- The vertex map of a graph $\Gamma$ preserves distances: the distance in
+    $|\Gamma|$ between two vertices is their graph distance. If $\Gamma$ is preconnected, every
+    point of $|\Gamma|$ is within $\frac12$ of a vertex; in particular the vertex map has
+    quasi-dense range. -/)
+  (proof := /-- The first statement holds by definition. A point at parameter $s$ on the edge
+    from $u$ to $u'$ is at distance $\min\{s, 1 - s\} \le \frac12$ from $u$ or $u'$. -/)]
+  SimpleGraph.Realization.dist_vertex SimpleGraph.Realization.quasiDenseRange_vertex
+
+attribute [blueprint "SimpleGraph.Realization.isGeodesicSpace"
+  (latexEnv := "lemma")
+  (title := /-- The realisation is geodesic, cf.\ Bridson--Haefliger I.1.9 -/)
+  (statement := /-- The geometric realisation of a preconnected graph is a geodesic space. -/)
+  (proof := /-- If $p, q$ lie inside one edge, the segment of the edge between them is a
+    geodesic. Otherwise take endpoints $a, b$ attaining the minimum in the formula for $d(p, q)$
+    and a walk $a = w_0, \dots, w_n = b$ with $n = d_\Gamma(a, b)$. Run from $p$ to $a$ along its
+    edge, then along the edges $w_i w_{i+1}$ at unit speed, then from $b$ to $q$. This map
+    $\gamma$ is defined on $[0, d(p, q)]$, $1$-Lipschitz on each piece and hence everywhere, and
+    joins $p$ to $q$. A $1$-Lipschitz map $\gamma \colon [0, \ell] \to X$ with
+    $d(\gamma(0), \gamma(\ell)) = \ell$ is isometric: for $s \le t$,
+    $d(\gamma(s), \gamma(t)) \ge \ell - d(\gamma(0), \gamma(s)) - d(\gamma(t), \gamma(\ell)) \ge
+    \ell - s - (\ell - t) = t - s$. -/)]
+  SimpleGraph.Realization.isGeodesicSpace
 
 /-! ## Word metrics and Cayley graphs
 
