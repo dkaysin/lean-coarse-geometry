@@ -10,21 +10,15 @@ the cosets $G/H$ of a subgroup does not depend on the finite generating family
 describes the ends by functions on the vertices (Geoghegan, Proposition 13.4.11), which
 Chapter~\ref{chap:group-action-characters} uses.
 
-\paragraph{Differences from the references.} L\"oh defines the ends of a geodesic space by proper
-rays (Definition 8.2.1) and proves their invariance under quasi-isometries (Proposition 8.2.8). This
-chapter works with graphs: ends are counted through components of complements of finite vertex
-sets, as in Mathlib and in Dru\c{t}u--Kapovich, and invariance is proved for quasi-isometries of
-the graph metrics (Chapter~\ref{chap:graph-metrics}) of preconnected locally finite graphs.
-For a connected
-locally finite graph the two notions of ends agree; that comparison is not formalized. The sources
-use right actions and right cosets $H\backslash G$; this chapter uses left actions and left cosets
-$G/H$, as Mathlib does. Inversion $Hg \mapsto g^{-1}H$ identifies the two graphs with the same
-labels and reversed arrows, so a value carried along an arrow changes sign. Nothing is lost:
-ends, distances and the components of a graph do not see the orientation.
-
 \section*{Schreier graphs}
 
 \inputleannode{Quiver.SchreierGraph.toSimpleGraph}
+
+\paragraph{Differences from the references.} The references use right actions and right cosets
+$H\backslash G$; this chapter uses left actions and left cosets $G/H$, as Mathlib does. Inversion
+$Hg \mapsto g^{-1}H$ identifies the two graphs with the same labels and reversed arrows, so a value
+carried along an arrow changes sign. Nothing is lost: ends, distances and the components of a
+graph do not see the orientation.
 
 \inputleannode{Quiver.SchreierGraph.mulCayleyIso}
 
@@ -50,6 +44,13 @@ uses no rays.
 \inputleannode{SimpleGraph.numEnds_eq_card_end}
 
 \inputleannode{SimpleGraph.numEnds_eq_of_isQuasiIsometry}
+
+\paragraph{Differences from L\"oh.} L\"oh defines the ends of a geodesic space by proper rays
+(Definition 8.2.1) and proves their invariance under quasi-isometries (Proposition 8.2.8). This
+chapter works with graphs: ends are counted through components of complements of finite vertex
+sets, as in Mathlib and in Dru\c{t}u--Kapovich, and invariance is proved for quasi-isometries of
+the graph metrics (Chapter~\ref{chap:graph-metrics}) of preconnected locally finite graphs. For a
+connected locally finite graph the two notions of ends agree; that comparison is not formalized.
 
 \inputleannode{Quiver.SchreierGraph.isQuasiIsometry_congr}
 

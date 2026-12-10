@@ -23,6 +23,7 @@ import Coarse.Geometry.Group.WordMetricBounds
 import Coarse.GroupTheory.GroupAction.Flux
 import Coarse.GroupTheory.Houghton
 import Coarse.GroupTheory.PermWreathProduct
+import Coarse.RepresentationTheory.GroupAlgebraDerivation
 import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
 import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.Algebra.CoarselyBoundedMod
@@ -1063,32 +1064,32 @@ Blueprint nodes of the chapter `group_action_characters.tex`, for
 `Coarse/Combinatorics/Quiver/SchreierGraph/Character.lean`.
 -/
 
-attribute [blueprint "MulAction.characters" (notReady := true)
+attribute [blueprint "MulAction.characters"
   (title := /-- Characters of an action, Naianzin--Arutyunov Def.~2.4, Houghton \S2 -/)
   (statement := /-- The \emph{characters} of the action are the functions
-    $\chi \colon G \to \Omega \to k$ with
+    $\chi \colon G \to X \to k$ with
     \[ \chi(g_2 g_1, x) = \chi(g_1, x) + \chi(g_2, g_1 \cdot x)
-       \qquad\text{for all } g_1, g_2 \in G,\ x \in \Omega. \]
-    They form a submodule of the functions $G \to \Omega \to k$. A character is \emph{locally
+       \qquad\text{for all } g_1, g_2 \in G,\ x \in X. \]
+    They form a submodule of the functions $G \to X \to k$. A character is \emph{locally
     finite} if for each $g \in G$ the function $\chi(g, \cdot)$ has finite support. The locally
     finite characters form a submodule. -/)]
   MulAction.characters MulAction.locallyFiniteCharacters
 
-attribute [blueprint "MulAction.coboundary" (notReady := true)
+attribute [blueprint "MulAction.coboundary"
   (title := /-- Coboundaries and potentials, cf.\ Naianzin--Arutyunov after Def.~2.6 -/)
-  (statement := /-- The \emph{coboundary} of a function $f \colon \Omega \to k$ is the function
+  (statement := /-- The \emph{coboundary} of a function $f \colon X \to k$ is the function
     \[ (\delta f)(g, x) = f(g \cdot x) - f(x), \]
-    and $\delta$ is a linear map from the functions on $\Omega$ to the functions
-    $G \to \Omega \to k$. A function $f$ with $\delta f = \chi$ is a \emph{potential} of $\chi$.
+    and $\delta$ is a linear map from the functions on $X$ to the functions
+    $G \to X \to k$. A function $f$ with $\delta f = \chi$ is a \emph{potential} of $\chi$.
     The \emph{finite coboundaries} are the coboundaries of the finitely supported functions, and
     the \emph{locally finite coboundaries} are the locally finite characters that are
     coboundaries. -/)]
   MulAction.coboundary MulAction.finiteCoboundaries MulAction.locallyFiniteCoboundaries
 
-attribute [blueprint "MulAction.loopRestriction" (notReady := true)
+attribute [blueprint "MulAction.loopRestriction"
   (title := /-- Restriction to loops and admissible homomorphisms, Naianzin--Arutyunov Def.~2.9
     and Prop.~2.11 -/)
-  (statement := /-- Let $u \in \Omega$. The \emph{restriction to the loops at $u$} is the linear
+  (statement := /-- Let $u \in X$. The \emph{restriction to the loops at $u$} is the linear
     map from the characters to $\operatorname{Hom}(G_u, k)$ that takes $\chi$ to
     $h \mapsto \chi(h, u)$. It takes values in homomorphisms: for $h_1, h_2 \in G_u$ the identity
     of a character at $x = u$ reads $\chi(h_2 h_1, u) = \chi(h_1, u) + \chi(h_2, u)$. The
@@ -1096,7 +1097,7 @@ attribute [blueprint "MulAction.loopRestriction" (notReady := true)
     finite characters. They form a submodule of $\operatorname{Hom}(G_u, k)$. -/)]
   MulAction.loopRestriction MulAction.admissible
 
-attribute [blueprint "MulAction.mem_range_coboundary_iff" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "MulAction.mem_range_coboundary_iff" (latexEnv := "lemma")
   (title := /-- Characters with a potential, cf.\ Naianzin--Arutyunov after Def.~2.6 and
     Prop.~2.11 -/)
   (statement := /-- A character is a coboundary if and only if its restriction to the loops at
@@ -1115,14 +1116,13 @@ attribute [blueprint "MulAction.mem_range_coboundary_iff" (notReady := true) (la
     $y \in G$, the two ways of writing $y h = (y h y^{-1})\, y$ give
     $\chi(h, u) + \chi(y, u) = \chi(y, u) + \chi(y h y^{-1}, y \cdot u)$, so
     $\chi(y h y^{-1}, y \cdot u) = \chi(h, u)$, and $G_{y \cdot u} = y\, G_u\, y^{-1}$. For a
-    transitive action this gives the second statement. -/)
-  (proofUses := ["MulAction.coboundary", "MulAction.loopRestriction"])]
+    transitive action this gives the second statement. -/)]
   MulAction.mem_range_coboundary_iff MulAction.ker_loopRestriction
 
-attribute [blueprint "MulAction.quotientEquivAdmissible" (notReady := true)
+attribute [blueprint "MulAction.quotientEquivAdmissible"
   (latexEnv := "theorem")
   (title := /-- The exact sequence, Houghton Thm.~1, Naianzin--Arutyunov Prop.~2.10 -/)
-  (statement := /-- Let the action be transitive and let $u \in \Omega$. The restriction to the
+  (statement := /-- Let the action be transitive and let $u \in X$. The restriction to the
     loops at $u$ induces a linear equivalence from the locally finite characters modulo the
     locally finite coboundaries onto the admissible homomorphisms at $u$. So, with $L$ the locally
     finite characters, $P$ the locally finite coboundaries and $B$ the finite coboundaries, the
@@ -1136,18 +1136,18 @@ attribute [blueprint "MulAction.quotientEquivAdmissible" (notReady := true)
     $B \le P \le L$. -/)]
   MulAction.quotientEquivAdmissible MulAction.ker_loopRestriction_comp_inclusion
 
-attribute [blueprint "MulAction.locallyFiniteCharactersEquivCocycles" (notReady := true)
+attribute [blueprint "MulAction.locallyFiniteCharactersEquivCocycles"
   (latexEnv := "theorem")
   (title := /-- Locally finite characters are cocycles, Houghton \S2, Naianzin--Arutyunov
     Rem.~2.15 -/)
   (statement := /-- The map that takes a locally finite character $\chi$ to the function
-    \[ c_\chi(g) = \sum_{x \in \Omega} \chi(g, x)\,(g \cdot x) \]
-    from $G$ to $k[\Omega]$ is linear and injective, and its image is the space of $1$-cocycles of
-    $G$ in $k[\Omega]$. So it is a linear equivalence from the locally finite characters onto the
+    \[ c_\chi(g) = \sum_{x \in X} \chi(g, x)\,(g \cdot x) \]
+    from $G$ to $k[X]$ is linear and injective, and its image is the space of $1$-cocycles of
+    $G$ in $k[X]$. So it is a linear equivalence from the locally finite characters onto the
     $1$-cocycles. It takes the finite coboundaries onto the $1$-coboundaries. -/)
   (proof := /-- The sum is finite because $\chi$ is locally finite, and $\chi(g, x)$ is the
     coefficient of $g \cdot x$ in $c_\chi(g)$. So $\chi \mapsto c_\chi$ is injective, and every
-    function $c \colon G \to k[\Omega]$ is $c_\chi$ for the function $\chi$ with $\chi(g, x)$ the
+    function $c \colon G \to k[X]$ is $c_\chi$ for the function $\chi$ with $\chi(g, x)$ the
     coefficient of $g \cdot x$ in $c(g)$, which has finite support in $x$ for each $g$. Compare
     the coefficients of $g_2 g_1 \cdot x$ in $c(g_2 g_1) = g_2 \cdot c(g_1) + c(g_2)$: on the left
     it is $\chi(g_2 g_1, x)$; in $g_2 \cdot c(g_1)$ it is the coefficient of $g_1 \cdot x$ in
@@ -1157,14 +1157,13 @@ attribute [blueprint "MulAction.locallyFiniteCharactersEquivCocycles" (notReady 
     For a finitely supported $f$ and $a = \sum_x f(x)\, x$,
     \[ c_{\delta f}(g) = \sum_x f(g \cdot x)\,(g \cdot x) - \sum_x f(x)\,(g \cdot x)
        = a - g \cdot a, \]
-    so the finite coboundaries go onto the $1$-coboundaries. -/)
-  (proofUses := ["MulAction.characters", "MulAction.coboundary"])]
+    so the finite coboundaries go onto the $1$-coboundaries. -/)]
   MulAction.locallyFiniteCharactersEquivCocycles MulAction.cochain MulAction.cochain_injective
   MulAction.range_cochain MulAction.map_finiteCoboundaries
 
-attribute [blueprint "MulAction.heightFunctions" (notReady := true)
+attribute [blueprint "MulAction.heightFunctions"
   (title := /-- Height functions -/)
-  (statement := /-- Let $u \in \Omega$. A \emph{height function} at $u$ is a function
+  (statement := /-- Let $u \in X$. A \emph{height function} at $u$ is a function
     $F \colon G \to k$ with $F(1) = 0$ for which there is a function $\kappa \colon G_u \to k$
     with
     \[ F(x h) = F(x) + \kappa(h) \qquad\text{for all } x \in G,\ h \in G_u. \]
@@ -1175,10 +1174,10 @@ attribute [blueprint "MulAction.heightFunctions" (notReady := true)
     $F_\chi(x h) = \chi(h, u) + \chi(x, u)$. The map $\chi \mapsto F_\chi$ is linear. -/)]
   MulAction.heightFunctions MulAction.heightFunction
 
-attribute [blueprint "MulAction.charactersEquivHeightFunctions" (notReady := true)
+attribute [blueprint "MulAction.charactersEquivHeightFunctions"
   (latexEnv := "theorem")
   (title := /-- Characters of a transitive action as functions on the group -/)
-  (statement := /-- Let the action be transitive and let $u \in \Omega$. The map that takes a
+  (statement := /-- Let the action be transitive and let $u \in X$. The map that takes a
     character $\chi$ to its height function $F_\chi(x) = \chi(x, u)$ is bijective, so it is a
     linear equivalence from the characters onto the height functions at $u$. The function $\kappa$
     of $F_\chi$ is the restriction of $\chi$ to the loops at $u$, and
@@ -1197,24 +1196,23 @@ attribute [blueprint "MulAction.charactersEquivHeightFunctions" (notReady := tru
     And $F_\chi(x) = F(x) - F(1) = F(x)$.
 
     Every point is $x \cdot u$ for some $x \in G$, so by the first identity the support of
-    $\chi(g, \cdot)$ is the set of points $x \cdot u$ with $F_\chi(g x) \ne F_\chi(x)$. -/)
-  (proofUses := ["MulAction.heightFunctions", "MulAction.loopRestriction"])]
+    $\chi(g, \cdot)$ is the set of points $x \cdot u$ with $F_\chi(g x) \ne F_\chi(x)$. -/)]
   MulAction.charactersEquivHeightFunctions MulAction.heightFunction_bijective
   MulAction.mem_locallyFiniteCharacters_iff_heightFunction
 
-attribute [blueprint "MulAction.flux" (notReady := true)
+attribute [blueprint "MulAction.flux"
   (title := /-- Partial translations and the flux -/)
-  (statement := /-- A set $U \subseteq G \times \Omega$ is a \emph{partial translation} if its
+  (statement := /-- A set $U \subseteq G \times X$ is a \emph{partial translation} if its
     pairs have finitely many first components and the maps $(g, x) \mapsto x$ and
     $(g, x) \mapsto g \cdot x$ are injective on $U$. It is a \emph{translation} if moreover both
-    maps take $U$ onto $\Omega$. The \emph{flux} of a function $\chi$ on $G \times \Omega$ with
+    maps take $U$ onto $X$. The \emph{flux} of a function $\chi$ on $G \times X$ with
     values in a commutative monoid through a set $U$ is
     \[ \Phi_\chi(U) = \sum_{(g, x) \in U} \chi(g, x), \]
     the sum being zero if infinitely many terms are nonzero. For a locally finite character and a
     partial translation finitely many terms are nonzero. -/)]
   MulAction.flux MulAction.IsPartialTranslation MulAction.IsTranslation
 
-attribute [blueprint "MulAction.flux_coboundary_eq_zero" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "MulAction.flux_coboundary_eq_zero" (latexEnv := "lemma")
   (title := /-- The flux of a finite coboundary through a partial translation with the same
     sources and targets -/)
   (statement := /-- Let $f$ be finitely supported, and let $U$ be a partial translation such that
@@ -1226,16 +1224,15 @@ attribute [blueprint "MulAction.flux_coboundary_eq_zero" (notReady := true) (lat
     bijection of $A$. So $\Phi_{\delta f}(U) = \sum_{x \in A} \bigl(f(\sigma(x)) - f(x)\bigr)$,
     where the terms vanish outside the finite set $A \cap (S \cup \sigma^{-1}(S))$, $S$ the
     support of $f$. Both $\sum_{x \in A} f(\sigma(x))$ and $\sum_{x \in A} f(x)$ are finite
-    sums, and they are equal because $\sigma$ is a bijection of $A$. -/)
-  (proofUses := ["MulAction.flux", "MulAction.coboundary"])]
+    sums, and they are equal because $\sigma$ is a bijection of $A$. -/)]
   MulAction.flux_coboundary_eq_zero
 
-attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff" (notReady := true)
+attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff"
   (latexEnv := "lemma")
   (title := /-- Locally finite coboundaries and almost constant functions, cf.\
     Naianzin--Arutyunov after Def.~2.6 -/)
   (statement := /-- Let $k$ be a field and let $\iota$ be a finite family that generates $G$. For
-    a function $f$ on $\Omega$, the coboundary $\delta f$ is locally finite if and only if $f$ is
+    a function $f$ on $X$, the coboundary $\delta f$ is locally finite if and only if $f$ is
     almost constant on the Schreier graph of $\iota$
     (Definition~\ref{SimpleGraph.almostConst}). -/)
   (proof := /-- The function $f$ is almost constant if and only if for each $s$ the set of $x$
@@ -1247,17 +1244,15 @@ attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff" (not
     which is $G$: the support of $\chi(g_2 g_1, \cdot)$ lies in the union of the support of
     $\chi(g_1, \cdot)$ and the preimage under $g_1$ of the support of $\chi(g_2, \cdot)$, and the
     support of $\chi(g^{-1}, \cdot)$ is the image under $g$ of the support of
-    $\chi(g, \cdot)$. -/)
-  (proofUses := ["MulAction.coboundary", "SimpleGraph.almostConst",
-    "Quiver.SchreierGraph.toSimpleGraph"])]
+    $\chi(g, \cdot)$. -/)]
   MulAction.coboundary_mem_locallyFiniteCharacters_iff
 
-attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient" (notReady := true)
+attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient"
   (latexEnv := "theorem")
   (title := /-- Dimension of the locally finite coboundaries modulo the finite ones,
     Naianzin--Arutyunov Thm.~2.7, Houghton Thm.~1 -/)
   (statement := /-- Let $k$ be a field, let $\iota$ be a finite family that generates $G$, let the
-    action be transitive and $\Omega$ infinite, and let the Schreier graph of $\iota$ have $n$
+    action be transitive and $X$ infinite, and let the Schreier graph of $\iota$ have $n$
     ends, $n$ a natural number. Then the locally finite coboundaries modulo the finite
     coboundaries form a space of dimension $n - 1$. -/)
   (proof := /-- The graph is connected, because the action is transitive and $\iota$ generates
@@ -1271,16 +1266,196 @@ attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient" (not
 
     The space $A / F$ has dimension $n$
     (Theorem~\ref{SimpleGraph.finrank_almostConst_quotient}). The constant function $1$ is not
-    finitely supported, as $\Omega$ is infinite, so its image spans a line in $A / F$, and
-    $A / (F + k \cdot 1)$ is the quotient of $A / F$ by this line. Its dimension is $n - 1$. -/)
-  (proofUses := ["MulAction.coboundary_mem_locallyFiniteCharacters_iff",
-    "SimpleGraph.finrank_almostConst_quotient"])]
+    finitely supported, as $X$ is infinite, so its image spans a line in $A / F$, and
+    $A / (F + k \cdot 1)$ is the quotient of $A / F$ by this line. Its dimension is $n - 1$. -/)]
   MulAction.finrank_locallyFiniteCoboundaries_quotient
 
 /-! ## Derivations of group algebras
 
-Blueprint nodes of the chapter `group_algebra_derivations.tex`. None is formalized yet.
+Blueprint nodes of the chapter `group_algebra_derivations.tex`, for
+`Coarse/RingTheory/Derivation/Associative.lean` and
+`Coarse/RepresentationTheory/GroupAlgebraDerivation.lean`.
 -/
+
+attribute [blueprint "AlgDerivation"
+  (title := /-- Derivations, inner and outer derivations -/)
+  (statement := /-- Let $R$ be a commutative ring and $A$ an $R$-algebra, not necessarily
+    commutative. A \emph{derivation} of $A$ is an $R$-linear map $D \colon A \to A$ with
+    \[ D(ab) = D(a)\,b + a\,D(b) \qquad\text{for all } a, b \in A. \]
+    With pointwise sums and scalar multiples the derivations form an $R$-module. The \emph{inner
+    derivation} of $c \in A$ is the map $a \mapsto ca - ac$, which is a derivation, and $c \mapsto
+    (a \mapsto ca - ac)$ is linear. The inner derivations form a submodule of the derivations, and
+    the \emph{outer derivations} of $A$ are the quotient of the derivations by the inner
+    derivations. -/)]
+  AlgDerivation AlgDerivation.ad AlgDerivation.innerDerivations
+  AlgDerivation.OuterDerivations
+
+attribute [blueprint "MonoidAlgebra.derivationsEquivLocallyFiniteCharacters"
+  (latexEnv := "theorem")
+  (title := /-- Derivations are locally finite characters, cf.\ Arutyunov--Mishchenko Thm.~3 -/)
+  (statement := /-- For a derivation $D$ of $k[G]$ and $g, x \in G$ let $\chi_D(g, x)$ be the
+    coefficient of $x$ in $g^{-1} D(g)$. Then $\chi_D$ is a locally finite character of the
+    conjugation action, and $D \mapsto \chi_D$ is a linear equivalence from the derivations of
+    $k[G]$ onto the locally finite characters. The inner derivation of $c = \sum_x f(x)\,x$ has the
+    character $\delta f$, so the equivalence takes the inner derivations onto the finite
+    coboundaries. -/)
+  (proof := /-- The function $\chi_D(g, \cdot)$ has finite support, as $g^{-1} D(g)$ lies in $k[G]$.
+    For $g_1, g_2 \in G$,
+    \[ (g_2 g_1)^{-1} D(g_2 g_1) = g_1^{-1}\bigl(g_2^{-1} D(g_2)\bigr) g_1 + g_1^{-1} D(g_1). \]
+    The coefficient of $x$ in the first term is the coefficient of $g_1 x g_1^{-1}$ in $g_2^{-1}
+    D(g_2)$, which is $\chi_D(g_2, g_1 \cdot x)$, and in the second it is $\chi_D(g_1, x)$. So
+    $\chi_D$ is a character. The map $D \mapsto \chi_D$ is linear, and it is injective because the
+    elements of $G$ span $k[G]$ and $D(g) = g \sum_x \chi_D(g, x)\,x$.
+
+    Conversely, let $\chi$ be a locally finite character and let $D$ be the linear map with $D(g) =
+    g \sum_x \chi(g, x)\,x$ for $g \in G$. The identity of a character gives
+    \[ D(g_2 g_1) = g_2 g_1 \sum_x \chi(g_1, x)\,x + g_2 g_1 \sum_x \chi(g_2, g_1 x g_1^{-1})\,x
+       = g_2\,D(g_1) + D(g_2)\,g_1, \]
+    where the second sum is rewritten with $y = g_1 x g_1^{-1}$. Both sides of the identity of a
+    derivation are bilinear in $(a, b)$, so $D$ is a derivation, and $\chi_D = \chi$.
+
+    For $c = \sum_x f(x)\,x$ and $D(a) = ca - ac$, the element $g^{-1} D(g) = g^{-1} c g - c$ has
+    the coefficient $f(g x g^{-1}) - f(x) = (\delta f)(g, x)$ at $x$. -/)]
+  MonoidAlgebra.derivationsEquivLocallyFiniteCharacters
+  MonoidAlgebra.derivationCharacter MonoidAlgebra.derivationCharacter_injective
+  MonoidAlgebra.range_derivationCharacter MonoidAlgebra.map_innerDerivations
+
+attribute [blueprint "MonoidAlgebra.quasiInnerDerivations"
+  (title := /-- Quasi-inner derivations, Naianzin--Arutyunov Def.~2.6 -/)
+  (statement := /-- A derivation $D$ of $k[G]$ is \emph{quasi-inner} if its character $\chi_D$ has a
+    potential, that is, if $\chi_D$ is a locally finite coboundary. The quasi-inner derivations form
+    a submodule of the derivations that contains the inner derivations. -/)
+  (proof := /-- The character of the inner derivation of $c = \sum_x f(x)\,x$ is the coboundary
+    $\delta f$ (Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters}). -/)]
+  MonoidAlgebra.quasiInnerDerivations
+  MonoidAlgebra.innerDerivations_le_quasiInnerDerivations
+
+attribute [blueprint "MonoidAlgebra.outerDerivationsEquivH1"
+  (latexEnv := "theorem")
+  (title := /-- Outer derivations are first cohomology, Naianzin--Arutyunov Rem.~2.15 -/)
+  (statement := /-- The map $D \mapsto \bigl(g \mapsto D(g)\,g^{-1}\bigr)$ is a linear equivalence
+    from the derivations of $k[G]$ onto the $1$-cocycles of $G$ in the permutation module $k[G]$ of
+    the conjugation action, and it takes the inner derivations onto the $1$-coboundaries. So it
+    induces a linear equivalence from the outer derivations of $k[G]$ onto $H^1(G, k[G])$, the first
+    cohomology of the conjugation representation. -/)
+  (proof := /-- It is the composite of the equivalences of
+    Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters} and of
+    Theorem~\ref{MulAction.locallyFiniteCharactersEquivCocycles} for the conjugation action: the
+    cocycle of $\chi_D$ is
+    \[ c_{\chi_D}(g) = \sum_x \chi_D(g, x)\,g x g^{-1} = g\bigl(g^{-1} D(g)\bigr) g^{-1}
+       = D(g)\,g^{-1}. \]
+    The first takes the inner derivations onto the finite coboundaries and the second takes these
+    onto the $1$-coboundaries. -/)]
+  MonoidAlgebra.outerDerivationsEquivH1
+
+attribute [blueprint "MonoidAlgebra.classDerivations"
+  (title := /-- Derivations of a conjugacy class, Naianzin--Arutyunov \S2 -/)
+  (statement := /-- Let $u \in G$ and let $[u]$ be its conjugacy class. The derivations of the class
+    are the derivations $D$ of $k[G]$ whose character vanishes outside $[u]$: $\chi_D(g, x) = 0$ for
+    all $g \in G$ and $x \notin [u]$. Equivalently, $g^{-1} D(g)$ lies in the span of $[u]$ for
+    every $g$. The inner derivations of the class are the inner derivations of the elements of the
+    span of $[u]$. The quasi-inner derivations of the class are the derivations of the class that
+    are quasi-inner. These are three submodules of the derivations, with
+    \[ \operatorname{Inn}_{[u]} \subseteq \operatorname{QInn}_{[u]} \subseteq
+       \operatorname{Der}_{[u]}. \] -/)
+  (proof := /-- The inner derivation of $c = \sum_{x \in [u]} f(x)\,x$ has the character $\delta f$
+    (Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters}), which vanishes outside
+    $[u]$ and has a potential. -/)]
+  MonoidAlgebra.classDerivations MonoidAlgebra.classInnerDerivations
+  MonoidAlgebra.classQuasiInnerDerivations
+  MonoidAlgebra.classInnerDerivations_le_classQuasiInnerDerivations
+
+attribute [blueprint "MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters"
+  (latexEnv := "theorem")
+  (title := /-- The derivations of a class as characters of the class -/)
+  (statement := /-- Let $u \in G$, and let $G$ act on $[u]$ by conjugation. The map that takes a
+    derivation $D$ of the class to the restriction of $\chi_D$ to $G \times [u]$ is a linear
+    equivalence from the derivations of the class onto the locally finite characters of the action
+    on $[u]$. It takes the inner derivations of the class onto the finite coboundaries, and the
+    quasi-inner derivations of the class onto the locally finite coboundaries. In particular
+    $\operatorname{Der}_{[u]} / \operatorname{Inn}_{[u]}$ is linearly equivalent to $H^1(G,
+    k[[u]])$, the first cohomology of the permutation module of the class. -/)
+  (proof := /-- The class $[u]$ is invariant under conjugation. So if $\chi$ is a character of the
+    conjugation action on $G$, then its restriction to $G \times [u]$ is a character of the action
+    on $[u]$: in the identity $\chi(g_2 g_1, x) = \chi(g_1, x) + \chi(g_2, g_1 \cdot x)$ with $x \in
+    [u]$ all points lie in $[u]$. Conversely, the extension by zero of a character of the action on
+    $[u]$ is a character on $G$: for $x \notin [u]$ the point $g_1 \cdot x$ is not in $[u]$ either,
+    and all three terms vanish. Both maps keep local finiteness, and they are inverse to each other
+    on the characters that vanish outside $G \times [u]$. Composing with
+    Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters} gives the linear
+    equivalence.
+
+    For $c = \sum_{x \in [u]} f(x)\,x$ with $f$ finitely supported on $[u]$, the inner derivation of
+    $c$ has the character $\delta \tilde f$, where $\tilde f$ is the extension of $f$ by zero, and
+    its restriction is $\delta f$. Every finite coboundary of the action on $[u]$ arises so. If
+    $\chi_D = \delta F$ for a function $F$ on $G$, then the restriction of $\chi_D$ is the
+    coboundary of the restriction of $F$. Conversely, if the restriction is $\delta f$ for a
+    function $f$ on $[u]$, then $\chi_D = \delta \tilde f$: at $x \notin [u]$ both sides vanish.
+
+    The last statement follows from Theorem~\ref{MulAction.locallyFiniteCharactersEquivCocycles} for
+    the action on $[u]$. -/)]
+  MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters
+  MonoidAlgebra.classCharacter MonoidAlgebra.classCharacter_injective
+  MonoidAlgebra.range_classCharacter MonoidAlgebra.map_classInnerDerivations
+  MonoidAlgebra.map_classQuasiInnerDerivations MonoidAlgebra.classDerivationsQuotientEquivH1
+
+attribute [blueprint "MonoidAlgebra.classDerivationsQuotientEquivAdmissible"
+  (latexEnv := "theorem")
+  (title := /-- Outer derivations of a class and admissible homomorphisms, Naianzin--Arutyunov
+    Prop.~2.10 -/)
+  (statement := /-- Let $u \in G$. The map that takes a derivation $D$ of the class of $u$ to the
+    homomorphism $z \mapsto \chi_D(z, u)$ on $C_G(u)$ induces a linear equivalence from
+    $\operatorname{Der}_{[u]} / \operatorname{QInn}_{[u]}$ onto the admissible homomorphisms at $u$
+    of the action of $G$ on $[u]$. So the sequence
+    \[ 0 \to \operatorname{QInn}_{[u]} / \operatorname{Inn}_{[u]}
+       \to \operatorname{Der}_{[u]} / \operatorname{Inn}_{[u]}
+       \to \{\text{admissible homomorphisms at } u\} \to 0 \]
+    is exact. -/)
+  (proof := /-- By Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}, the
+    quotient $\operatorname{Der}_{[u]} / \operatorname{QInn}_{[u]}$ is the space of locally finite
+    characters of the action on $[u]$ modulo the locally finite coboundaries, and the map of the
+    statement is the restriction to the loops at $u$, whose stabiliser is $C_G(u)$. The action on
+    $[u]$ is transitive, so Theorem~\ref{MulAction.quotientEquivAdmissible} gives the equivalence.
+    The sequence is exact because $\operatorname{Inn}_{[u]} \subseteq \operatorname{QInn}_{[u]}
+    \subseteq \operatorname{Der}_{[u]}$. -/)]
+  MonoidAlgebra.classDerivationsQuotientEquivAdmissible
+
+attribute [blueprint "MonoidAlgebra.finrank_classQuasiInnerDerivations_quotient"
+  (latexEnv := "theorem")
+  (title := /-- Quasi-inner derivations of a class and ends, Naianzin--Arutyunov Thm.~2.7 -/)
+  (statement := /-- Let $\iota$ be a finite family that generates $G$, and let $u \in G$ have an
+    infinite conjugacy class whose conjugacy diagram for $\iota$ has $n$ ends, $n$ a natural number.
+    Then $\operatorname{QInn}_{[u]} / \operatorname{Inn}_{[u]}$ has dimension $n - 1$. -/)
+  (proof := /-- By Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}, the
+    quotient is linearly equivalent to the locally finite coboundaries of the action on $[u]$ modulo
+    the finite coboundaries. The action is transitive, $[u]$ is infinite, $\iota$ generates the
+    group that acts, and the Schreier graph of $\iota$ for the action on $[u]$ is the conjugacy
+    diagram of $u$. So Theorem~\ref{MulAction.finrank_locallyFiniteCoboundaries_quotient} gives the
+    dimension $n - 1$. -/)]
+  MonoidAlgebra.finrank_classQuasiInnerDerivations_quotient
+
+attribute [blueprint "MonoidAlgebra.outerDerivationsEquivDirectSum"
+  (latexEnv := "theorem")
+  (title := /-- Splitting over conjugacy classes, cf.\ Naianzin--Arutyunov before Cor.~2.16 -/)
+  (statement := /-- Let $G$ be finitely generated. The outer derivations of $k[G]$ are linearly
+    equivalent to the direct sum, over the conjugacy classes, of the spaces
+    $\operatorname{Der}_{[u]} / \operatorname{Inn}_{[u]}$, through the maps induced by the
+    inclusions of the derivations of the classes. -/)
+  (proof := /-- Let $S$ be a finite generating set. For a locally finite character $\chi$, the
+    support of $\chi(g_2 g_1, \cdot)$ lies in the union of the support of $\chi(g_1, \cdot)$ and the
+    preimage under $g_1$ of the support of $\chi(g_2, \cdot)$, and the support of $\chi(g^{-1},
+    \cdot)$ is the image under $g$ of the support of $\chi(g, \cdot)$. Classes are invariant, so the
+    classes that meet the support of some $\chi(g, \cdot)$ are among the finitely many classes that
+    meet the supports of the $\chi(s, \cdot)$, $s \in S$. Hence the character of a derivation
+    vanishes outside finitely many classes. Its restrictions to these classes are characters, and
+    their extensions by zero are the characters of derivations of the classes, by the proof of
+    Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}. So every derivation is
+    a finite sum of derivations of classes, in one way, and the derivations are the direct sum of
+    the derivations of the classes. An element $c$ of $k[G]$ is the finite sum of its parts in the
+    spans of the classes, so the inner derivations are the direct sum of the inner derivations of
+    the classes. Taking quotients gives the equivalence. -/)]
+  MonoidAlgebra.outerDerivationsEquivDirectSum
+  MonoidAlgebra.directSumToOuterDerivations MonoidAlgebra.directSumToOuterDerivations_bijective
 
 /-! ## Houghton groups and permutational wreath products
 
