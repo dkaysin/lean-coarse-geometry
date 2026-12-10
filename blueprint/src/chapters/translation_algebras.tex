@@ -1,38 +1,23 @@
 \chapter{Translation algebras}
 \label{chap:translation-algebras}
 
-Milestone M17. Let $X$ be a coarse space and $k$ a commutative ring. An endomorphism $T$ of the
-free module $k[X]$ has an \emph{entry} $T_{xy}$ at each pair of points, the coefficient of $x$ in
-the image of $y$, and its \emph{support} is the set of pairs at which the entry is nonzero. The
-support of a sum lies in the union of the supports and the support of a product in their
-composition (Roe, Lemma 4.1). The \emph{translation algebra} of $X$ is the algebra of the
-endomorphisms with controlled support (Roe, Definition 4.2). For the coarse structure of a
-pseudometric space these are the endomorphisms of finite propagation: there is $r$ with
-$T_{xy} = 0$ whenever $d(x, y) > r$.
-
-Let a group $H$ act on $X$. The \emph{invariant translation algebra} consists of the endomorphisms
-with controlled support that commute with the action of $H$ on $k[X]$. On a connected coarse
-space (Chapter~\ref{chap:coarse-actions}), the invariant endomorphisms whose nonzero columns lie
-in $H \cdot B$ for a bounded set $B$ form a submodule, and they are absorbed by products with
-invariant endomorphisms on both sides. If moreover the action is free and
-uniformly controlled, the centralizer of the invariant translation algebra is the image of the
-group algebra $k[H]$: an endomorphism of $k[X]$ commutes with the invariant translation algebra
-if and only if it is a finite linear combination of the maps induced by the elements of $H$.
-
-A function $F$ on $X$ gives the diagonal endomorphism $x \mapsto F(x)\,x$. Its commutator with
-$T$ has the entry $(F(x) - F(y))\,T_{xy}$ at $(x, y)$, so its support lies in that of $T$. If
-$F(h \cdot x) - F(x)$ does not depend on $x$ for each $h \in H$, the commutator of an invariant
-endomorphism is invariant.
-
-For a group $G$ with a coarse structure in which every left translation is close to the identity,
-left multiplication embeds the group algebra $k[G]$ in the translation algebra of $G$, and its
-image commutes with right multiplication by every subgroup.
-
-Let $k$ be a normed ring and let $X$ be uniformly locally finite
-(Chapter~\ref{chap:bounded-geometry}). The \emph{uniform translation algebra} of $X$ consists of
-the endomorphisms with controlled support whose entries are bounded (Roe, Remark 4.5). It is a
-subalgebra of the translation algebra, and it contains the diagonal endomorphisms of bounded
-functions and, for a group, the left translations.
+Let $X$ be a coarse space and $k$ a commutative ring. An endomorphism of the free module $k[X]$
+is a matrix with finite columns indexed by $X \times X$, and the \emph{translation algebra} of
+$X$ consists of the endomorphisms whose nonzero entries lie over a controlled set (Roe,
+Definition 4.2). On a metric space these are the matrices of finite propagation. For a group
+$H$ acting on $X$ the chapter studies the invariant part of this algebra:
+\begin{itemize}
+  \item the invariant endomorphisms supported near one orbit form a two-sided ideal of it
+        (Lemma~\ref{CoarseSpace.mul_mem_orbitLocal_left});
+  \item the commutator with the diagonal endomorphism of a function $F$ stays in it when $F$ is
+        equivariant up to a homomorphism, as the functions of Chapter~\ref{chap:coarse-actions}
+        are (Lemma~\ref{CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra});
+  \item for a free action its commutant is the image of the group algebra $k[H]$
+        (Theorem~\ref{CoarseSpace.centralizer_invariantTranslationAlgebra}).
+\end{itemize}
+For a group $G$ the group algebra $k[G]$ acts by left multiplication inside the translation
+algebra of $G$. The last section has the uniform translation algebra, whose entries are bounded
+(Roe, Remark 4.5).
 
 \paragraph{Differences from Roe's definition.} Roe defines the translation algebra of a geometric
 module over $X$: a free module with a basis and a proper map from the basis to $X$. This chapter
@@ -43,8 +28,9 @@ translation algebra for a space of bounded geometry and a uniform module; for th
 $X$ this hypothesis is uniform local finiteness. Roe's involution on these algebras is not in
 this chapter. Nothing else of Roe's section is lost.
 
-Connected coarse structures are those of Definition~\ref{CoarseSpace.IsConnectedSpace}. Uniformly
-controlled actions are those of Chapter~\ref{chap:coarse-actions}.
+Connected coarse structures are those of Definition~\ref{CoarseSpace.IsConnectedSpace}, uniformly
+controlled actions those of Definition~\ref{UniformlyControlledSMul}, and sets bounded modulo a
+group those of Definition~\ref{CoarseSpace.IsCoarselyBoundedMod}.
 
 \section*{Entries and supports}
 
@@ -115,8 +101,8 @@ representation of $G$ acting on itself by left multiplication.
 
 \inputleannode{MonoidAlgebra.lmul_mem_invariantTranslationAlgebra}
 
-The hypothesis holds for the coarse structure of the left translations of $G$
-(Chapter~\ref{chap:coarse-actions}) and for the metric coarse structure of a right-invariant
+The hypothesis holds for the coarse structure of the action of $G$ on itself by left
+multiplication (Definition~\ref{MulAction.coarseSpace}) and for the metric coarse structure of a right-invariant
 metric, where $d(gx, x) = d(g, 1)$.
 
 \section*{Bounded entries}

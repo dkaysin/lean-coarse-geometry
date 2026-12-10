@@ -42,7 +42,7 @@ import Coarse.Topology.MetricSpace.QuasiIsometry
 # Blueprint tags
 
 The blueprint nodes of all chapters, one section per chapter, in the order of
-`blueprint/src/content.tex`.
+`blueprint/src/content.tex`; in a section the tags are in the order of the chapter.
 
 ## Implementation notes
 
@@ -53,8 +53,9 @@ several modules lose the edges between them.
 
 /-! ## Quasi-isometries
 
-Blueprint nodes for `Coarse/Topology/MetricSpace/{CoarseLipschitz, CoarseAntilipschitz,
-FiniteDistance, QuasiIsometry}.lean` (milestone M1).
+Blueprint nodes of the chapter `quasi_isometry.tex`, for
+`Coarse/Topology/MetricSpace/{CoarseLipschitz, CoarseAntilipschitz,
+FiniteDistance, QuasiIsometry}.lean`.
 -/
 
 attribute [blueprint "Metric.CoarseLipschitzWith"
@@ -87,6 +88,17 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbeddingWith"
     of both bounds to $c = \max\{L_1, L_2, 1\}$ and $b = \max\{C_1, C_2\}$; the additive constant
     $C_2$ of the lower bound is at most $c b$ since $c \ge 1$. -/)]
   Metric.IsQuasiIsometricEmbeddingWith Metric.IsQuasiIsometricEmbedding
+
+attribute [blueprint "Metric.IsQuasiIsometricEmbedding.comp" (latexEnv := "lemma")
+  (title := /-- Composition of quasi-isometric embeddings, L\"oh Prop.~5.1.11 (4) -/)
+  (statement := /-- The composition of two quasi-isometric embeddings is a quasi-isometric
+    embedding. -/)
+  (proof := /-- Let $g$ be a $(c_2, b_2)$- and $f$ a $(c_1, b_1)$-quasi-isometric embedding. The
+    upper bounds compose to $d(gfx, gfy) \le c_2 c_1\, d(x, y) + c_2 b_1 + b_2$, and the lower
+    bounds to $d(x, y) \le c_1 c_2\, d(gfx, gfy) + c_1 c_2 b_2 + c_1 b_1$. A map with both
+    bounds, for possibly different constants, is a quasi-isometric embedding (the last remark of
+    Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}). -/)]
+  Metric.IsQuasiIsometricEmbedding.comp
 
 attribute [blueprint "Metric.IsQuasiIsometry"
   (title := /-- Quasi-isometry -/)
@@ -139,17 +151,6 @@ attribute [blueprint "Metric.CoarseLipschitzWith.isQuasiIsometry" (latexEnv := "
     this as the definition of a quasi-isometry. -/)]
   Metric.CoarseLipschitzWith.isQuasiIsometry
 
-attribute [blueprint "Metric.IsQuasiIsometricEmbedding.comp" (latexEnv := "lemma")
-  (title := /-- Composition of quasi-isometric embeddings, L\"oh Prop.~5.1.11 (4) -/)
-  (statement := /-- The composition of two quasi-isometric embeddings is a quasi-isometric
-    embedding. -/)
-  (proof := /-- Let $g$ be a $(c_2, b_2)$- and $f$ a $(c_1, b_1)$-quasi-isometric embedding. The
-    upper bounds compose to $d(gfx, gfy) \le c_2 c_1\, d(x, y) + c_2 b_1 + b_2$, and the lower
-    bounds to $d(x, y) \le c_1 c_2\, d(gfx, gfy) + c_1 c_2 b_2 + c_1 b_1$. A map with both
-    bounds, for possibly different constants, is a quasi-isometric embedding (the last remark of
-    Definition~\ref{Metric.IsQuasiIsometricEmbeddingWith}). -/)]
-  Metric.IsQuasiIsometricEmbedding.comp
-
 attribute [blueprint "Metric.IsQuasiIsometry.comp" (latexEnv := "lemma")
   (title := /-- L\"oh, Prop.~5.1.11 (5), cf.\ Rem.~5.1.12 -/)
   (statement := /-- The composition of two quasi-isometries is a quasi-isometry. Hence being
@@ -173,76 +174,22 @@ attribute [blueprint "Metric.IsQuasiIsometry.comp" (latexEnv := "lemma")
   Metric.IsQuasiIsometry.comp Metric.QuasiIsometric.refl Metric.QuasiIsometric.symm
   Metric.QuasiIsometric.trans
 
-/-! ## Word metrics
+/-! ## Geodesic, quasi-geodesic and coarsely geodesic spaces
 
-Blueprint nodes for Mathlib's `Mathlib/GroupTheory/Generators.lean` and
-`Mathlib/Geometry/Group/WordMetric.lean`, for `Coarse/Geometry/Group/CayleySimpleGraph.lean` (a
-copy of an open Mathlib pull request), and for
-`Coarse/Geometry/Group/{WithWordMetric, WordMetricBounds}.lean` (milestone M2).
+Blueprint nodes of the chapter `geodesic_spaces.tex`, for
+`Coarse/Topology/MetricSpace/{Geodesic, CoarselyGeodesic, QuasiGeodesic}.lean`,
+`Coarse/Combinatorics/SimpleGraph/Metric.lean` and
+`Coarse/Analysis/Normed/Module/CoarselyGeodesic.lean`.
 -/
 
-attribute [blueprint "Group.Generators"
-  (title := /-- Generating family -/)
-  (statement := /-- A \emph{generating family} of a group $G$ indexed by $\iota$ is a map
-    $\iota \to G$ whose range generates $G$. -/)]
-  Group.Generators
-
-attribute [blueprint "Group.Generators.wordLength"
-  (title := /-- Word length -/)
-  (statement := /-- The \emph{word length} $|g|_P$ of $g$ is the least length of a word in the
-    generators and their inverses whose product is $g$. -/)]
-  Group.Generators.wordLength
-
-attribute [blueprint "Group.Generators.groupNorm"
-  (title := /-- Word metric -/)
-  (statement := /-- The word length is a group norm; the \emph{word metric} is
-    $d_P(g, h) = |g^{-1} h|_P$ (L\"oh, Def.~5.2.3). -/)]
-  Group.Generators.groupNorm Group.Generators.normedGroup
-
-attribute [blueprint "Group.Generators.WithWordMetric"
-  (title := /-- Group with a word metric -/)
-  (statement := /-- $(G, d_P)$ is a copy of $G$ carrying the word metric of $P$. The copies for
-    different generating families are different spaces, and the identity of $G$ is the map
-    $\mathrm{congr}_{P,Q} \colon (G, d_P) \to (G, d_Q)$. -/)]
-  Group.Generators.WithWordMetric Group.Generators.WithWordMetric.congr
-
-attribute [blueprint "Group.Generators.cayleySimpleGraph"
-  (title := /-- Cayley graph -/)
-  (statement := /-- The \emph{Cayley graph} of $P$ has vertex set $G$, with $g$ and $h$
-    adjacent when $g \ne h$ and $g^{-1} h$ is a generator or the inverse of one. -/)]
-  Group.Generators.cayleySimpleGraph
-
-attribute [blueprint "Group.Generators.dist_cayleySimpleGraph"
-  (statement := /-- The graph distance in the Cayley graph is the word metric:
-    $d(g, h) = |g^{-1} h|_P$. -/)]
-  Group.Generators.dist_cayleySimpleGraph
-
-attribute [blueprint "Group.Generators.dist_le_mul_wordLength" (latexEnv := "lemma")
-  (title := /-- cf.\ Bridson--Haefliger, Lem.~I.8.18 -/)
-  (statement := /-- Let $\varphi \colon G \to X$ satisfy $d(\varphi(g), \varphi(g P_i)) \le K$ for
-    all $g \in G$ and all $i$. Then $d(\varphi(g), \varphi(h)) \le K\,|g^{-1} h|_P$ for all
-    $g, h$: $\varphi$ is $K$-Lipschitz for the word metric of $P$. -/)
-  (proof := /-- Adjacent vertices of the Cayley graph differ by right multiplication by a
-    generator, in one direction or the other, so $\varphi$ moves them by at most $K$. By
-    Lemma~\ref{SimpleGraph.Walk.dist_le_mul_length}, $\varphi$ then moves the endpoints of a walk
-    by at most $K$ times its length. A geodesic word for $g^{-1} h$ gives a walk from $g$ to $h$ of
-    length at most $|g^{-1} h|_P$. -/)]
-  Group.Generators.dist_le_mul_wordLength
-
-attribute [blueprint "Group.Generators.finite_setOf_wordLength_le" (latexEnv := "lemma")
-  (title := /-- Finite balls -/)
-  (statement := /-- If $\iota$ is finite, then $\{g \mid |g|_P \le n\}$ is finite for every $n$. -/)
-  (proof := /-- It is the image of the finite set of words of length at most $n$. -/)]
-  Group.Generators.finite_setOf_wordLength_le
-
-/-! ## Coarsely geodesic spaces and quasi-geodesics
-
-Blueprint nodes for `Coarse/Combinatorics/SimpleGraph/{Metric, WithDist}.lean`,
-`Coarse/Topology/MetricSpace/{CoarselyGeodesic, QuasiGeodesic}.lean`,
-`Coarse/Analysis/Normed/Module/CoarselyGeodesic.lean`, the word-metric instance in
-`Coarse/Geometry/Group/WordMetricBounds.lean` and `Coarse/Geometry/Group/CayleyGraphMetric.lean`
-(milestone M3).
--/
+attribute [blueprint "Metric.IsGeodesic"
+  (title := /-- Geodesic space, L\"oh Def.~5.3.1, Bridson--Haefliger Def.~I.1.3 -/)
+  (statement := /-- Let $X$ be a pseudometric space. A \emph{geodesic} from $x$ to $x'$ is an
+    isometric map $\gamma \colon [t, t'] \to X$, for some $t \le t'$, with $\gamma(t) = x$ and
+    $\gamma(t') = x'$ (then $t' - t = d(x, x')$); its image is a \emph{geodesic segment} from $x$
+    to $x'$. The space $X$ is \emph{geodesic} if any two points are joined by a geodesic. In Lean,
+    $\gamma$ is a map $\R \to X$ of which only the values on $[t, t']$ matter. -/)]
+  Metric.IsGeodesic Metric.IsGeodesicSegment Metric.IsGeodesicSpace
 
 attribute [blueprint "Metric.ripsGraph"
   (title := /-- Rips graph -/)
@@ -284,50 +231,6 @@ attribute [blueprint "SimpleGraph.Walk.dist_le_mul_length" (latexEnv := "lemma")
   SimpleGraph.Walk.dist_le_mul_length
   SimpleGraph.Walk.dist_getVert_le_mul SimpleGraph.Reachable.dist_le_mul_dist
 
-attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
-  (statement := /-- Let $\Gamma$ be a graph in which any two vertices are joined by a walk
-    (\emph{preconnected}, in Mathlib's terms). The graph distance $d_\Gamma(u, v)$, the least
-    length of a walk from $u$ to $v$, is a metric on its vertices. In Lean the metric lives on a
-    copy \texttt{G.WithDist} of the vertex set, as the word metric lives on
-    \texttt{P.WithWordMetric}. The graph metric is $(1, 1, 0)$-coarsely geodesic, and an
-    isomorphism of graphs is an isometry of their graph metrics. If $\Gamma$ is also locally
-    finite, its balls are finite. -/)
-  (proof := /-- The graph distance is symmetric, vanishes exactly on the diagonal of a preconnected
-    graph, and satisfies the triangle inequality by concatenating walks. A shortest walk from $u$
-    to $v$ is a $1$-chain with $d_\Gamma(u, v)$ steps, and an isomorphism maps walks to walks of
-    the same length. A ball of radius $r + 1$ lies in the union of the ball of radius $r$ with the
-    neighbourhoods of its vertices, which is finite by induction. -/)]
-  SimpleGraph.WithDist SimpleGraph.WithDist.instMetricSpace
-  SimpleGraph.WithDist.isCoarselyGeodesicSpaceWith SimpleGraph.Iso.isometry_withDist
-  SimpleGraph.Preconnected.finite_setOf_dist_le
-
-attribute [blueprint "Group.Generators.isometry_toWithDist_cayleySimpleGraph"
-  (latexEnv := "lemma")
-  (title := /-- The Cayley graph metric is the word metric -/)
-  (statement := /-- The Cayley graph of a generating family $P$ is connected, and the identity of
-    the group is an isometry from the word metric of $P$ to the graph metric of the Cayley
-    graph. -/)
-  (proof := /-- The Cayley graph of a generating set is connected (Mathlib's
-    \texttt{SimpleGraph.connected\_mulCayley\_iff}). The distances agree by
-    Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}. -/)]
-  Group.Generators.isometry_toWithDist_cayleySimpleGraph
-  Group.Generators.connected_cayleySimpleGraph
-
-attribute [blueprint "Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le"
-  (latexEnv := "lemma")
-  (title := /-- Chains from quasi-geodesics -/)
-  (statement := /-- Let $\gamma$ be a $(c, b)$-quasi-geodesic from $x$ to $x'$, and let
-    $\delta > 0$ with $c \delta + b \le r$. Then there is an $r$-chain from $x$ to $x'$ with at
-    most $(c / \delta)\,d(x, x') + c b / \delta + 1$ steps. -/)
-  (proof := /-- Let $\gamma$ be defined on $[t, t']$ and $n = \lceil (t' - t) / \delta \rceil$, so
-    that $n < (t' - t) / \delta + 1$. The points $\gamma(\min\{t + k \delta, t'\})$,
-    $k = 0, \dots, n$, run from $\gamma(t) = x$ to $\gamma(t') = x'$ with parameters at most
-    $\delta$ apart, so by the upper bound of $\gamma$ they are consecutively at distance at most
-    $c \delta + b \le r$: with repeated points dropped (the Rips graph has no loops), they form
-    an $r$-chain with at most $n$ steps. The lower bound of $\gamma$ at $t$ and $t'$ gives
-    $t' - t \le c\,d(x, x') + c b$, so $n \le (c / \delta)\,d(x, x') + c b / \delta + 1$. -/)]
-  Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le
-
 attribute [blueprint "Metric.IsCoarselyGeodesicSpaceWith.coarseLipschitzWith" (latexEnv := "lemma")
   (title := /-- Bounded steps, cf.\ Dru\c{t}u--Kapovich, Lem.~8.8 -/)
   (statement := /-- On an $(r, L, C)$-coarsely geodesic space, a map that moves points at distance
@@ -346,25 +249,6 @@ attribute [blueprint "NormedSpace.isCoarselyGeodesicSpaceWith" (latexEnv := "lem
     $m$ steps. -/)]
   NormedSpace.isCoarselyGeodesicSpaceWith
 
-attribute [blueprint "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith" (latexEnv := "lemma")
-  (title := /-- Geodesic spaces are coarsely geodesic -/)
-  (statement := /-- A geodesic pseudometric space is $(r, 1/r, 1)$-coarsely geodesic for every
-    $r > 0$. -/)
-  (proof := /-- A geodesic from $x$ to $x'$ is a $(1, 0)$-quasi-geodesic, an isometric map
-    being $1$-Lipschitz and $1$-antilipschitz, and
-    Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le} with $\delta = r$
-    gives an $r$-chain from $x$ to $x'$ with at most $d(x, x') / r + 1$ steps. -/)]
-  Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith
-
-attribute [blueprint "Group.Generators.isCoarselyGeodesicSpaceWith" (latexEnv := "lemma")
-  (statement := /-- A group with the word metric of a generating family, $(G, d_P)$, is
-    $(1, 1, 0)$-coarsely geodesic. -/)
-  (proof := /-- Adjacent vertices of the Cayley graph differ by a generator or its inverse, so they
-    are at distance at most $1$: the Cayley graph maps into the Rips graph of $(G, d_P)$ at scale
-    $1$. A geodesic word for $g^{-1} h$ gives a walk in the Cayley graph from $g$ to $h$ with at
-    most $|g^{-1} h|_P = d(g, h)$ steps. -/)]
-  Group.Generators.isCoarselyGeodesicSpaceWith
-
 attribute [blueprint "Metric.IsQuasiGeodesicWith"
   (title := /-- Quasi-geodesic, Bridson--Haefliger Def.~I.8.22, L\"oh Def.~5.3.4 -/)
   (statement := /-- Let $X$ be a pseudometric space, $c, b \ge 0$ and $t \le t'$. A map $\gamma
@@ -378,6 +262,31 @@ attribute [blueprint "Metric.IsQuasiGeodesicWith"
     space} if it is a $(c, b)$-quasi-geodesic space for some $c, b$ (L\"oh, Def.~5.3.4). -/)]
   Metric.IsQuasiGeodesicWith Metric.IsQuasiGeodesicSegmentWith Metric.IsQuasiGeodesicSpaceWith
   Metric.IsQuasiGeodesicSpace
+
+attribute [blueprint "Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le"
+  (latexEnv := "lemma")
+  (title := /-- Chains from quasi-geodesics -/)
+  (statement := /-- Let $\gamma$ be a $(c, b)$-quasi-geodesic from $x$ to $x'$, and let
+    $\delta > 0$ with $c \delta + b \le r$. Then there is an $r$-chain from $x$ to $x'$ with at
+    most $(c / \delta)\,d(x, x') + c b / \delta + 1$ steps. -/)
+  (proof := /-- Let $\gamma$ be defined on $[t, t']$ and $n = \lceil (t' - t) / \delta \rceil$, so
+    that $n < (t' - t) / \delta + 1$. The points $\gamma(\min\{t + k \delta, t'\})$,
+    $k = 0, \dots, n$, run from $\gamma(t) = x$ to $\gamma(t') = x'$ with parameters at most
+    $\delta$ apart, so by the upper bound of $\gamma$ they are consecutively at distance at most
+    $c \delta + b \le r$: with repeated points dropped (the Rips graph has no loops), they form
+    an $r$-chain with at most $n$ steps. The lower bound of $\gamma$ at $t$ and $t'$ gives
+    $t' - t \le c\,d(x, x') + c b$, so $n \le (c / \delta)\,d(x, x') + c b / \delta + 1$. -/)]
+  Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le
+
+attribute [blueprint "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith" (latexEnv := "lemma")
+  (title := /-- Geodesic spaces are coarsely geodesic -/)
+  (statement := /-- A geodesic pseudometric space is $(r, 1/r, 1)$-coarsely geodesic for every
+    $r > 0$. -/)
+  (proof := /-- A geodesic from $x$ to $x'$ is a $(1, 0)$-quasi-geodesic, an isometric map
+    being $1$-Lipschitz and $1$-antilipschitz, and
+    Lemma~\ref{Metric.IsQuasiGeodesicWith.exists_ripsGraph_walk_length_le} with $\delta = r$
+    gives an $r$-chain from $x$ to $x'$ with at most $d(x, x') / r + 1$ steps. -/)]
+  Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith
 
 attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
   (title := /-- Coarsely geodesic and quasi-geodesic spaces -/)
@@ -408,18 +317,127 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
   Metric.IsQuasiGeodesicSpaceWith.isCoarselyGeodesicSpace
   Metric.IsCoarselyGeodesicSpaceWith.isQuasiGeodesicSpace
 
+/-! ## Graphs as metric spaces
+
+Blueprint nodes of the chapter `graph_metrics.tex`, for
+`Coarse/Combinatorics/SimpleGraph/WithDist.lean`. The geometric realisation is not
+formalized yet.
+-/
+
+attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
+  (statement := /-- Let $\Gamma$ be a graph in which any two vertices are joined by a walk
+    (\emph{preconnected}, in Mathlib's terms). The graph distance $d_\Gamma(u, v)$, the least
+    length of a walk from $u$ to $v$, is a metric on its vertices. In Lean the metric lives on a
+    copy \texttt{G.WithDist} of the vertex set, as the word metric lives on
+    \texttt{P.WithWordMetric}. The graph metric is $(1, 1, 0)$-coarsely geodesic, and an
+    isomorphism of graphs is an isometry of their graph metrics. If $\Gamma$ is also locally
+    finite, its balls are finite. -/)
+  (proof := /-- The graph distance is symmetric, vanishes exactly on the diagonal of a preconnected
+    graph, and satisfies the triangle inequality by concatenating walks. A shortest walk from $u$
+    to $v$ is a $1$-chain with $d_\Gamma(u, v)$ steps, and an isomorphism maps walks to walks of
+    the same length. A ball of radius $r + 1$ lies in the union of the ball of radius $r$ with the
+    neighbourhoods of its vertices, which is finite by induction. -/)]
+  SimpleGraph.WithDist SimpleGraph.WithDist.instMetricSpace
+  SimpleGraph.WithDist.isCoarselyGeodesicSpaceWith SimpleGraph.Iso.isometry_withDist
+  SimpleGraph.Preconnected.finite_setOf_dist_le
+
+/-! ## Word metrics and Cayley graphs
+
+Blueprint nodes of the chapter `word_metric.tex`, for
+Mathlib's `Mathlib/GroupTheory/Generators.lean` and
+`Mathlib/Geometry/Group/WordMetric.lean`, and
+`Coarse/Geometry/Group/{CayleySimpleGraph, CayleyGraphMetric, WithWordMetric,
+WordMetricBounds}.lean`.
+-/
+
+attribute [blueprint "Group.Generators"
+  (title := /-- Generating family -/)
+  (statement := /-- A \emph{generating family} of a group $G$ indexed by $\iota$ is a map
+    $\iota \to G$ whose range generates $G$. -/)]
+  Group.Generators
+
+attribute [blueprint "Group.Generators.wordLength"
+  (title := /-- Word length -/)
+  (statement := /-- The \emph{word length} $|g|_P$ of $g$ is the least length of a word in the
+    generators and their inverses whose product is $g$. -/)]
+  Group.Generators.wordLength
+
+attribute [blueprint "Group.Generators.groupNorm"
+  (title := /-- Word metric -/)
+  (statement := /-- The word length is a group norm; the \emph{word metric} is
+    $d_P(g, h) = |g^{-1} h|_P$ (L\"oh, Def.~5.2.3). -/)]
+  Group.Generators.groupNorm Group.Generators.normedGroup
+
+attribute [blueprint "Group.Generators.WithWordMetric"
+  (title := /-- Group with a word metric -/)
+  (statement := /-- $(G, d_P)$ is a copy of $G$ carrying the word metric of $P$. The copies for
+    different generating families are different spaces, and the identity of $G$ is the map
+    $\mathrm{congr}_{P,Q} \colon (G, d_P) \to (G, d_Q)$. -/)]
+  Group.Generators.WithWordMetric Group.Generators.WithWordMetric.congr
+
+attribute [blueprint "Group.Generators.cayleySimpleGraph"
+  (title := /-- Cayley graph -/)
+  (statement := /-- The \emph{Cayley graph} of $P$ has vertex set $G$, with $g$ and $h$
+    adjacent when $g \ne h$ and $g^{-1} h$ is a generator or the inverse of one. -/)]
+  Group.Generators.cayleySimpleGraph
+
+attribute [blueprint "Group.Generators.dist_cayleySimpleGraph"
+  (statement := /-- The graph distance in the Cayley graph is the word metric:
+    $d(g, h) = |g^{-1} h|_P$. -/)]
+  Group.Generators.dist_cayleySimpleGraph
+
+attribute [blueprint "Group.Generators.isometry_toWithDist_cayleySimpleGraph"
+  (latexEnv := "lemma")
+  (title := /-- The Cayley graph metric is the word metric -/)
+  (statement := /-- The Cayley graph of a generating family $P$ is connected, and the identity of
+    the group is an isometry from the word metric of $P$ to the graph metric of the Cayley
+    graph. -/)
+  (proof := /-- The Cayley graph of a generating set is connected (Mathlib's
+    \texttt{SimpleGraph.connected\_mulCayley\_iff}). The distances agree by
+    Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}. -/)]
+  Group.Generators.isometry_toWithDist_cayleySimpleGraph
+  Group.Generators.connected_cayleySimpleGraph
+
+attribute [blueprint "Group.Generators.dist_le_mul_wordLength" (latexEnv := "lemma")
+  (title := /-- cf.\ Bridson--Haefliger, Lem.~I.8.18 -/)
+  (statement := /-- Let $\varphi \colon G \to X$ satisfy $d(\varphi(g), \varphi(g P_i)) \le K$ for
+    all $g \in G$ and all $i$. Then $d(\varphi(g), \varphi(h)) \le K\,|g^{-1} h|_P$ for all
+    $g, h$: $\varphi$ is $K$-Lipschitz for the word metric of $P$. -/)
+  (proof := /-- Adjacent vertices of the Cayley graph differ by right multiplication by a
+    generator, in one direction or the other, so $\varphi$ moves them by at most $K$. By
+    Lemma~\ref{SimpleGraph.Walk.dist_le_mul_length}, $\varphi$ then moves the endpoints of a walk
+    by at most $K$ times its length. A geodesic word for $g^{-1} h$ gives a walk from $g$ to $h$ of
+    length at most $|g^{-1} h|_P$. -/)]
+  Group.Generators.dist_le_mul_wordLength
+
+attribute [blueprint "Group.Generators.finite_setOf_wordLength_le" (latexEnv := "lemma")
+  (title := /-- Finite balls -/)
+  (statement := /-- If $\iota$ is finite, then $\{g \mid |g|_P \le n\}$ is finite for every $n$. -/)
+  (proof := /-- It is the image of the finite set of words of length at most $n$. -/)]
+  Group.Generators.finite_setOf_wordLength_le
+
+attribute [blueprint "Group.Generators.isCoarselyGeodesicSpaceWith" (latexEnv := "lemma")
+  (statement := /-- A group with the word metric of a generating family, $(G, d_P)$, is
+    $(1, 1, 0)$-coarsely geodesic. -/)
+  (proof := /-- Adjacent vertices of the Cayley graph differ by a generator or its inverse, so they
+    are at distance at most $1$: the Cayley graph maps into the Rips graph of $(G, d_P)$ at scale
+    $1$. A geodesic word for $g^{-1} h$ gives a walk in the Cayley graph from $g$ to $h$ with at
+    most $|g^{-1} h|_P = d(g, h)$ steps. -/)]
+  Group.Generators.isCoarselyGeodesicSpaceWith
+
 /-! ## The Švarc–Milnor lemma
 
-Blueprint nodes for milestone M4, in `Coarse/Topology/Bornology/MetricallyProperSMul.lean` and
-`Coarse/Geometry/Group/{SvarcMilnor, SvarcMilnor/Corollaries, SvarcMilnor/Int}.lean`: the
-hypotheses on the action, the lemma and its corollaries.
+Blueprint nodes of the chapter `svarc_milnor.tex`, for
+`Coarse/Topology/Bornology/MetricallyProperSMul.lean` and
+`Coarse/Geometry/Group/{WithWordMetric, WordMetricBounds, SvarcMilnor, SvarcMilnor/Corollaries,
+SvarcMilnor/Int}.lean`: the hypotheses on the action, the lemma and its corollaries.
 -/
 
-/-! ### Hypotheses on the action
-
-Nodes in `Coarse/Topology/Bornology/MetricallyProperSMul.lean`, and the action of a group on
-itself with a word metric in `Coarse/Geometry/Group/{WithWordMetric,WordMetricBounds}.lean`.
--/
+attribute [blueprint "IsCoboundedSMul"
+  (title := /-- Cobounded action -/)
+  (statement := /-- The action is \emph{cobounded} if some bounded set $s \subseteq X$ satisfies
+    $\bigcup_{g \in G} g s = X$. -/)]
+  IsCoboundedSMul
 
 attribute [blueprint "IsMetricallyProperSMul"
   (title := /-- Metrically proper action -/)
@@ -427,12 +445,6 @@ attribute [blueprint "IsMetricallyProperSMul"
     if for every bounded set $B \subseteq X$ the set $\{g \in G \mid g B \cap B \ne \emptyset\}$
     is finite. -/)]
   IsMetricallyProperSMul
-
-attribute [blueprint "IsCoboundedSMul"
-  (title := /-- Cobounded action -/)
-  (statement := /-- The action is \emph{cobounded} if some bounded set $s \subseteq X$ satisfies
-    $\bigcup_{g \in G} g s = X$. -/)]
-  IsCoboundedSMul
 
 attribute [blueprint "isMetricallyProperSMul_of_properlyDiscontinuousSMul" (latexEnv := "lemma")
   (title := /-- Proper and cocompact actions -/)
@@ -477,11 +489,6 @@ attribute [blueprint "Group.Generators.WithWordMetric.isMetricallyProperSMul" (l
   Group.Generators.WithWordMetric.instMulAction
   Group.Generators.WithWordMetric.instIsIsometricSMul
   Group.Generators.WithWordMetric.isCoboundedSMul
-
-/-! ### The lemma
-
-Nodes in `Coarse/Geometry/Group/{SvarcMilnor, SvarcMilnor/Corollaries}.lean`.
--/
 
 attribute [blueprint "Group.fg_of_isCoboundedSMul"
   (title := /-- \v{S}varc--Milnor lemma, finite generation -/)
@@ -559,11 +566,6 @@ attribute [blueprint "Group.fg_of_properlyDiscontinuousSMul" (latexEnv := "corol
   Group.fg_of_properlyDiscontinuousSMul
   Group.Generators.isQuasiIsometry_smul_const_of_properlyDiscontinuousSMul
 
-/-! ### Corollaries
-
-Nodes in `Coarse/Geometry/Group/{WordMetricBounds, SvarcMilnor/Corollaries, SvarcMilnor/Int}.lean`.
--/
-
 attribute [blueprint "Group.Generators.WithWordMetric.isQuasiIsometry_congr"
   (latexEnv := "corollary")
   (title := /-- Change of generators, L\"oh Prop.~5.2.5 -/)
@@ -627,152 +629,11 @@ attribute [blueprint "Int.quasiIsometric_pi_euclideanSpace" (latexEnv := "coroll
     Theorem~\ref{Group.Generators.isQuasiIsometry_smul_const} tests the main theorem. -/)]
   Int.quasiIsometric_pi_euclideanSpace
 
-/-! ## Coarse spaces
+/-! ## Hyperbolic spaces
 
-Blueprint nodes for `Coarse/Topology/CoarseSpace/` (milestone M5; a copy of S. Ghobash's
-coarse-space library), and for our `Coarse/Topology/CoarseSpace/Metric/QuasiIsometry.lean`, which
-relates it to the metric notions of M1, and `Coarse/Geometry/Group/SvarcMilnorCoarse.lean`.
--/
-
-attribute [blueprint "CoarseSpace"
-  (title := /-- Coarse space -/)
-  (statement := /-- A \emph{coarse structure} on $X$ is a family of \emph{controlled} subsets of
-    $X \times X$ that contains the diagonal and is closed under subsets, finite unions,
-    inverses and composition. It is encoded by the filter of complements of controlled
-    sets. -/)]
-  CoarseSpace
-
-attribute [blueprint "IsCoarselyClose"
-  (title := /-- Coarsely close maps -/)
-  (statement := /-- Maps $f, g \colon W \to X$ are \emph{coarsely close} if
-    $\{(f w, g w)\}$ is controlled. -/)]
-  IsCoarselyClose
-
-attribute [blueprint "IsCoarseMap"
-  (title := /-- Coarse map -/)
-  (statement := /-- A map is \emph{coarse} if it maps controlled sets to controlled sets and
-    preimages of coarsely bounded sets are coarsely bounded. -/)]
-  IsCoarseMap
-
-attribute [blueprint "CoarseEquiv"
-  (title := /-- Coarse equivalence -/)
-  (statement := /-- A \emph{coarse equivalence} is a pair of controlled maps in opposite
-    directions whose composites are coarsely close to the identities. -/)]
-  CoarseEquiv
-
-attribute [blueprint "PseudoEMetricSpace.toCoarseSpace"
-  (title := /-- Metric coarse structure -/)
-  (statement := /-- In a pseudo-(e)metric space, a set of pairs is controlled if the distance
-    is bounded on it. -/)]
-  PseudoEMetricSpace.toCoarseSpace
-
-attribute [blueprint "Metric.isControlled_iff" (latexEnv := "lemma")
-  (title := /-- Controlled sets of a pseudometric space -/)
-  (statement := /-- In a pseudometric space, a set of pairs is controlled for the metric coarse
-    structure if and only if the distance is bounded on it. -/)]
-  Metric.isControlled_iff
-
-attribute [blueprint "mulOrbitMetricCoarseEquiv"
-  (title := /-- Coarse \v{S}varc--Milnor lemma -/)
-  (statement := /-- A group with a proper left-invariant metric, acting isometrically, properly
-    discontinuously and cocompactly on a proper metric space, is coarsely equivalent to it via
-    an orbit map. -/)]
-  mulOrbitMetricCoarseEquiv
-
-attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isCoarseMap" (latexEnv := "lemma")
-  (title := /-- Coarse Lipschitz maps are controlled, quasi-isometric embeddings are coarse -/)
-  (statement := /-- A coarse Lipschitz map of pseudometric spaces is a controlled map for the
-    metric coarse structures: it maps controlled sets to controlled sets. A quasi-isometric
-    embedding is a coarse map. -/)
-  (proof := /-- If the distance is at most $r$ on a set of pairs, then it is at most $L r + C$ on
-    its image under an $(L, C)$-coarse Lipschitz map (Lemma~\ref{Metric.isControlled_iff}). So a
-    quasi-isometric embedding is controlled, by its upper bound. It is coarsely proper by its
-    lower bound: coarsely bounded sets are the bounded sets, and if $d(f x, f y) \le r$ on a set,
-    then $d(x, y) \le L r + C$ on its preimage under an $(L, C)$-coarse antilipschitz map. -/)]
-  Metric.IsQuasiIsometricEmbedding.isCoarseMap Metric.CoarseLipschitzWith.isControlledMap
-
-attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
-  (title := /-- Quasi-isometries are coarse equivalences -/)
-  (statement := /-- A quasi-isometry of pseudometric spaces is the map of a coarse equivalence of
-    their metric coarse structures. -/)
-  (proof := /-- A quasi-isometry $f$ and a quasi-inverse $g$ are controlled
-    (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isCoarseMap}). Their composites have finite
-    distance from the identities, which says that they are coarsely close to them: two maps
-    into a pseudometric space are coarsely close if and only if they have finite distance, both
-    meaning that the distance is bounded on the set of pairs $(f w, g w)$
-    (Lemma~\ref{Metric.isControlled_iff}). -/)]
-  Metric.IsQuasiIsometry.exists_coarseEquiv
-
-attribute [blueprint "Group.Generators.exists_coarseEquiv_smul_const" (latexEnv := "corollary")
-  (title := /-- \v{S}varc--Milnor lemma, coarse form -/)
-  (statement := /-- For a group acting isometrically, metrically properly and coboundedly on a
-    coarsely geodesic pseudometric space, the orbit map $g \mapsto g \cdot x_0$ from the word
-    metric of a finite generating family is the map of a coarse equivalence for the metric coarse
-    structures. -/)
-  (proof := /-- The orbit map is a quasi-isometry
-    (Theorem~\ref{Group.Generators.isQuasiIsometry_smul_const}), hence the map of a coarse
-    equivalence (Lemma~\ref{Metric.IsQuasiIsometry.exists_coarseEquiv}). -/)]
-  Group.Generators.exists_coarseEquiv_smul_const
-
-/-! ## Uniformly discrete spaces and bounded geometry
-
-Blueprint nodes for milestone M6: the metric nodes in
-`Coarse/Topology/MetricSpace/BoundedGeometry.lean` and
-`Coarse/Geometry/Group/WordMetricBounds.lean`. The coarse nodes are not formalized yet.
--/
-
-attribute [blueprint "DiscreteUniformity"
-  (title := /-- Uniformly discrete space, L\"oh Def.~5.6.11 -/)
-  (statement := /-- A pseudometric space $X$ is \emph{uniformly discrete} if there is
-    $\varepsilon > 0$ with $d(x, y) \ge \varepsilon$ for all $x \ne y$. In Lean this is Mathlib's
-    class \texttt{DiscreteUniformity X}, which says that the diagonal is an entourage of the
-    uniformity; for a pseudometric space the two agree, since the sets
-    $\{(x, y) \mid d(x, y) < \varepsilon\}$, $\varepsilon > 0$, form a basis of the
-    uniformity. -/)]
-  DiscreteUniformity Metric.discreteUniformity_iff
-
-attribute [blueprint "Metric.HasBoundedGeometry"
-  (title := /-- Bounded geometry, L\"oh Def.~5.6.11 -/)
-  (statement := /-- A pseudometric space $X$ has \emph{bounded geometry} if for every $r$ there is
-    $K \in \N$ such that every closed ball of radius $r$ in $X$ has at most $K$ points. -/)]
-  Metric.HasBoundedGeometry
-
-attribute [blueprint "Group.Generators.WithWordMetric.hasBoundedGeometry" (latexEnv := "lemma")
-  (title := /-- Word metrics, cf.\ L\"oh after Def.~5.6.11 -/)
-  (statement := /-- A group with the word metric of a generating family is uniformly discrete. If
-    the family is finite, the word metric has bounded geometry. -/)
-  (proof := /-- Distances are word lengths, which are natural numbers, and only the identity has
-    length $0$; so distinct elements are at distance at least $1$. Left multiplication by $g$ is an
-    isometry taking the closed ball of radius $r$ about $1$ onto the one about $g$, so all closed
-    balls of radius $r$ have as many points as $\{g \mid |g|_P \le \lfloor r \rfloor\}$, which is
-    finite for a finite family (Lemma~\ref{Group.Generators.finite_setOf_wordLength_le}). -/)]
-  Group.Generators.WithWordMetric.discreteUniformity
-  Group.Generators.WithWordMetric.hasBoundedGeometry
-
-attribute [blueprint "Metric.CoarseLipschitzWith.exists_lipschitzWith" (latexEnv := "lemma")
-  (title := /-- Coarse bounds on uniformly discrete spaces, cf.\ L\"oh Prop.~5.2.9 -/)
-  (statement := /-- Let $f \colon X \to Y$ be a map of pseudometric spaces.
-    \begin{enumerate}
-      \item If $X$ is uniformly discrete and $f$ is coarse Lipschitz, then $f$ is Lipschitz.
-      \item If $Y$ is uniformly discrete and $f$ is injective and coarse antilipschitz, then $f$
-            is antilipschitz.
-    \end{enumerate}
-    In particular an injective quasi-isometric embedding between uniformly discrete spaces is a
-    bilipschitz embedding. -/)
-  (proof := /-- Let $\varepsilon > 0$ bound the distances between distinct points from below
-    (Definition~\ref{DiscreteUniformity}). (1) If $d(f x, f y) \le L\,d(x, y) + C$, then for
-    $x \ne y$, $C \le (C/\varepsilon)\,d(x, y)$, so $d(f x, f y) \le (L + C/\varepsilon)\,d(x, y)$;
-    for $x = y$ both sides are $0$. (2) If $d(x, y) \le K\,d(f x, f y) + C$, then for $x \ne y$,
-    $f x \ne f y$, so $C \le (C/\varepsilon)\,d(f x, f y)$, and
-    $d(x, y) \le (K + C/\varepsilon)\,d(f x, f y)$. -/)]
-  Metric.CoarseLipschitzWith.exists_lipschitzWith
-  Metric.CoarseAntilipschitzWith.exists_antilipschitzWith
-
-/-! ## Definitions of hyperbolicity
-
-Blueprint nodes for `Coarse/Topology/MetricSpace/Hyperbolic.lean` and
-`Coarse/Geometry/Group/Hyperbolic.lean` (copies of open Mathlib pull requests), and for
-`Coarse/Topology/MetricSpace/{Geodesic, SlimTriangles, QuasiHyperbolic}.lean` (milestone M7).
+Blueprint nodes of the chapter `hyperbolic.tex`, for
+`Coarse/Topology/MetricSpace/{Hyperbolic, SlimTriangles, QuasiHyperbolic,
+QuasiGeodesicStability, HyperbolicInvariance}.lean`.
 -/
 
 attribute [blueprint "Metric.IsHyperbolicWith"
@@ -782,21 +643,6 @@ attribute [blueprint "Metric.IsHyperbolicWith"
     $\delta$-hyperbolic for some $\delta$. This is $(\delta)$-hyperbolicity in the sense of
     Bridson--Haefliger, Definition III.H.1.20. -/)]
   Metric.IsHyperbolicWith Metric.IsHyperbolic
-
-attribute [blueprint "Group.Generators.IsHyperbolicWith"
-  (title := /-- Hyperbolic group -/)
-  (statement := /-- A group is \emph{hyperbolic} if it is hyperbolic for the word metric of some
-    finite generating family. -/)]
-  Group.Generators.IsHyperbolicWith Group.IsHyperbolic
-
-attribute [blueprint "Metric.IsGeodesic"
-  (title := /-- Geodesic space, L\"oh Def.~5.3.1, Bridson--Haefliger Def.~I.1.3 -/)
-  (statement := /-- Let $X$ be a pseudometric space. A \emph{geodesic} from $x$ to $x'$ is an
-    isometric map $\gamma \colon [t, t'] \to X$, for some $t \le t'$, with $\gamma(t) = x$ and
-    $\gamma(t') = x'$ (then $t' - t = d(x, x')$); its image is a \emph{geodesic segment} from $x$
-    to $x'$. The space $X$ is \emph{geodesic} if any two points are joined by a geodesic. In Lean,
-    $\gamma$ is a map $\R \to X$ of which only the values on $[t, t']$ matter. -/)]
-  Metric.IsGeodesic Metric.IsGeodesicSegment Metric.IsGeodesicSpace
 
 attribute [blueprint "Metric.HasSlimTrianglesWith"
   (title := /-- Slim triangles, L\"oh Def.~7.2.1, Bridson--Haefliger Def.~III.H.1.1 -/)
@@ -907,11 +753,6 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic"
     $c_0(\delta + b_0)$-slim. -/)]
   Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic
 
-/-! ## Geometric realisation and stability of quasi-geodesics
-
-Blueprint nodes for `Coarse/Topology/MetricSpace/QuasiGeodesicStability.lean` (milestone M8).
--/
-
 attribute [blueprint "Metric.HasSlimTrianglesWith.exists_hausdorffDist_le"
   (title := /-- Stability of quasi-geodesics, cf.\ Bridson--Haefliger Thm.~III.H.1.7, L\"oh
     Thm.~7.2.11 -/)
@@ -970,12 +811,6 @@ attribute [blueprint "Metric.HasSlimTrianglesWith.exists_hausdorffDist_le"
     $R$ of the other, so their Hausdorff distance is at most $R$. -/)]
   Metric.HasSlimTrianglesWith.exists_hausdorffDist_le
 
-/-! ## Quasi-isometry invariance of hyperbolicity
-
-Blueprint nodes for milestone M9, in `Coarse/Topology/MetricSpace/HyperbolicInvariance.lean` and
-`Coarse/Geometry/Group/HyperbolicGenerators.lean`.
--/
-
 attribute [blueprint "Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith"
   (title := /-- Hyperbolicity and quasi-hyperbolicity, L\"oh Thm.~7.2.10 -/)
   (statement := /-- A geodesic pseudometric space is quasi-hyperbolic if and only if it has
@@ -1008,6 +843,18 @@ attribute [blueprint "Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWi
     triangles (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith} again). -/)]
   Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith
 
+/-! ## Hyperbolic groups
+
+Blueprint nodes of the chapter `hyperbolic_groups.tex`, for
+`Coarse/Geometry/Group/{Hyperbolic, HyperbolicGenerators}.lean`.
+-/
+
+attribute [blueprint "Group.Generators.IsHyperbolicWith"
+  (title := /-- Hyperbolic group -/)
+  (statement := /-- A group is \emph{hyperbolic} if it is hyperbolic for the word metric of some
+    finite generating family. -/)]
+  Group.Generators.IsHyperbolicWith Group.IsHyperbolic
+
 attribute [blueprint "Group.Generators.isHyperbolic_iff"
   (title := /-- Independence of the generating family -/)
   (statement := /-- For a finite generating family $P$ of $G$, $G$ is hyperbolic if and only if it
@@ -1021,11 +868,17 @@ attribute [blueprint "Group.Generators.isHyperbolic_iff"
     "Group.Generators.isQuasiHyperbolic_iff"])]
   Group.Generators.isHyperbolic_iff
 
+/-! ## The Gromov boundary
+
+Blueprint nodes of the chapter `gromov_boundary.tex`. None is formalized yet.
+-/
+
 /-! ## Schreier graphs and ends
 
-Blueprint nodes for milestone M10, in `Coarse/Combinatorics/SimpleGraph/Ends/{NumEnds,
-AlmostConst}.lean` and `Coarse/Combinatorics/Quiver/{SchreierGraph, SchreierGraph/Metric,
-SchreierGraph/Ends, OrbitDiagram, ConjDiagram}.lean`.
+Blueprint nodes of the chapter `schreier_graphs.tex`, for
+`Coarse/Combinatorics/SimpleGraph/Ends/{NumEnds, AlmostConst}.lean` and
+`Coarse/Combinatorics/Quiver/{SchreierGraph, SchreierGraph/Metric, SchreierGraph/Ends,
+OrbitDiagram, ConjDiagram}.lean`.
 -/
 
 attribute [blueprint "Quiver.SchreierGraph.toSimpleGraph"
@@ -1202,147 +1055,10 @@ attribute [blueprint "SimpleGraph.finrank_almostConst_quotient"
     statement is his Proposition 13.4.11 for a field. -/)]
   SimpleGraph.finrank_almostConst_quotient
 
-/-! ## The Gromov boundary
-
-Blueprint nodes for milestone M11. None is formalized yet.
--/
-
-/-! ## Quasi-isometry invariance of the Gromov boundary
-
-Blueprint nodes for milestone M12. None is formalized yet.
--/
-
-/-! ## Houghton groups and permutational wreath products
-
-Blueprint nodes for milestone M13, in `Coarse/GroupTheory/{Houghton, PermWreathProduct}.lean`.
--/
-
-attribute [blueprint "HoughtonGroup"
-  (title := /-- Houghton group, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
-  (statement := /-- The \emph{Houghton group} $H_n$ on $n$ rays is the group of permutations
-    $\sigma$ of $X_n = \{0, \dots, n - 1\} \times \N$ for which there are integers $t_0, \dots,
-    t_{n-1}$ with $\sigma(i, m) = (i, m + t_i)$ for all but finitely many $(i, m)$. The $t_i$ are
-    unique, since each ray is infinite. -/)
-  (proof := /-- If $\sigma$ and $\tau$ translate the rays by $t$ and $s$ outside finite sets, then
-    $\sigma \tau$ translates them by $t + s$ outside a finite set, since $\tau$ is injective and so
-    takes only finitely many points into the exceptional set of $\sigma$; and $\sigma^{-1}$
-    translates them by $-t$. Two vectors of translations agree on the infinitely many points of a
-    ray outside both exceptional sets. -/)]
-  HoughtonGroup
-
-attribute [blueprint "HoughtonGroup.mem_iff_raysEquiv" (latexEnv := "proposition")
-  (title := /-- Rays numbered from $1$, cf.\ Naianzin--Arutyunov Def.~1.5 -/)
-  (statement := /-- Let $X'_n = \{1, \dots, n\} \times \{1, 2, \dots\}$. Naianzin and Arutyunov
-    define the Houghton group $\mathcal{G}_n$ as the group of all bijections $\sigma$ of $X'_n$ for
-    which there are a finite set $K \subseteq X'_n$ and integers $t_1(\sigma), \dots,
-    t_n(\sigma)$ with $\sigma(i, m) = (i, m + t_i(\sigma))$ for all $(i, m) \notin K$. The bijection
-    $(i, m) \mapsto (i + 1, m + 1)$ from $X_n$ onto $X'_n$ conjugates $H_n$ onto
-    $\mathcal{G}_n$. -/)
-  (proof := /-- The bijection maps each ray onto a ray and adds $1$ to the position on it, so a
-    permutation translates the ray $i$ by $t$ outside a finite set if and only if its conjugate
-    translates the ray $i + 1$ by $t$ outside the image of that set. -/)
-  (proofUses := ["HoughtonGroup"])]
-  HoughtonGroup.mem_iff_raysEquiv HoughtonGroup.raysEquiv
-
-attribute [blueprint "HoughtonGroup.rayShift"
-  (title := /-- Houghton's generators, cf.\ Houghton \S3 -/)
-  (statement := /-- For rays $j \ne k$, let $g_{jk}$ be the permutation of $X_n$ that moves the
-    points of the ray $j$ one step towards the origin, the origin $(j, 0)$ to $(k, 0)$, and the
-    points of the ray $k$ one step away from the origin, fixing the other rays. It lies in $H_n$:
-    outside $(j, 0)$ it translates the ray $j$ by $-1$, the ray $k$ by $1$ and the other rays by
-    $0$. -/)
-  (proofUses := ["HoughtonGroup"])]
-  HoughtonGroup.rayShift HoughtonGroup.rayShift_mem
-
-attribute [blueprint "HoughtonGroup.shift"
-  (title := /-- The shifts, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
-  (statement := /-- The map $\sigma \mapsto (t_0, \dots, t_{n-1})$ is a homomorphism
-    $H_n \to \Z^n$, the \emph{shifts}. Its kernel is the group of finitary permutations of $X_n$,
-    those that fix all but finitely many points, and its image is the lattice of vectors with sum
-    $0$. So $1 \to \mathrm{FSym}(X_n) \to H_n \to \Z^{n-1} \to 1$ is exact. -/)
-  (proof := /-- The shifts are additive by Definition~\ref{HoughtonGroup}. A permutation with
-    shifts $0$ fixes all but finitely many points, and a finitary permutation has shifts $0$ by
-    uniqueness. For the image, let $N$ be larger than every point of the exceptional set of
-    $\sigma$ and every $|t_i|$, and $F$ the $nN$ points $(i, m)$ with $m < N$. Then $\sigma$ maps
-    the complement of $F$ onto the points $(i, m)$ with $m \ge N + t_i$, so $\sigma(F)$, which has
-    $nN$ points, consists of the $\sum_i (N + t_i)$ points with $m < N + t_i$, and
-    $\sum_i t_i = 0$. Conversely, the permutation $g_{jk}$ of
-    Definition~\ref{HoughtonGroup.rayShift} has shifts $e_k - e_j$, and these vectors generate the
-    lattice of vectors with sum $0$. -/)
-  (proofUses := ["HoughtonGroup", "HoughtonGroup.rayShift"])]
-  HoughtonGroup.shift HoughtonGroup.mem_ker_shift_iff HoughtonGroup.mem_range_shift_iff
-  HoughtonGroup.sum_shift
-
-attribute [blueprint "HoughtonGroup.closure_rayShift" (latexEnv := "theorem")
-  (title := /-- Houghton's generators generate, cf.\ Houghton \S3 -/)
-  (statement := /-- If $n \ge 3$, then for each ray $j$ the permutations $g_{jk}$, $k \ne j$, of
-    Definition~\ref{HoughtonGroup.rayShift} generate $H_n$. This is Houghton's definition of the
-    group, for $j$ the first ray. -/)
-  (proof := /-- Let $C$ be the subgroup they generate. For distinct $k, l \ne j$, the commutator
-    $g_{jk} g_{jl} g_{jk}^{-1} g_{jl}^{-1}$ is the transposition of $(k, 0)$ and $(l, 0)$, by a
-    direct computation on the rays $j$, $k$ and $l$. Its conjugates by the powers of $g_{jk}$, which
-    fix the ray $l$, are the transpositions of $(l, 0)$ with every point of the rays $j$ and $k$,
-    and likewise with the roles of the rays exchanged. So the transpositions in $C$ form a connected
-    graph on $X_n$, and generate the finitary permutations (Mathlib's
-    \texttt{mem\_closure\_isSwap}). Thus $C$ contains the kernel of the shifts, and its image under
-    the shifts contains the vectors $e_k - e_j$, which generate the image
-    (Definition~\ref{HoughtonGroup.shift}). Hence $C = H_n$. -/)
-  (proofUses := ["HoughtonGroup.shift", "HoughtonGroup.rayShift"])]
-  HoughtonGroup.closure_rayShift
-
-attribute [blueprint "HoughtonGroup.fg" (latexEnv := "corollary")
-  (title := /-- Finite generation, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
-  (statement := /-- If $n \ge 2$, then $H_n$ is finitely generated. -/)
-  (proof := /-- For rays $j \ne k$, the permutations $g_{jr}$, $r \ne j$, and the transposition
-    of $(j, 0)$ and $(k, 0)$ generate $H_n$, by the argument of
-    Theorem~\ref{HoughtonGroup.closure_rayShift} with this transposition in place of the
-    commutator. Conjugating it by the powers of $g_{jk}$ and of its inverse gives the
-    transpositions of neighbouring points on the rays $j$ and $k$, and by the powers of $g_{jr}$
-    the transpositions of $(k, 0)$ with the points of the ray $r$. -/)
-  (proofUses := ["HoughtonGroup.closure_rayShift"])]
-  HoughtonGroup.fg HoughtonGroup.gens HoughtonGroup.closure_range_gens
-
-attribute [blueprint "HoughtonGroup.numEnds_toSimpleGraph" (latexEnv := "theorem")
-  (title := /-- The rays have $n$ ends -/)
-  (statement := /-- Let $n \ge 2$. For every finite generating family of $H_n$, the simple graph of
-    the Schreier graph of $H_n$ acting on $X_n$ has $n$ ends. -/)
-  (proof := /-- For the generators of Corollary~\ref{HoughtonGroup.fg}, the simple graph is the
-    union of the $n$ rays, each a path, joined at $(j, 0)$: every edge between two rays has
-    $(j, 0)$ as an endpoint. Removing a finite set inside $\{(i, m) : m < N\}$ leaves the tail of
-    each ray beyond $N$ in one component, and each infinite component contains such a tail, so
-    there are at most $n$ infinite components. Removing $(j, 0)$ leaves exactly $n$, one per
-    ray. So the graph has $n$ ends. The action is
-    transitive, since $H_n$ contains the finitary permutations, so the Schreier graphs of any two
-    finite generating families are connected and have quasi-isometric graph metrics
-    (Lemma~\ref{Quiver.SchreierGraph.isQuasiIsometry_congr}), hence the same number of ends
-    (Theorem~\ref{SimpleGraph.numEnds_eq_of_isQuasiIsometry}). -/)
-  (proofUses := ["HoughtonGroup.fg", "Quiver.SchreierGraph.isQuasiIsometry_congr",
-    "SimpleGraph.numEnds_eq_of_isQuasiIsometry"])]
-  HoughtonGroup.numEnds_toSimpleGraph HoughtonGroup.numEnds_gens
-
-attribute [blueprint "PermWreathProduct"
-  (title := /-- Permutational wreath product, cf.\ Dru\c{t}u--Kapovich Def.~5.32 -/)
-  (statement := /-- Let $A$ be an abelian group and $Q$ a group acting on a set $X$. The
-    \emph{restricted permutational wreath product} $A \wr_X Q$ is the semidirect product
-    $A^{(X)} \rtimes Q$ of the finitely supported functions $f \colon X \to A$ by $Q$, acting by
-    $(q f)(x) = f(q^{-1} x)$. Dru\c{t}u and Kapovich define it for $Q$ acting on itself. -/)]
-  PermWreathProduct PermWreathProduct.action
-
-attribute [blueprint "PermWreathProduct.closure_eq_top" (latexEnv := "proposition")
-  (title := /-- Generators of a permutational wreath product -/)
-  (statement := /-- If $Q$ acts transitively on $X$, $T$ generates $Q$, $B$ generates $A$ and
-    $x_0 \in X$, then $A \wr_X Q$ is generated by $T$ and the functions $a \delta_{x_0}$,
-    $a \in B$, supported at $x_0$. -/)
-  (proof := /-- The subgroup they generate contains $Q$ and the functions $a \delta_{x_0}$ for all
-    $a \in A$. Conjugating $a \delta_{x_0}$ by $q \in Q$ gives $a \delta_{q x_0}$, so by
-    transitivity it contains every $a \delta_x$. These generate the finitely supported functions,
-    and with $Q$ they generate the semidirect product. -/)
-  (proofUses := ["PermWreathProduct"])]
-  PermWreathProduct.closure_eq_top
-
 /-! ## Characters of group actions
 
-Blueprint nodes for milestone M14, in `Coarse/GroupTheory/GroupAction/{Character, Flux}.lean`,
+Blueprint nodes of the chapter `group_action_characters.tex`, for
+`Coarse/GroupTheory/GroupAction/{Character, Flux}.lean`,
 `Coarse/RepresentationTheory/Homological/GroupCohomology/OfMulAction.lean` and
 `Coarse/Combinatorics/Quiver/SchreierGraph/Character.lean`.
 -/
@@ -1561,12 +1277,209 @@ attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient" (not
     "SimpleGraph.finrank_almostConst_quotient"])]
   MulAction.finrank_locallyFiniteCoboundaries_quotient
 
-/-! ## Coarse spaces with a group action
+/-! ## Derivations of group algebras
 
-Blueprint nodes for milestone M15, in `Coarse/Topology/CoarseSpace/Connected.lean` and
-`Coarse/Topology/CoarseSpace/Algebra/CoarselyBoundedMod.lean`. The nodes on the functions of the
-chapter are not written yet.
+Blueprint nodes of the chapter `group_algebra_derivations.tex`. None is formalized yet.
 -/
+
+/-! ## Houghton groups and permutational wreath products
+
+Blueprint nodes of the chapter `houghton.tex`, for
+`Coarse/GroupTheory/{Houghton, PermWreathProduct}.lean`.
+-/
+
+attribute [blueprint "HoughtonGroup"
+  (title := /-- Houghton group, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
+  (statement := /-- The \emph{Houghton group} $H_n$ on $n$ rays is the group of permutations
+    $\sigma$ of $X_n = \{0, \dots, n - 1\} \times \N$ for which there are integers $t_0, \dots,
+    t_{n-1}$ with $\sigma(i, m) = (i, m + t_i)$ for all but finitely many $(i, m)$. The $t_i$ are
+    unique, since each ray is infinite. -/)
+  (proof := /-- If $\sigma$ and $\tau$ translate the rays by $t$ and $s$ outside finite sets, then
+    $\sigma \tau$ translates them by $t + s$ outside a finite set, since $\tau$ is injective and so
+    takes only finitely many points into the exceptional set of $\sigma$; and $\sigma^{-1}$
+    translates them by $-t$. Two vectors of translations agree on the infinitely many points of a
+    ray outside both exceptional sets. -/)]
+  HoughtonGroup
+
+attribute [blueprint "HoughtonGroup.mem_iff_raysEquiv" (latexEnv := "proposition")
+  (title := /-- Rays numbered from $1$, cf.\ Naianzin--Arutyunov Def.~1.5 -/)
+  (statement := /-- Let $X'_n = \{1, \dots, n\} \times \{1, 2, \dots\}$. Naianzin and Arutyunov
+    define the Houghton group $\mathcal{G}_n$ as the group of all bijections $\sigma$ of $X'_n$ for
+    which there are a finite set $K \subseteq X'_n$ and integers $t_1(\sigma), \dots,
+    t_n(\sigma)$ with $\sigma(i, m) = (i, m + t_i(\sigma))$ for all $(i, m) \notin K$. The bijection
+    $(i, m) \mapsto (i + 1, m + 1)$ from $X_n$ onto $X'_n$ conjugates $H_n$ onto
+    $\mathcal{G}_n$. -/)
+  (proof := /-- The bijection maps each ray onto a ray and adds $1$ to the position on it, so a
+    permutation translates the ray $i$ by $t$ outside a finite set if and only if its conjugate
+    translates the ray $i + 1$ by $t$ outside the image of that set. -/)
+  (proofUses := ["HoughtonGroup"])]
+  HoughtonGroup.mem_iff_raysEquiv HoughtonGroup.raysEquiv
+
+attribute [blueprint "HoughtonGroup.rayShift"
+  (title := /-- Houghton's generators, cf.\ Houghton \S3 -/)
+  (statement := /-- For rays $j \ne k$, let $g_{jk}$ be the permutation of $X_n$ that moves the
+    points of the ray $j$ one step towards the origin, the origin $(j, 0)$ to $(k, 0)$, and the
+    points of the ray $k$ one step away from the origin, fixing the other rays. It lies in $H_n$:
+    outside $(j, 0)$ it translates the ray $j$ by $-1$, the ray $k$ by $1$ and the other rays by
+    $0$. -/)
+  (proofUses := ["HoughtonGroup"])]
+  HoughtonGroup.rayShift HoughtonGroup.rayShift_mem
+
+attribute [blueprint "HoughtonGroup.shift"
+  (title := /-- The shifts, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
+  (statement := /-- The map $\sigma \mapsto (t_0, \dots, t_{n-1})$ is a homomorphism
+    $H_n \to \Z^n$, the \emph{shifts}. Its kernel is the group of finitary permutations of $X_n$,
+    those that fix all but finitely many points, and its image is the lattice of vectors with sum
+    $0$. So $1 \to \mathrm{FSym}(X_n) \to H_n \to \Z^{n-1} \to 1$ is exact. -/)
+  (proof := /-- The shifts are additive by Definition~\ref{HoughtonGroup}. A permutation with
+    shifts $0$ fixes all but finitely many points, and a finitary permutation has shifts $0$ by
+    uniqueness. For the image, let $N$ be larger than every point of the exceptional set of
+    $\sigma$ and every $|t_i|$, and $F$ the $nN$ points $(i, m)$ with $m < N$. Then $\sigma$ maps
+    the complement of $F$ onto the points $(i, m)$ with $m \ge N + t_i$, so $\sigma(F)$, which has
+    $nN$ points, consists of the $\sum_i (N + t_i)$ points with $m < N + t_i$, and
+    $\sum_i t_i = 0$. Conversely, the permutation $g_{jk}$ of
+    Definition~\ref{HoughtonGroup.rayShift} has shifts $e_k - e_j$, and these vectors generate the
+    lattice of vectors with sum $0$. -/)
+  (proofUses := ["HoughtonGroup", "HoughtonGroup.rayShift"])]
+  HoughtonGroup.shift HoughtonGroup.mem_ker_shift_iff HoughtonGroup.mem_range_shift_iff
+  HoughtonGroup.sum_shift
+
+attribute [blueprint "HoughtonGroup.closure_rayShift" (latexEnv := "theorem")
+  (title := /-- Houghton's generators generate, cf.\ Houghton \S3 -/)
+  (statement := /-- If $n \ge 3$, then for each ray $j$ the permutations $g_{jk}$, $k \ne j$, of
+    Definition~\ref{HoughtonGroup.rayShift} generate $H_n$. This is Houghton's definition of the
+    group, for $j$ the first ray. -/)
+  (proof := /-- Let $C$ be the subgroup they generate. For distinct $k, l \ne j$, the commutator
+    $g_{jk} g_{jl} g_{jk}^{-1} g_{jl}^{-1}$ is the transposition of $(k, 0)$ and $(l, 0)$, by a
+    direct computation on the rays $j$, $k$ and $l$. Its conjugates by the powers of $g_{jk}$, which
+    fix the ray $l$, are the transpositions of $(l, 0)$ with every point of the rays $j$ and $k$,
+    and likewise with the roles of the rays exchanged. So the transpositions in $C$ form a connected
+    graph on $X_n$, and generate the finitary permutations (Mathlib's
+    \texttt{mem\_closure\_isSwap}). Thus $C$ contains the kernel of the shifts, and its image under
+    the shifts contains the vectors $e_k - e_j$, which generate the image
+    (Definition~\ref{HoughtonGroup.shift}). Hence $C = H_n$. -/)
+  (proofUses := ["HoughtonGroup.shift", "HoughtonGroup.rayShift"])]
+  HoughtonGroup.closure_rayShift
+
+attribute [blueprint "HoughtonGroup.fg" (latexEnv := "corollary")
+  (title := /-- Finite generation, cf.\ Dru\c{t}u--Kapovich Ex.~18.57 -/)
+  (statement := /-- If $n \ge 2$, then $H_n$ is finitely generated. -/)
+  (proof := /-- For rays $j \ne k$, the permutations $g_{jr}$, $r \ne j$, and the transposition
+    of $(j, 0)$ and $(k, 0)$ generate $H_n$, by the argument of
+    Theorem~\ref{HoughtonGroup.closure_rayShift} with this transposition in place of the
+    commutator. Conjugating it by the powers of $g_{jk}$ and of its inverse gives the
+    transpositions of neighbouring points on the rays $j$ and $k$, and by the powers of $g_{jr}$
+    the transpositions of $(k, 0)$ with the points of the ray $r$. -/)
+  (proofUses := ["HoughtonGroup.closure_rayShift"])]
+  HoughtonGroup.fg HoughtonGroup.gens HoughtonGroup.closure_range_gens
+
+attribute [blueprint "HoughtonGroup.numEnds_toSimpleGraph" (latexEnv := "theorem")
+  (title := /-- The rays have $n$ ends -/)
+  (statement := /-- Let $n \ge 2$. For every finite generating family of $H_n$, the simple graph of
+    the Schreier graph of $H_n$ acting on $X_n$ has $n$ ends. -/)
+  (proof := /-- For the generators of Corollary~\ref{HoughtonGroup.fg}, the simple graph is the
+    union of the $n$ rays, each a path, joined at $(j, 0)$: every edge between two rays has
+    $(j, 0)$ as an endpoint. Removing a finite set inside $\{(i, m) : m < N\}$ leaves the tail of
+    each ray beyond $N$ in one component, and each infinite component contains such a tail, so
+    there are at most $n$ infinite components. Removing $(j, 0)$ leaves exactly $n$, one per
+    ray. So the graph has $n$ ends. The action is
+    transitive, since $H_n$ contains the finitary permutations, so the Schreier graphs of any two
+    finite generating families are connected and have quasi-isometric graph metrics
+    (Lemma~\ref{Quiver.SchreierGraph.isQuasiIsometry_congr}), hence the same number of ends
+    (Theorem~\ref{SimpleGraph.numEnds_eq_of_isQuasiIsometry}). -/)
+  (proofUses := ["HoughtonGroup.fg", "Quiver.SchreierGraph.isQuasiIsometry_congr",
+    "SimpleGraph.numEnds_eq_of_isQuasiIsometry"])]
+  HoughtonGroup.numEnds_toSimpleGraph HoughtonGroup.numEnds_gens
+
+attribute [blueprint "PermWreathProduct"
+  (title := /-- Permutational wreath product, cf.\ Dru\c{t}u--Kapovich Def.~5.32 -/)
+  (statement := /-- Let $A$ be an abelian group and $Q$ a group acting on a set $X$. The
+    \emph{restricted permutational wreath product} $A \wr_X Q$ is the semidirect product
+    $A^{(X)} \rtimes Q$ of the finitely supported functions $f \colon X \to A$ by $Q$, acting by
+    $(q f)(x) = f(q^{-1} x)$. Dru\c{t}u and Kapovich define it for $Q$ acting on itself. -/)]
+  PermWreathProduct PermWreathProduct.action
+
+attribute [blueprint "PermWreathProduct.closure_eq_top" (latexEnv := "proposition")
+  (title := /-- Generators of a permutational wreath product -/)
+  (statement := /-- If $Q$ acts transitively on $X$, $T$ generates $Q$, $B$ generates $A$ and
+    $x_0 \in X$, then $A \wr_X Q$ is generated by $T$ and the functions $a \delta_{x_0}$,
+    $a \in B$, supported at $x_0$. -/)
+  (proof := /-- The subgroup they generate contains $Q$ and the functions $a \delta_{x_0}$ for all
+    $a \in A$. Conjugating $a \delta_{x_0}$ by $q \in Q$ gives $a \delta_{q x_0}$, so by
+    transitivity it contains every $a \delta_x$. These generate the finitely supported functions,
+    and with $Q$ they generate the semidirect product. -/)
+  (proofUses := ["PermWreathProduct"])]
+  PermWreathProduct.closure_eq_top
+
+/-! ## Coarse spaces
+
+Blueprint nodes of the chapter `coarse_spaces.tex`, for
+`Coarse/Topology/CoarseSpace/{Defs, Basic, CoarseEquiv/Defs, Connected, Metric/Basic,
+Metric/QuasiIsometry, Metric/SvarcMilnor, Algebra/UniformlyControlledSMul}.lean` and
+`Coarse/Geometry/Group/SvarcMilnorCoarse.lean`.
+-/
+
+attribute [blueprint "CoarseSpace"
+  (title := /-- Coarse space, Roe Def.~2.3 -/)
+  (statement := /-- A \emph{coarse structure} on $X$ is a family of \emph{controlled} subsets of
+    $X \times X$ that contains the diagonal and is closed under subsets, finite unions,
+    inverses and composition. It is encoded by the filter of complements of controlled
+    sets. -/)]
+  CoarseSpace
+
+attribute [blueprint "IsCoarselyClose"
+  (title := /-- Coarsely close maps, Roe Def.~2.14 -/)
+  (statement := /-- Maps $f, g \colon W \to X$ are \emph{coarsely close} if
+    $\{(f w, g w)\}$ is controlled. -/)]
+  IsCoarselyClose
+
+attribute [blueprint "IsCoarseMap"
+  (title := /-- Coarse map, Roe Def.~2.21 -/)
+  (statement := /-- A map is \emph{coarse} if it maps controlled sets to controlled sets and
+    preimages of coarsely bounded sets are coarsely bounded. -/)]
+  IsCoarseMap
+
+attribute [blueprint "CoarseEquiv"
+  (title := /-- Coarse equivalence, cf.\ Roe Def.~2.21 -/)
+  (statement := /-- A \emph{coarse equivalence} is a pair of controlled maps in opposite
+    directions whose composites are coarsely close to the identities. -/)]
+  CoarseEquiv
+
+attribute [blueprint "PseudoEMetricSpace.toCoarseSpace"
+  (title := /-- Metric coarse structure, Roe Ex.~2.5 -/)
+  (statement := /-- In a pseudo-(e)metric space, a set of pairs is controlled if the distance
+    is bounded on it. -/)]
+  PseudoEMetricSpace.toCoarseSpace
+
+attribute [blueprint "Metric.isControlled_iff" (latexEnv := "lemma")
+  (title := /-- Controlled sets of a pseudometric space -/)
+  (statement := /-- In a pseudometric space, a set of pairs is controlled for the metric coarse
+    structure if and only if the distance is bounded on it. -/)]
+  Metric.isControlled_iff
+
+attribute [blueprint "Metric.IsQuasiIsometricEmbedding.isCoarseMap" (latexEnv := "lemma")
+  (title := /-- Coarse Lipschitz maps are controlled, quasi-isometric embeddings are coarse -/)
+  (statement := /-- A coarse Lipschitz map of pseudometric spaces is a controlled map for the
+    metric coarse structures: it maps controlled sets to controlled sets. A quasi-isometric
+    embedding is a coarse map. -/)
+  (proof := /-- If the distance is at most $r$ on a set of pairs, then it is at most $L r + C$ on
+    its image under an $(L, C)$-coarse Lipschitz map (Lemma~\ref{Metric.isControlled_iff}). So a
+    quasi-isometric embedding is controlled, by its upper bound. It is coarsely proper by its
+    lower bound: coarsely bounded sets are the bounded sets, and if $d(f x, f y) \le r$ on a set,
+    then $d(x, y) \le L r + C$ on its preimage under an $(L, C)$-coarse antilipschitz map. -/)]
+  Metric.IsQuasiIsometricEmbedding.isCoarseMap Metric.CoarseLipschitzWith.isControlledMap
+
+attribute [blueprint "Metric.IsQuasiIsometry.exists_coarseEquiv"
+  (title := /-- Quasi-isometries are coarse equivalences -/)
+  (statement := /-- A quasi-isometry of pseudometric spaces is the map of a coarse equivalence of
+    their metric coarse structures. -/)
+  (proof := /-- A quasi-isometry $f$ and a quasi-inverse $g$ are controlled
+    (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isCoarseMap}). Their composites have finite
+    distance from the identities, which says that they are coarsely close to them: two maps
+    into a pseudometric space are coarsely close if and only if they have finite distance, both
+    meaning that the distance is bounded on the set of pairs $(f w, g w)$
+    (Lemma~\ref{Metric.isControlled_iff}). -/)]
+  Metric.IsQuasiIsometry.exists_coarseEquiv
 
 attribute [blueprint "CoarseSpace.IsConnectedSpace"
   (title := /-- Connected coarse structure, Roe Def.~2.11 -/)
@@ -1590,6 +1503,96 @@ attribute [blueprint "CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace"
   CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace
   CoarseSpace.IsControlled.isCoarselyBounded_image
 
+attribute [blueprint "UniformlyControlledSMul"
+  (title := /-- Uniformly controlled action -/)
+  (statement := /-- An action of a group $H$ on a coarse space $X$ is \emph{uniformly controlled}
+    if for every controlled set $E$ the union $\bigcup_{h \in H} (h \times h)(E)$ of its
+    translates is controlled. -/)]
+  UniformlyControlledSMul
+
+attribute [blueprint "mulOrbitMetricCoarseEquiv"
+  (title := /-- Coarse \v{S}varc--Milnor lemma -/)
+  (statement := /-- A group with a proper left-invariant metric, acting isometrically, properly
+    discontinuously and cocompactly on a proper metric space, is coarsely equivalent to it via
+    an orbit map. -/)]
+  mulOrbitMetricCoarseEquiv
+
+attribute [blueprint "Group.Generators.exists_coarseEquiv_smul_const" (latexEnv := "corollary")
+  (title := /-- \v{S}varc--Milnor lemma, coarse form -/)
+  (statement := /-- For a group acting isometrically, metrically properly and coboundedly on a
+    coarsely geodesic pseudometric space, the orbit map $g \mapsto g \cdot x_0$ from the word
+    metric of a finite generating family is the map of a coarse equivalence for the metric coarse
+    structures. -/)
+  (proof := /-- The orbit map is a quasi-isometry
+    (Theorem~\ref{Group.Generators.isQuasiIsometry_smul_const}), hence the map of a coarse
+    equivalence (Lemma~\ref{Metric.IsQuasiIsometry.exists_coarseEquiv}). -/)]
+  Group.Generators.exists_coarseEquiv_smul_const
+
+/-! ## Uniformly discrete spaces and bounded geometry
+
+Blueprint nodes of the chapter `bounded_geometry.tex`, for
+`Coarse/Topology/MetricSpace/BoundedGeometry.lean` and
+`Coarse/Geometry/Group/WordMetricBounds.lean`. The nodes on coarse spaces are not formalized
+yet.
+-/
+
+attribute [blueprint "DiscreteUniformity"
+  (title := /-- Uniformly discrete space, Nowak--Yu Def.~1.2.6, Cornulier--de la Harpe
+    Def.~3.C.1 -/)
+  (statement := /-- A pseudometric space $X$ is \emph{uniformly discrete} if there is
+    $\varepsilon > 0$ with $d(x, y) \ge \varepsilon$ for all $x \ne y$. In Lean this is Mathlib's
+    class \texttt{DiscreteUniformity X}, which says that the diagonal is an entourage of the
+    uniformity; for a pseudometric space the two agree, since the sets
+    $\{(x, y) \mid d(x, y) < \varepsilon\}$, $\varepsilon > 0$, form a basis of the
+    uniformity. -/)]
+  DiscreteUniformity Metric.discreteUniformity_iff
+
+attribute [blueprint "Metric.HasBoundedGeometry"
+  (title := /-- Bounded geometry, cf.\ Nowak--Yu Def.~1.2.6, Cornulier--de la Harpe
+    Def.~3.D.1 -/)
+  (statement := /-- A pseudometric space $X$ has \emph{bounded geometry} if for every $r$ there is
+    $K \in \N$ such that every closed ball of radius $r$ in $X$ has at most $K$ points. -/)]
+  Metric.HasBoundedGeometry
+
+attribute [blueprint "Group.Generators.WithWordMetric.hasBoundedGeometry" (latexEnv := "lemma")
+  (title := /-- Word metrics, Nowak--Yu after Def.~1.2.6 -/)
+  (statement := /-- A group with the word metric of a generating family is uniformly discrete. If
+    the family is finite, the word metric has bounded geometry. -/)
+  (proof := /-- Distances are word lengths, which are natural numbers, and only the identity has
+    length $0$; so distinct elements are at distance at least $1$. Left multiplication by $g$ is an
+    isometry taking the closed ball of radius $r$ about $1$ onto the one about $g$, so all closed
+    balls of radius $r$ have as many points as $\{g \mid |g|_P \le \lfloor r \rfloor\}$, which is
+    finite for a finite family (Lemma~\ref{Group.Generators.finite_setOf_wordLength_le}). -/)]
+  Group.Generators.WithWordMetric.discreteUniformity
+  Group.Generators.WithWordMetric.hasBoundedGeometry
+
+attribute [blueprint "Metric.CoarseLipschitzWith.exists_lipschitzWith" (latexEnv := "lemma")
+  (title := /-- Coarse bounds on uniformly discrete spaces, cf.\ Nowak--Yu after Def.~1.3.3,
+    L\"oh Prop.~5.2.9 -/)
+  (statement := /-- Let $f \colon X \to Y$ be a map of pseudometric spaces.
+    \begin{enumerate}
+      \item If $X$ is uniformly discrete and $f$ is coarse Lipschitz, then $f$ is Lipschitz.
+      \item If $Y$ is uniformly discrete and $f$ is injective and coarse antilipschitz, then $f$
+            is antilipschitz.
+    \end{enumerate}
+    In particular an injective quasi-isometric embedding between uniformly discrete spaces is a
+    bilipschitz embedding. -/)
+  (proof := /-- Let $\varepsilon > 0$ bound the distances between distinct points from below
+    (Definition~\ref{DiscreteUniformity}). (1) If $d(f x, f y) \le L\,d(x, y) + C$, then for
+    $x \ne y$, $C \le (C/\varepsilon)\,d(x, y)$, so $d(f x, f y) \le (L + C/\varepsilon)\,d(x, y)$;
+    for $x = y$ both sides are $0$. (2) If $d(x, y) \le K\,d(f x, f y) + C$, then for $x \ne y$,
+    $f x \ne f y$, so $C \le (C/\varepsilon)\,d(f x, f y)$, and
+    $d(x, y) \le (K + C/\varepsilon)\,d(f x, f y)$. -/)]
+  Metric.CoarseLipschitzWith.exists_lipschitzWith
+  Metric.CoarseAntilipschitzWith.exists_antilipschitzWith
+
+/-! ## Coarse spaces with a group action
+
+Blueprint nodes of the chapter `coarse_actions.tex`, for
+`Coarse/Topology/CoarseSpace/Algebra/CoarselyBoundedMod.lean`.
+The other nodes of the chapter are not formalized yet.
+-/
+
 attribute [blueprint "CoarseSpace.IsCoarselyBoundedMod"
   (title := /-- Sets bounded modulo a group -/)
   (statement := /-- Let $H$ act on a coarse space $X$. A subset of $X$ is \emph{bounded modulo}
@@ -1597,14 +1600,10 @@ attribute [blueprint "CoarseSpace.IsCoarselyBoundedMod"
     $B \subseteq X$. -/)]
   CoarseSpace.IsCoarselyBoundedMod
 
-/-! ## Derivations of group algebras
-
-Blueprint nodes for milestone M16. None is formalized yet.
--/
-
 /-! ## Translation algebras
 
-Blueprint nodes for milestone M17, in `Coarse/Algebra/MonoidAlgebra/Entry.lean` and
+Blueprint nodes of the chapter `translation_algebras.tex`, for
+`Coarse/Algebra/MonoidAlgebra/Entry.lean` and
 `Coarse/Topology/CoarseSpace/TranslationAlgebra.lean`.
 -/
 
@@ -1614,6 +1613,13 @@ attribute [blueprint "Module.End.entrySupport"
     coefficient $T_{xy}$ of $e_x$ in $T e_y$. Its \emph{support} is the set of pairs $(x, y) \in X
     \times X$ with $T_{xy} \ne 0$. -/)]
   Module.End.entrySupport Module.End.entry
+
+attribute [blueprint "Module.End.ofColumns"
+  (title := /-- Endomorphism with given columns -/)
+  (statement := /-- Let $(g_y)_{y \in X}$ be a family of elements of $k[X]$. The endomorphism of
+    $k[X]$ with columns $g$ sends $e_y$ to $g_y$ for every $y$. Its entry at $(x, y)$ is the
+    coefficient of $e_x$ in $g_y$. -/)]
+  Module.End.ofColumns
 
 attribute [blueprint "Module.End.entrySupport_mul_subset" (latexEnv := "lemma")
   (title := /-- Supports of sums and products, Roe Lemma~4.1 -/)
@@ -1626,13 +1632,6 @@ attribute [blueprint "Module.End.entrySupport_mul_subset" (latexEnv := "lemma")
     vectors. With $v = T e_z$, whose coefficients are the $T_{yz}$, this gives
     $(ST)_{xz} = \sum_y S_{xy} T_{yz}$, a finite sum. If it is nonzero, one of the terms is. -/)]
   Module.End.entrySupport_mul_subset Module.End.entrySupport_add_subset
-
-attribute [blueprint "Module.End.ofColumns"
-  (title := /-- Endomorphism with given columns -/)
-  (statement := /-- Let $(g_y)_{y \in X}$ be a family of elements of $k[X]$. The endomorphism of
-    $k[X]$ with columns $g$ sends $e_y$ to $g_y$ for every $y$. Its entry at $(x, y)$ is the
-    coefficient of $e_x$ in $g_y$. -/)]
-  Module.End.ofColumns
 
 attribute [blueprint "MonoidAlgebra.diagonal"
   (title := /-- Diagonal endomorphism -/)
@@ -1689,20 +1688,6 @@ attribute [blueprint "CoarseSpace.mem_invariantTranslationAlgebra_iff"
     endomorphisms are equal if and only if these coefficients agree for all $x$ and $y$. -/)]
   CoarseSpace.mem_invariantTranslationAlgebra_iff Module.End.commute_ofMulAction_iff
 
-attribute [blueprint "CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra"
-  (latexEnv := "lemma")
-  (title := /-- Commutators with diagonal endomorphisms stay invariant -/)
-  (statement := /-- Let a group $H$ act on a coarse space $X$, and let $F \colon X \to k$ be a
-    function such that for every $h \in H$ the difference $F(h \cdot x) - F(x)$ does not depend on
-    $x$. If $T$ lies in the invariant translation algebra, so does $[\operatorname{diag} F, T]$. -/)
-  (proof := /-- The support of the commutator lies in that of $T$
-    (Lemma~\ref{Module.End.entry_lie_diagonal}), so it is controlled. Let $F(h \cdot x) = F(x) + c$
-    for all $x$. The entry of the commutator at $(h \cdot x, h \cdot y)$ is $(F(h \cdot x) -
-    F(h \cdot y))\, T_{h \cdot x,\, h \cdot y} = (F(x) - F(y))\, T_{xy}$, its entry at $(x, y)$:
-    the constant $c$ cancels, and the entries of $T$ are invariant
-    (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}). -/)]
-  CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra
-
 attribute [blueprint "CoarseSpace.orbitLocal"
   (title := /-- Endomorphisms supported near one orbit -/)
   (statement := /-- Let a group $H$ act on a connected coarse space $X$. The elements $T$ of the
@@ -1727,6 +1712,20 @@ attribute [blueprint "CoarseSpace.mul_mem_orbitLocal_left"
     this image is bounded modulo $H$: for $s \subseteq H \cdot B$ it lies in $H \cdot E[B]$, and
     $E[B]$ is bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}). -/)]
   CoarseSpace.mul_mem_orbitLocal_left CoarseSpace.mul_mem_orbitLocal_right
+
+attribute [blueprint "CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra"
+  (latexEnv := "lemma")
+  (title := /-- Commutators with diagonal endomorphisms stay invariant -/)
+  (statement := /-- Let a group $H$ act on a coarse space $X$, and let $F \colon X \to k$ be a
+    function such that for every $h \in H$ the difference $F(h \cdot x) - F(x)$ does not depend on
+    $x$. If $T$ lies in the invariant translation algebra, so does $[\operatorname{diag} F, T]$. -/)
+  (proof := /-- The support of the commutator lies in that of $T$
+    (Lemma~\ref{Module.End.entry_lie_diagonal}), so it is controlled. Let $F(h \cdot x) = F(x) + c$
+    for all $x$. The entry of the commutator at $(h \cdot x, h \cdot y)$ is $(F(h \cdot x) -
+    F(h \cdot y))\, T_{h \cdot x,\, h \cdot y} = (F(x) - F(y))\, T_{xy}$, its entry at $(x, y)$:
+    the constant $c$ cancels, and the entries of $T$ are invariant
+    (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}). -/)]
+  CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra
 
 attribute [blueprint "CoarseSpace.centralizer_invariantTranslationAlgebra"
   (title := /-- Commutant of the invariant translation algebra -/)

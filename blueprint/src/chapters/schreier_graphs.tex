@@ -1,34 +1,26 @@
 \chapter{Schreier graphs and ends}
 \label{chap:schreier-graphs}
 
-Milestone M10. Schreier graphs of group actions, as Mathlib's quivers
-\texttt{Quiver.SchreierGraph} with labelled arrows $x \to s \cdot x$, and the number of ends of
-their underlying simple graphs. The number of ends of a graph is the supremum, over finite sets $K$
-of vertices, of the number of infinite components of the complement of $K$, as for spaces in
-Dru\c{t}u--Kapovich (Definition 9.3); for a connected locally finite graph it is the number of
-Mathlib's ends. The number of ends of the Schreier graph of the cosets $G/H$ does not depend on the
-finite generating family (Geoghegan, \S13.5). The orbit diagram of a point $u$, the Schreier
-graph of an action on the orbit of $u$, is the Schreier graph of the cosets of the stabiliser of
-$u$, for any action. The conjugacy diagram of an element $u$ is the orbit diagram of the
-conjugation action, and so the Schreier graph of the cosets of the centraliser of $u$
-(Naianzin--Arutyunov, Proposition 1.4). Functions on the vertices that change across finitely
-many edges, modulo finitely supported functions, form a space whose dimension is the number of
-ends (Geoghegan, Proposition 13.4.11). The Cayley graph of Chapter~\ref{chap:word-metric} is
-the Schreier graph of the group acting on itself by right multiplication.
+The Schreier graph of a group action and a family of group elements has the points as vertices
+and an arrow $x \to s \cdot x$ for each point $x$ and each element $s$ of the family; it is
+Mathlib's quiver \texttt{Quiver.SchreierGraph}. The chapter passes to its underlying simple
+graph and counts its ends. The main result is that the number of ends of the Schreier graph of
+the cosets $G/H$ of a subgroup does not depend on the finite generating family
+(Theorem~\ref{Quiver.SchreierGraph.numEnds_quotient_eq}; Geoghegan, \S13.5). The last section
+describes the ends by functions on the vertices (Geoghegan, Proposition 13.4.11), which
+Chapter~\ref{chap:group-action-characters} uses.
 
 \paragraph{Differences from the references.} L\"oh defines the ends of a geodesic space by proper
 rays (Definition 8.2.1) and proves their invariance under quasi-isometries (Proposition 8.2.8). This
 chapter works with graphs: ends are counted through components of complements of finite vertex
 sets, as in Mathlib and in Dru\c{t}u--Kapovich, and invariance is proved for quasi-isometries of
-the graph metrics (Chapter~\ref{chap:coarsely-geodesic}) of preconnected locally finite graphs.
+the graph metrics (Chapter~\ref{chap:graph-metrics}) of preconnected locally finite graphs.
 For a connected
 locally finite graph the two notions of ends agree; that comparison is not formalized. The sources
 use right actions and right cosets $H\backslash G$; this chapter uses left actions and left cosets
 $G/H$, as Mathlib does. Inversion $Hg \mapsto g^{-1}H$ identifies the two graphs with the same
 labels and reversed arrows, so a value carried along an arrow changes sign. Nothing is lost:
 ends, distances and the components of a graph do not see the orientation.
-
-The choice of Schreier graphs, the conventions and the encodings are design decision D33.
 
 \section*{Schreier graphs}
 
@@ -38,6 +30,10 @@ The choice of Schreier graphs, the conventions and the encodings are design deci
 
 \section*{Orbit diagrams and conjugacy diagrams}
 
+The Schreier graph of an action restricted to one orbit has a name of its own, because the
+orbit of a group element under conjugation is the object of Naianzin--Arutyunov
+(Proposition 1.4).
+
 \inputleannode{Quiver.OrbitDiagram}
 
 \inputleannode{Quiver.orbitDiagramIso}
@@ -45,6 +41,9 @@ The choice of Schreier graphs, the conventions and the encodings are design deci
 \inputleannode{Quiver.ConjDiagram}
 
 \section*{The number of ends}
+
+The number of ends is defined for every simple graph, with values in $\N \cup \{\infty\}$, and
+uses no rays.
 
 \inputleannode{SimpleGraph.numEnds}
 
@@ -60,6 +59,9 @@ This number is the number of ends of the pair $(G, H)$. It is not given a defini
 statement above is what is used.
 
 \section*{Almost constant functions}
+
+A function on the vertices that changes across finitely many edges is constant on each end,
+outside a finite set.
 
 \inputleannode{SimpleGraph.almostConst}
 

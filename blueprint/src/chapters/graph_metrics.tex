@@ -1,18 +1,16 @@
-\chapter{Geometric realisation and stability of quasi-geodesics}
-\label{chap:stability}
+\chapter{Graphs as metric spaces}
+\label{chap:graph-metrics}
 
-Milestone M8. This chapter provides the tools for the equivalences of
-Chapter~\ref{chap:hyperbolic-invariance} that pass between exact distances and quasi-isometries: the
-geometric realisation of a graph, a geodesic space in which the vertices sit isometrically and
-$\frac12$-densely; the four-point condition on a space with a quasi-dense isometric copy of a
-space satisfying it; and the stability of quasi-geodesics in spaces with slim triangles
-(Bridson--Haefliger, Theorem III.H.1.7). With them,
-Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} replaces the word metric of a group by the
-realisation of its Cayley graph (design decisions D18 and D28).
+A connected simple graph is a metric space with its graph distance. Its geometric realisation,
+in which every edge is a copy of $[0, 1]$, is a geodesic space that contains the vertices
+isometrically and $\frac12$-densely. The graph distance is Mathlib's \texttt{SimpleGraph.dist};
+the realisation follows Bridson--Haefliger, I.1.9. The Rips graph of a pseudometric space and
+the bound for maps along walks are in Chapter~\ref{chap:geodesic-spaces}, and the Cayley graph
+of a group is in Chapter~\ref{chap:word-metric}.
 
-How the realisation is encoded in Lean is an open decision (D26); its nodes are not implemented
-until it is decided. Stability is proved with chains of points instead of rectifiable paths (design
-decision D27).
+\section*{The graph metric}
+
+\inputleannode{SimpleGraph.WithDist}
 
 \section*{Geometric realisation of a graph}
 
@@ -38,8 +36,7 @@ distance is given by the formula above, which for unit edges is the length of a 
 shortest path from $p$ to $q$ either stays in one edge or leaves the edge of $p$ through an
 endpoint $a$, follows a shortest walk from $a$ to the endpoint $b$ of the edge of $q$ through
 which it arrives, and ends inside that edge. Only unit edges are needed (Cayley graphs), and the
-formula reduces every fact to a finite case analysis on top of the graph distance. Whether the
-construction follows the formula or the quotient is design decision D26.
+formula reduces every fact to a finite case analysis on top of the graph distance.
 
 \begin{lemma}[Vertices of the realisation]
   \label{SimpleGraph.Realization.dist_vertex}
@@ -73,33 +70,3 @@ construction follows the formula or the quotient is design decision D26.
   isometric: for $s \le t$, $d(\gamma(s), \gamma(t)) \ge \ell - d(\gamma(0), \gamma(s)) -
   d(\gamma(t), \gamma(\ell)) \ge \ell - s - (\ell - t) = t - s$.
 \end{proof}
-
-\section*{The four-point condition and quasi-dense subspaces}
-
-The four-point condition passes to subspaces with the same constant
-(\texttt{Metric.IsHyperbolicWith.of\_isometry} in the copied pull request). It also passes from a
-quasi-dense subspace to the whole space, with a larger constant; this is how the word metric and the
-realisation of the Cayley graph are compared.
-
-\begin{lemma}[Four-point condition from a quasi-dense subspace]
-  \label{Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange}
-  \uses{Metric.IsHyperbolicWith, Metric.QuasiDenseRange}
-  Let $f \colon X \to Y$ be an isometric map of pseudometric spaces such that every point of $Y$ is
-  within $C$ of a point of $f(X)$. If $X$ satisfies the four-point condition with constant
-  $\delta$, then $Y$ satisfies it with constant $\delta + 6C$.
-\end{lemma}
-\begin{proof}
-  Given $w, x, y, z \in Y$, choose $w', x', y', z' \in X$ whose images are within $C$ of them.
-  Each distance between two of the four points changes by at most $2C$ when they are replaced by the
-  images, so each Gromov product, half a sum of three distances, changes by at most $3C$. The
-  four-point condition for $w', x', y', z'$ in $X$, transported by the isometry, gives $(x \cdot
-  z)_w \ge (fx' \cdot fz')_{fw'} - 3C \ge \min\{(fx' \cdot fy')_{fw'}, (fy' \cdot fz')_{fw'}\} -
-  \delta - 3C \ge \min\{(x \cdot y)_w, (y \cdot z)_w\} - \delta - 6C$.
-\end{proof}
-
-\section*{Stability of quasi-geodesics}
-
-Quasi-geodesics are defined in Chapter~\ref{chap:coarsely-geodesic}
-(Definition~\ref{Metric.IsQuasiGeodesicWith}).
-
-\inputleannode{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le}

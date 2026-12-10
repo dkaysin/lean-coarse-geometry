@@ -5,74 +5,73 @@
 % written in LaTeX in the chapter files, without \notready. A Lean node whose statement awaits
 % review is tagged `notReady := true`, which LeanArchitect renders as \notready.
 %
-% Each chapter is one milestone of the project. The introduction of a chapter names the
-% milestone's key definitions and results; the list below and the roadmap have only its title.
+% A chapter is a subject, and the chapters are grouped in five parts. The order is a dependency
+% order: no node uses a node of a later chapter. A new node goes into the chapter of its subject.
 
 % Makes \inputleannode and \inputleanmodule available.
 \input{../../.lake/build/blueprint/library/CoarseBlueprint}
 
 This blueprint formalizes parts of coarse geometry and geometric group theory in Lean~4 and
-follows Mathlib conventions. Work is organized in \emph{milestones}, groups of definitions
-and theorems chosen one at a time, with one chapter each. A chapter contains its main
-statements, the definitions that Mathlib does not have yet and the statements need, then the
-results their proofs need. Definitions and statements are formalized first, with the proofs left
-open, and proved later; so a node may have its statement formalized long before its proof.
+follows Mathlib conventions. A chapter is a subject. It contains the definitions that Mathlib does
+not have yet, the main statements, and the results their proofs need. Definitions and statements
+are formalized first, with the proofs left open, and proved later; so a node may have its
+statement formalized long before its proof.
 
-Each chapter follows a reference text. The default is C.~L\"oh, \emph{Geometric Group Theory:
-An Introduction}, Springer, 2017; item numbers without a book refer to it. Hyperbolic spaces
-also follow M.~R.~Bridson and A.~Haefliger, \emph{Metric Spaces of Non-Positive Curvature},
-Springer, 1999, and the Gromov boundary also C.~Dru\c{t}u and M.~Kapovich, \emph{Geometric Group
-Theory}, American Mathematical Society, 2018. Connected coarse structures, coarse spaces of
-bounded geometry and translation algebras follow J.~Roe, \emph{Lectures on Coarse Geometry},
-American Mathematical Society,
-2003. Schreier graphs, ends of pairs of groups, Houghton groups, characters of group actions and
-derivations of group algebras follow P.~Scott, \emph{Ends of pairs of groups}, 1977,
-C.~H.~Houghton, \emph{The first cohomology of a group with permutation module coefficients}, 1978,
-A.~A.~Arutyunov and A.~S.~Mishchenko, \emph{A smooth version of Johnson's problem on derivations
-of group algebras}, 2019, and A.~V.~Naianzin and A.~A.~Arutyunov, \emph{Number of ends of
-conjugacy diagrams}, 2026.
-
-The milestones, one per chapter, in order; the introduction of each chapter names its key
-definitions and results:
+The chapters form five parts. The first two are used by all the others. The third does not
+depend on the last two, nor they on it.
 \begin{itemize}
-  \item M1, \emph{Quasi-isometries} (Chapter~\ref{chap:quasi-isometry});
-  \item M2, \emph{Word metrics} (Chapter~\ref{chap:word-metric});
-  \item M3, \emph{Coarsely geodesic spaces and quasi-geodesics}
-        (Chapter~\ref{chap:coarsely-geodesic});
-  \item M4, \emph{The \v{S}varc--Milnor lemma} (Chapter~\ref{chap:svarc-milnor});
-  \item M5, \emph{Coarse spaces} (Chapter~\ref{chap:coarse-spaces});
-  \item M6, \emph{Uniformly discrete spaces and bounded geometry}
-        (Chapter~\ref{chap:bounded-geometry});
-  \item M7, \emph{Definitions of hyperbolicity} (Chapter~\ref{chap:hyperbolic});
-  \item M8, \emph{Geometric realisation and stability of quasi-geodesics}
-        (Chapter~\ref{chap:stability});
-  \item M9, \emph{Quasi-isometry invariance of hyperbolicity}
-        (Chapter~\ref{chap:hyperbolic-invariance});
-  \item M10, \emph{Schreier graphs and ends} (Chapter~\ref{chap:schreier-graphs});
-  \item M11, \emph{The Gromov boundary} (Chapter~\ref{chap:gromov-boundary});
-  \item M12, \emph{Quasi-isometry invariance of the Gromov boundary}
-        (Chapter~\ref{chap:boundary-invariance});
-  \item M13, \emph{Houghton groups and permutational wreath products} (Chapter~\ref{chap:houghton});
-  \item M14, \emph{Characters of group actions} (Chapter~\ref{chap:group-action-characters});
-  \item M15, \emph{Coarse spaces with a group action} (Chapter~\ref{chap:coarse-actions});
-  \item M16, \emph{Derivations of group algebras} (Chapter~\ref{chap:group-algebra-derivations});
-  \item M17, \emph{Translation algebras} (Chapter~\ref{chap:translation-algebras}).
+  \item \emph{Metric spaces at large scale}: quasi-isometries
+        (Chapter~\ref{chap:quasi-isometry}), geodesic, quasi-geodesic and coarsely geodesic
+        spaces (Chapter~\ref{chap:geodesic-spaces}), graphs as metric spaces
+        (Chapter~\ref{chap:graph-metrics}).
+  \item \emph{Groups as metric spaces}: word metrics and Cayley graphs
+        (Chapter~\ref{chap:word-metric}), the \v{S}varc--Milnor lemma
+        (Chapter~\ref{chap:svarc-milnor}).
+  \item \emph{Hyperbolicity}: hyperbolic spaces (Chapter~\ref{chap:hyperbolic}), hyperbolic
+        groups (Chapter~\ref{chap:hyperbolic-groups}), the Gromov boundary
+        (Chapter~\ref{chap:gromov-boundary}).
+  \item \emph{Group actions on sets}: Schreier graphs and ends
+        (Chapter~\ref{chap:schreier-graphs}), characters of group actions
+        (Chapter~\ref{chap:group-action-characters}), derivations of group algebras
+        (Chapter~\ref{chap:group-algebra-derivations}), Houghton groups and permutational wreath
+        products (Chapter~\ref{chap:houghton}).
+  \item \emph{Coarse spaces}: coarse spaces (Chapter~\ref{chap:coarse-spaces}), bounded geometry
+        (Chapter~\ref{chap:bounded-geometry}), coarse spaces with a group action
+        (Chapter~\ref{chap:coarse-actions}), which uses the characters of the fourth part, and
+        translation algebras (Chapter~\ref{chap:translation-algebras}).
 \end{itemize}
 
+Each chapter names its reference texts. Geometric group theory follows C.~L\"oh, \emph{Geometric
+Group Theory: An Introduction}, Springer, 2017; item numbers without a book refer to it.
+Hyperbolic spaces and the Gromov boundary also follow M.~R.~Bridson and A.~Haefliger,
+\emph{Metric Spaces of Non-Positive Curvature}, Springer, 1999, and C.~Dru\c{t}u and
+M.~Kapovich, \emph{Geometric Group Theory}, American Mathematical Society, 2018. Coarse spaces,
+bounded geometry and translation algebras follow J.~Roe, \emph{Lectures on Coarse Geometry},
+American Mathematical Society, 2003. Schreier graphs, ends of pairs of groups, Houghton groups,
+characters of group actions and derivations of group algebras follow R.~Geoghegan,
+\emph{Topological Methods in Group Theory}, Springer, 2008, C.~H.~Houghton, \emph{The first
+cohomology of a group with permutation module coefficients}, 1978, A.~A.~Arutyunov and
+A.~S.~Mishchenko, \emph{A smooth version of Johnson's problem on derivations of group algebras},
+2019, and A.~V.~Naianzin and A.~A.~Arutyunov, \emph{Number of ends of conjugacy diagrams}, 2026.
+
+% Part I. Metric spaces at large scale
 \input{chapters/quasi_isometry}
+\input{chapters/geodesic_spaces}
+\input{chapters/graph_metrics}
+% Part II. Groups as metric spaces
 \input{chapters/word_metric}
-\input{chapters/coarsely_geodesic}
 \input{chapters/svarc_milnor}
+% Part III. Hyperbolicity
+\input{chapters/hyperbolic}
+\input{chapters/hyperbolic_groups}
+\input{chapters/gromov_boundary}
+% Part IV. Group actions on sets
+\input{chapters/schreier_graphs}
+\input{chapters/group_action_characters}
+\input{chapters/group_algebra_derivations}
+\input{chapters/houghton}
+% Part V. Coarse spaces
 \input{chapters/coarse_spaces}
 \input{chapters/bounded_geometry}
-\input{chapters/hyperbolic}
-\input{chapters/stability}
-\input{chapters/hyperbolic_invariance}
-\input{chapters/schreier_graphs}
-\input{chapters/gromov_boundary}
-\input{chapters/boundary_invariance}
-\input{chapters/houghton}
-\input{chapters/group_action_characters}
 \input{chapters/coarse_actions}
-\input{chapters/group_algebra_derivations}
 \input{chapters/translation_algebras}

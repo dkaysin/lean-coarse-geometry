@@ -1,37 +1,15 @@
-\chapter{Quasi-isometry invariance of hyperbolicity}
-\label{chap:hyperbolic-invariance}
+\chapter{Hyperbolic groups}
+\label{chap:hyperbolic-groups}
 
-Milestone M9. This chapter has the equivalences between the definitions of hyperbolicity
-(Chapter~\ref{chap:hyperbolic}) that pass between exact distances and quasi-isometries, and what
-they give for groups. They use the stability of quasi-geodesics and the geometric realisation of
-a graph (Chapter~\ref{chap:stability}):
-\begin{itemize}
-  \item on geodesic spaces, slim triangles and quasi-hyperbolicity agree
-        (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}; L\"oh,
-        Theorem 7.2.10), through stability;
-  \item so having slim triangles passes back along quasi-isometric embeddings of geodesic spaces
-        (Corollary~\ref{Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith};
-        Bridson--Haefliger, Theorem III.H.1.9; L\"oh, Corollary 7.2.13);
-  \item on word metrics, the four-point condition and quasi-hyperbolicity agree
-        (Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff}), through the geometric realisation
-        of the Cayley graph (design decisions D18 and D28);
-  \item so the definition of hyperbolic groups
-        (Definition~\ref{Group.Generators.IsHyperbolicWith}) agrees with L\"oh's
-        (Definition 7.3.1; Theorem~\ref{Group.Generators.isHyperbolic_iff_isQuasiHyperbolic}) and
-        does not depend on the generating family
-        (Theorem~\ref{Group.Generators.isHyperbolic_iff}).
-\end{itemize}
+A group with a finite generating family is hyperbolic if its word metric satisfies the
+four-point condition (Chapter~\ref{chap:hyperbolic}). The chapter shows that this agrees with
+L\"oh's definition through quasi-hyperbolicity (Definition 7.3.1) and does not depend on the
+generating family. The four-point condition depends on exact distances, so the comparison of two
+word metrics goes through the geometric realisation of the Cayley graph
+(Chapter~\ref{chap:graph-metrics}), a geodesic space, and the stability of quasi-geodesics.
+Linear Dehn functions, another definition for groups, are not formalized here.
 
-\section*{Geodesic spaces}
-
-\inputleannode{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}
-
-\inputleannode{Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith}
-
-This is L\"oh's proof. Bridson--Haefliger prove the corollary directly from the stability of
-quasi-geodesics, without quasi-hyperbolicity.
-
-\section*{Hyperbolic groups}
+\inputleannode{Group.Generators.IsHyperbolicWith}
 
 L\"oh (Definition 7.3.1) calls a finitely generated group hyperbolic if its Cayley graph for some,
 hence every, finite generating set is quasi-hyperbolic. The Cayley graph with its graph metric is
@@ -89,8 +67,8 @@ finite generating family does not change its word metric
   (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}), has slim triangles
   (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}) and satisfies the
   four-point condition (Lemma~\ref{Metric.HasSlimTrianglesWith.isHyperbolicWith}). It passes to the
-  isometric image of $(G, d_P)$ with the same constant (restriction to a subspace, in the copied
-  pull request).
+  isometric image of $(G, d_P)$ with the same constant (restriction to a subspace,
+  \texttt{Metric.IsHyperbolicWith.of\_isometry}).
 \end{proof}
 
 \begin{theorem}[Hyperbolic groups, cf.\ L\"oh Def.~7.3.1]

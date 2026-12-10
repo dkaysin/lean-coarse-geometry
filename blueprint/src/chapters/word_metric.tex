@@ -1,30 +1,38 @@
-\chapter{Word metrics}
+\chapter{Word metrics and Cayley graphs}
 \label{chap:word-metric}
 
-Milestone M2. $P$ is a generating family $\iota \to G$ of a group $G$, and $|g|_P$ the word
-length of $g$ with respect to $P$. The generating families, the word length and the word metric
-are Mathlib's; the Cayley graph and its distance are copies of open Mathlib pull requests (see
-\texttt{ATTRIBUTION.md}); the copy $(G, d_P)$ of $G$ with the word metric is ours. Their
-elementary API (subadditivity, inverses, word length zero, generators having length at most one)
-is used in the proofs below without being a node.
-
-\paragraph{Key definitions and results.} Generating families, word length, word metrics and Cayley
-graphs, and a group with the word metric of a generating family; the Cayley-graph distance is the
-word metric, maps with bounded steps along the generators are Lipschitz for the word metric, word
-lengths for two finite generating families bound each other, and balls are finite.
+$P$ is a generating family $\iota \to G$ of a group $G$, and $|g|_P$ the word length of $g$ with
+respect to $P$. The generating families, the word length and the word metric are Mathlib's;
+$(G, d_P)$ is a copy of $G$ that carries the word metric of $P$. The chapter follows L\"oh,
+\S5.2. The elementary API of these notions (subadditivity, inverses, word length zero, generators
+having length at most one) is used in the proofs below without being a node.
 
 \section{Generating families and word length}
+
+The word metric depends on the generating family, so it is not a metric on the type $G$: it is
+carried by a copy of $G$, one for each family.
 
 \inputleannode{Group.Generators}
 \inputleannode{Group.Generators.wordLength}
 \inputleannode{Group.Generators.groupNorm}
 \inputleannode{Group.Generators.WithWordMetric}
 
+\section{Cayley graphs}
+
+The word metric is the graph metric of the Cayley graph (Chapter~\ref{chap:graph-metrics}), so
+what is known about graph metrics applies to groups.
+
 \inputleannode{Group.Generators.cayleySimpleGraph}
 \inputleannode{Group.Generators.dist_cayleySimpleGraph}
 
+\inputleannode{Group.Generators.isometry_toWithDist_cayleySimpleGraph}
+
 \section{Bounds}
+
+These are the facts about word metrics that the proofs of Chapter~\ref{chap:svarc-milnor} use.
 
 \inputleannode{Group.Generators.dist_le_mul_wordLength}
 
 \inputleannode{Group.Generators.finite_setOf_wordLength_le}
+
+\inputleannode{Group.Generators.isCoarselyGeodesicSpaceWith}

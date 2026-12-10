@@ -1,26 +1,21 @@
 \chapter{Uniformly discrete spaces and bounded geometry}
 \label{chap:bounded-geometry}
 
-Milestone M6. A space has \emph{bounded geometry} if, at each scale, its balls are uniformly
-small. There are two settings. For metric spaces we follow L\"oh (Definition 5.6.11), who
-counts the points of closed balls and pairs bounded geometry with uniform discreteness. For
+A space has \emph{bounded geometry} if, at each scale, its balls are uniformly
+small. There are two settings. For metric spaces we follow P.~Nowak and G.~Yu, \emph{Large Scale
+Geometry}, 2nd ed., EMS Press, 2023 (Definition 1.2.6), who count the points of balls. For
 coarse spaces we follow J.~Roe, \emph{Lectures on Coarse Geometry}, AMS, 2003 (\S3.1), who
 measures a set at the scale of a controlled set $E$, the \emph{gauge}, by its largest
 $E$-separated subsets. A set $T$ is \emph{$E$-separated} if no two distinct points of $T$ are
 $E$-related (\texttt{SetRel.IsSeparated} in Mathlib), and the \emph{$E$-ball} at $x$ is
 $E_x = \{y \mid (y, x) \in E\}$ (\texttt{SetRel.ball}).
 
-\paragraph{Key definitions and results.} Uniformly discrete spaces and bounded geometry for metric
-spaces (Definition 5.6.11), bounded geometry and uniform local finiteness for coarse spaces (Roe,
-\S3.1); word metrics are uniformly discrete with bounded geometry, coarse bounds on uniformly
-discrete spaces are Lipschitz bounds (Proposition 5.2.9), and the metric and coarse notions agree on
-metric spaces.
-
-Uniform discreteness is a small-scale condition that coarse structures cannot see; Roe defines
-it for metric spaces only (Example 3.14). On the coarse side its role is played by the
-condition that the diagonal is a gauge. Uniformly discrete metric spaces are Mathlib's
-\texttt{DiscreteUniformity} (design decision D22). The coarse counterpart and its name are an
-open decision (D24); the coarse nodes follow its proposal.
+Uniform discreteness of a metric space, a gap between distinct points, is a small-scale
+condition that coarse structures cannot see. On the coarse side its role is played by the
+condition that the diagonal is a gauge, which Roe calls uniform discreteness of a coarse space
+(Definition 3.24). Uniformly discrete metric spaces are Mathlib's
+\texttt{DiscreteUniformity}. The coarse condition is called uniform local finiteness here,
+after Roe's Definition 3.25.
 
 \section*{Metric spaces}
 
@@ -28,8 +23,10 @@ open decision (D24); the coarse nodes follow its proposal.
 
 \inputleannode{Metric.HasBoundedGeometry}
 
-L\"oh calls a metric space that is uniformly discrete and has bounded geometry a \emph{UDBG
-space}; the conjunction gets no name here. Bounded geometry alone does not make a space
+Nowak--Yu define bounded geometry for uniformly discrete spaces only. Here the two conditions
+are independent, as in Cornulier--de la Harpe, who state both for pseudometric spaces
+(Definitions 3.C.1 and 3.D.1) and call the second \emph{uniformly locally finite}. Their
+conjunction gets no name here (L\"oh, Definition 5.6.11, calls it a \emph{UDBG space}). Bounded geometry alone does not make a space
 uniformly discrete: $\{n\} \cup \{n + 1/n\}$, $n \ge 1$, in $\R$ is a counterexample.
 
 \inputleannode{Group.Generators.WithWordMetric.hasBoundedGeometry}
@@ -126,7 +123,7 @@ infinite separated sets violate it. The equivalence with Roe's definition argued
 is not formalized: it would need Roe's capacity, gauges and $\mathcal{U}_E$, which are
 not defined here.
 
-\begin{definition}[Uniformly locally finite coarse space, cf.\ Roe Ex.~2.44]
+\begin{definition}[Uniformly locally finite coarse space, Roe Def.~3.24 and~3.25]
   \label{CoarseSpace.IsUniformlyLocallyFinite}
   \uses{CoarseSpace.HasBoundedGeometryWith}
   A coarse space is \emph{uniformly locally finite} if it has bounded geometry with the
@@ -137,16 +134,20 @@ not defined here.
 Every set is separated for the diagonal, which gives the second form of the definition. The
 diagonal is controlled, so a uniformly locally finite coarse space has bounded geometry.
 
-\subsection*{Differences from Roe's Example 2.44}
+\subsection*{Differences from Roe's definitions}
 
-Roe has no name for this condition. In Example 2.44 he defines, on a set $X$, the coarse
+Roe calls a coarse space with this condition \emph{uniformly discrete} (Definition 3.24), and a
+subset $S$ of a coarse space \emph{uniformly locally finite} if, for each controlled set, its
+balls contain boundedly many points of $S$ (Definition 3.25). The definition above is
+Definition 3.24, and Definition 3.25 for $S = X$. It takes the name of Definition 3.25, because
+for a metric space ``uniformly discrete'' means a gap between distinct points, another
+condition. In Example 2.44 he defines, on a set $X$, the coarse
 structure whose controlled sets $E$ have sections $E_x$ and $E^x = E^{-1}[\{x\}]$ of uniformly
 bounded size, and Definition 3.8 identifies it with $\mathcal{U}_\Delta$. Here, as in item 1,
 that coarse structure is not built: the definition says that every controlled set of the given
 coarse structure satisfies Roe's condition, which is containment in $\mathcal{U}_\Delta$.
 Only the sections $F_x$ are bounded, not $F^x$: the sections $F^x$ are the balls of the
-controlled set $F^{-1}$ (item 4). The name ``uniformly locally finite'' is a proposal (design
-decision D24), after the name of the same condition for graphs and simplicial complexes.
+controlled set $F^{-1}$ (item 4).
 
 \section*{Comparison on metric spaces}
 
@@ -191,6 +192,17 @@ the distance is bounded on it
 
 Combining the two results with the remark after
 Definition~\ref{CoarseSpace.IsUniformlyLocallyFinite}: a pseudometric space of bounded geometry
-in L\"oh's sense has bounded geometry in Roe's sense (take $\varepsilon = 0$). The converse
-fails, since bounded geometry in Roe's sense is invariant under coarse equivalence and L\"oh's
-is not: $\R$ is coarsely equivalent to $\Z$.
+(Definition~\ref{Metric.HasBoundedGeometry}) has bounded geometry in Roe's sense (take
+$\varepsilon = 0$). The converse fails, since bounded geometry in Roe's sense is invariant
+under coarse equivalence and the metric notion is not: $\R$ is coarsely equivalent to $\Z$.
+
+Cornulier--de la Harpe have the condition of
+Theorem~\ref{CoarseSpace.hasBoundedGeometry_iff_packingNumber_le} with coverings in place of
+separated sets: a pseudometric space is \emph{uniformly coarsely proper} if there is $R_0$ such
+that for every $R$ every ball of radius $R$ is covered by a bounded number of balls of radius
+$R_0$ (Definition 3.D.15). The two conditions are equivalent. The centres of a maximal set of
+points of a ball at pairwise distance greater than $\varepsilon$ give a cover of the ball by
+closed balls of radius $\varepsilon$, and a ball of radius $R_0$ contains at most one point of a
+set whose points are at pairwise distance greater than $2 R_0$. This equivalence is not
+formalized. Their Proposition 3.D.16 says that these are the spaces coarsely equivalent to a
+uniformly locally finite discrete metric space.
