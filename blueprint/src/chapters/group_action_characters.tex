@@ -1,14 +1,14 @@
 \chapter{Characters of group actions}
 \label{chap:group-action-characters}
 
-Let a group $G$ act on a set $\Omega$, and let $k$ be a commutative ring. A \emph{character} of
+Let a group $G$ act on a set $X$, and let $k$ be a commutative ring. A \emph{character} of
 the action is an additive function on the morphisms $x \to g \cdot x$ of the action groupoid,
-written here as a function $\chi(g, x)$ on $G \times \Omega$ (Arutyunov--Mishchenko;
+written here as a function $\chi(g, x)$ on $G \times X$ (Arutyunov--Mishchenko;
 Naianzin--Arutyunov, Definition 2.4; Houghton, \S2). The chapter is about three nested spaces of
 characters: the locally finite characters $L$, those of them that have a potential, $P$, and
 the coboundaries of finitely supported functions, $B$. It describes the three quotients.
 \begin{itemize}
-  \item $L/B$ is the first cohomology $H^1(G, k[\Omega])$ of the permutation module
+  \item $L/B$ is the first cohomology $H^1(G, k[X])$ of the permutation module
         (Theorem~\ref{MulAction.locallyFiniteCharactersEquivCocycles}).
   \item For a transitive action, $L/P$ is the space of admissible homomorphisms of the stabiliser
         of a point (Theorem~\ref{MulAction.quotientEquivAdmissible}).
@@ -26,14 +26,14 @@ with the action groupoid of conjugation and call an additive function on its mor
 character. Houghton has the same functions for any transitive action on an infinite set, with
 values in an abelian group, under the name of $G$-finite homomorphisms of the covering groupoid.
 This chapter takes any action of a group on a set and writes a character as a function on
-$G \times \Omega$; the groupoid is not formalized. The references use right actions or right
+$G \times X$; the groupoid is not formalized. The references use right actions or right
 cosets; this chapter uses left actions, as Mathlib does, and a pair $(g, x)$ stands for the
 morphism from $x$ to $g \cdot x$. Naianzin--Arutyunov write this morphism $(gx, g)$. Houghton
 counts ends by partitions into almost invariant sets; this chapter counts the ends of the Schreier
 graph of a finite generating family, as Chapter~\ref{chap:schreier-graphs} does. Height functions,
 partial translations and the flux are not in the references.
 
-Throughout, $G$ is a group acting on a set $\Omega$ and $k$ is a commutative ring. The stabiliser
+Throughout, $G$ is a group acting on a set $X$ and $k$ is a commutative ring. The stabiliser
 of a point $u$ is written $G_u$, and $\operatorname{Hom}(G_u, k)$ is the $k$-module of
 homomorphisms from $G_u$ to the additive group of $k$.
 
@@ -65,16 +65,16 @@ restricts to a homomorphism on them, and these restrictions decide whether it ha
 
 \section*{Cocycles of the permutation module}
 
-Let $k[\Omega]$ be the permutation module of the action, the free $k$-module on $\Omega$ on which
+Let $k[X]$ be the permutation module of the action, the free $k$-module on $X$ on which
 $g$ takes the basis element $x$ to $g \cdot x$ (Mathlib's \texttt{Rep.ofMulAction}). A $1$-cocycle
-of $G$ in it is a function $c \colon G \to k[\Omega]$ with
+of $G$ in it is a function $c \colon G \to k[X]$ with
 $c(g_2 g_1) = g_2 \cdot c(g_1) + c(g_2)$, and the
-$1$-coboundaries are the functions $g \mapsto g \cdot a - a$ for $a \in k[\Omega]$, as in the low
+$1$-coboundaries are the functions $g \mapsto g \cdot a - a$ for $a \in k[X]$, as in the low
 degrees of Mathlib's \texttt{groupCohomology}.
 
 \inputleannode{MulAction.locallyFiniteCharactersEquivCocycles}
 
-So the locally finite characters modulo the finite coboundaries are $H^1(G, k[\Omega])$.
+So the locally finite characters modulo the finite coboundaries are $H^1(G, k[X])$.
 
 \section*{Height functions}
 
@@ -102,7 +102,7 @@ targets, is defined on the locally finite characters modulo the finite coboundar
 \section*{A finite generating family}
 
 In this section $\iota \colon S \to G$ is a finite family that generates $G$, and the graph on
-$\Omega$ is the simple graph of the Schreier graph of $\iota$
+$X$ is the simple graph of the Schreier graph of $\iota$
 (Definition~\ref{Quiver.SchreierGraph.toSimpleGraph}): distinct points $x$ and $x'$ are adjacent
 if $x' = \iota(s) \cdot x$ or $x = \iota(s) \cdot x'$ for some $s$.
 
@@ -110,6 +110,6 @@ if $x' = \iota(s) \cdot x$ or $x = \iota(s) \cdot x'$ for some $s$.
 \inputleannode{MulAction.finrank_locallyFiniteCoboundaries_quotient}
 
 With Theorem~\ref{MulAction.quotientEquivAdmissible} this describes
-$H^1(G, k[\Omega])$ for a transitive action on an infinite set whose Schreier graph has $n$ ends:
+$H^1(G, k[X])$ for a transitive action on an infinite set whose Schreier graph has $n$ ends:
 it is an extension of the admissible homomorphisms at a point by a space of dimension $n - 1$.
 When the admissible homomorphisms have finite dimension $a$, its dimension is $n - 1 + a$.

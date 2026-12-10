@@ -42,8 +42,8 @@ and $E[B]$ is bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConne
 \begin{definition}[Coarse structure of a group action, cf.\ Roe Ex.~2.13]
   \label{MulAction.coarseSpace}
   \uses{CoarseSpace}
-  Let a group $G$ act on a set $\Omega$. In the \emph{coarse structure of the action} on $\Omega$
-  a set $E \subseteq \Omega \times \Omega$ is controlled if there is a finite set
+  Let a group $G$ act on a set $X$. In the \emph{coarse structure of the action} on $X$
+  a set $E \subseteq X \times X$ is controlled if there is a finite set
   $K \subseteq G$ such that every $(x, y) \in E$ has $y = g \cdot x$ for some $g \in K$.
 \end{definition}
 
@@ -56,8 +56,8 @@ and a finite set of pairs $(x, g \cdot x)$ is controlled.
 \begin{lemma}[Commuting actions and transitive actions]
   \label{MulAction.uniformlyControlledSMul_coarseSpace}
   \uses{MulAction.coarseSpace, UniformlyControlledSMul, CoarseSpace.IsConnectedSpace}
-  Let $G$ act on $\Omega$, with the coarse structure of the action. An action of a group $H$ on
-  $\Omega$ that commutes with the action of $G$ is uniformly controlled. If $G$ acts
+  Let $G$ act on $X$, with the coarse structure of the action. An action of a group $H$ on
+  $X$ that commutes with the action of $G$ is uniformly controlled. If $G$ acts
   transitively, the coarse structure is connected.
   \plannedlean{MulAction.isConnectedSpace_coarseSpace}
 \end{lemma}
@@ -133,14 +133,14 @@ homomorphism $\kappa_F$ vanishes on the stabiliser of every point of $X$.
 
 \section*{Comparison with the characters of an action}
 
-Let a group $G$ act transitively on a set $\Omega$, let $u \in \Omega$ and let $G_u$ be its
+Let a group $G$ act transitively on a set $X$, let $u \in X$ and let $G_u$ be its
 stabiliser. Give $G$ the coarse structure of its action on itself by left multiplication
 (Definition~\ref{MulAction.coarseSpace}), and let $G_u$ act on $G$ by right multiplication,
 $x \mapsto x h$. By Lemma~\ref{MulAction.uniformlyControlledSMul_coarseSpace} the coarse
 structure is connected and the action is uniformly controlled. In Lean, right multiplication is
 a left action of the opposite group of $G_u$; a group and its opposite have the same
 homomorphisms to $k$. A subset of $G$ is bounded modulo $G_u$ if and only if it lies in
-finitely many left cosets of $G_u$, that is, if and only if its image in $\Omega$ under
+finitely many left cosets of $G_u$, that is, if and only if its image in $X$ under
 $x \mapsto x \cdot u$ is finite.
 
 \begin{theorem}[Characters and functions on the group]
@@ -148,7 +148,7 @@ $x \mapsto x \cdot u$ is finite.
   \uses{CoarseSpace.pairFunctions, CoarseSpace.pairCharacter, MulAction.coarseSpace,
     MulAction.uniformlyControlledSMul_coarseSpace, MulAction.heightFunctions,
     MulAction.charactersEquivHeightFunctions, MulAction.loopRestriction, MulAction.coboundary}
-  In this setting, let $\chi$ be a character of the action of $G$ on $\Omega$ and
+  In this setting, let $\chi$ be a character of the action of $G$ on $X$ and
   $F_\chi(x) = \chi(x, u)$ its height function at $u$.
   \begin{enumerate}
     \item $F_\chi$ lies in $\mathcal{P}(G_u, G)$ if and only if $\chi$ is locally finite. Then
@@ -170,7 +170,7 @@ $x \mapsto x \cdot u$ is finite.
   $F(x h) = F(x) + \kappa(h)$ for $h \in G_u$, with $\kappa$ the restriction of $\chi$ to the
   loops at $u$; every function with these two properties is $F_\chi$ for a unique character
   $\chi$; $\chi(g, x \cdot u) = F(g x) - F(x)$; and $\chi$ is locally finite if and only if for
-  each $g$ the set $S_g = \{x : F(g x) \ne F(x)\}$ has finite image in $\Omega$. The set $S_g$ is
+  each $g$ the set $S_g = \{x : F(g x) \ne F(x)\}$ has finite image in $X$. The set $S_g$ is
   a union of left cosets of $G_u$, since $F(g x h) - F(x h) = F(g x) - F(x)$.
 
   (1) The first condition of Definition~\ref{CoarseSpace.pairFunctions} holds with $\kappa$. A
@@ -186,7 +186,7 @@ $x \mapsto x \cdot u$ is finite.
   and $x \mapsto f(x \cdot u)$ is invariant under right multiplication by $G_u$ and vanishes
   outside the set of the $x$ with $x \cdot u$ in the support of $f$, which is bounded modulo
   $G_u$. Conversely, if $F_\chi = F_0 + c$ with $F_0$ invariant and zero outside a set bounded
-  modulo $G_u$, then $F_0(x) = f(x \cdot u)$ for a finitely supported function $f$ on $\Omega$,
+  modulo $G_u$, then $F_0(x) = f(x \cdot u)$ for a finitely supported function $f$ on $X$,
   and $\chi(g, x \cdot u) = F_\chi(g x) - F_\chi(x) = f(g x \cdot u) - f(x \cdot u)$, so
   $\chi = \delta f$.
 
