@@ -27,6 +27,9 @@ on `X`, the invariant translation algebra consists of those that commute with th
 
 ## Main statements
 
+* `CoarseSpace.mem_invariantTranslationAlgebra_iff`: an endomorphism lies in the invariant
+  translation algebra if and only if its support is controlled and its entries are invariant
+  under the group.
 * `Metric.mem_translationAlgebra_iff`: on a pseudometric space, an endomorphism has controlled
   support if and only if it has finite propagation.
 * `CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra`: the commutator with pointwise
@@ -90,6 +93,20 @@ def invariantTranslationAlgebra (H : Type*) [Group H] [MulAction H X] :
   translationAlgebra k X ⊓
     Subalgebra.centralizer k (Set.range fun h : H ↦ Finsupp.lmapDomain k k (h • · : X → X))
 
+variable {k X} in
+/-- An endomorphism of `X →₀ k` lies in the invariant translation algebra of a group `H` if and
+only if its support is controlled and its entries are invariant under `H`. -/
+theorem mem_invariantTranslationAlgebra_iff {H : Type*} [Group H] [MulAction H X]
+    {T : Module.End k (X →₀ k)} :
+    T ∈ invariantTranslationAlgebra k X H ↔
+      T ∈ translationAlgebra k X ∧
+        ∀ (h : H) (x y : X), T.entry (h • x) (h • y) = T.entry x y := by
+  rw [invariantTranslationAlgebra, Algebra.mem_inf, Subalgebra.mem_centralizer_iff]
+  refine and_congr_right fun _ ↦ ⟨fun hc h ↦ ?_, ?_⟩
+  · exact (Module.End.commute_lmapDomain_smul_iff T h).mp (hc _ ⟨h, rfl⟩).symm
+  · rintro hT _ ⟨h, rfl⟩
+    exact ((Module.End.commute_lmapDomain_smul_iff T h).mpr (hT h)).eq.symm
+
 end Algebra
 
 /-- If a function `F` on `X` satisfies `F (h • x) = F x + κ h` for all `h` and `x`, then the
@@ -100,7 +117,11 @@ theorem lie_lsmul_mem_invariantTranslationAlgebra {k X H : Type*} [CommRing k] [
     (hF : ∀ (h : H) (x : X), F (h • x) = F x + κ h) {T : Module.End k (X →₀ k)}
     (hT : T ∈ invariantTranslationAlgebra k X H) :
     ⁅Algebra.lsmul k k (X →₀ k) F, T⁆ ∈ invariantTranslationAlgebra k X H := by
-  sorry
+  rw [mem_invariantTranslationAlgebra_iff] at hT ⊢
+  refine ⟨(mem_translationAlgebra.mp hT.1).subset (Module.End.entrySupport_lie_lsmul_subset F T),
+    fun h x y ↦ ?_⟩
+  rw [Module.End.entry_lie_lsmul, Module.End.entry_lie_lsmul, hF, hF, hT.2]
+  ring
 
 end CoarseSpace
 
@@ -110,7 +131,12 @@ some `r`. -/
 theorem Metric.mem_translationAlgebra_iff {k X : Type*} [CommSemiring k] [PseudoMetricSpace X]
     {T : Module.End k (X →₀ k)} :
     T ∈ translationAlgebra k X ↔ ∃ r : ℝ, ∀ x y : X, r < dist x y → T.entry x y = 0 := by
-  sorry
+  rw [mem_translationAlgebra, Metric.isControlled_iff]
+  refine exists_congr fun r ↦ ⟨fun h x y hxy ↦ ?_, fun h p hp ↦ ?_⟩
+  · by_contra h0
+    exact absurd (h (x, y) h0) (not_le.mpr hxy)
+  · by_contra hr
+    exact hp (h p.1 p.2 (not_le.mp hr))
 
 /-- If every left multiplication of a group `G` is close to the identity, then the left
 translations of the group algebra lie in the invariant translation algebra of right
@@ -119,6 +145,28 @@ theorem MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra {k G : Typ
     [CommSemiring k] [Group G] [CoarseSpace G] (hG : ∀ g : G, (g * · : G → G) =ᶜ id)
     (K : Subgroup G) (a : MonoidAlgebra k G) :
     MonoidAlgebra.leftTranslation k G a ∈ invariantTranslationAlgebra k G K.op := by
-  sorry
+  induction a using MonoidAlgebra.induction_on with
+  | of g =>
+    have hentry (x y : G) :
+        (MonoidAlgebra.leftTranslation k G (MonoidAlgebra.of k G g)).entry x y =
+          Finsupp.single (g * y) (1 : k) x := by
+      simp [MonoidAlgebra.leftTranslation, Module.End.entry_def]
+    rw [mem_invariantTranslationAlgebra_iff]
+    refine ⟨mem_translationAlgebra.mpr ((hG g).subset ?_), fun h x y ↦ ?_⟩
+    · rintro ⟨x, y⟩ hxy
+      rw [Module.End.mem_entrySupport, hentry] at hxy
+      have hx : g * y = x := by
+        by_contra hne
+        exact hxy (Finsupp.single_eq_of_ne' hne)
+      exact ⟨(y, y), rfl, by simp [hx]⟩
+    · classical
+      rw [hentry, hentry]
+      simp [Finsupp.single_apply, Subgroup.smul_def, MulOpposite.smul_eq_mul_unop, ← mul_assoc]
+  | add x y hx hy =>
+    rw [map_add]
+    exact add_mem hx hy
+  | smul r x hx =>
+    rw [map_smul]
+    exact Subalgebra.smul_mem _ hx r
 
 end

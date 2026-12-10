@@ -1569,14 +1569,14 @@ Blueprint nodes for milestone M17, in `Coarse/LinearAlgebra/Finsupp/Entry.lean`,
 `Coarse/Topology/CoarseSpace/TranslationAlgebra.lean`.
 -/
 
-attribute [blueprint "Module.End.entrySupport" (notReady := true)
+attribute [blueprint "Module.End.entrySupport"
   (title := /-- Entries and support of an endomorphism, Roe \S 4.1 -/)
   (statement := /-- Let $T$ be an endomorphism of $k[X]$. Its \emph{entry} at $(x, y)$ is the
     coefficient $T_{xy}$ of $e_x$ in $T e_y$. Its \emph{support} is the set of pairs $(x, y) \in X
     \times X$ with $T_{xy} \ne 0$. -/)]
   Module.End.entrySupport Module.End.entry
 
-attribute [blueprint "Module.End.entrySupport_mul_subset" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "Module.End.entrySupport_mul_subset" (latexEnv := "lemma")
   (title := /-- Supports of sums and products, Roe Lemma~4.1 -/)
   (statement := /-- Let $S$ and $T$ be endomorphisms of $k[X]$. The support of $S + T$ lies in the
     union of the supports of $S$ and $T$. The support of $ST$ lies in the composition of the
@@ -1586,7 +1586,7 @@ attribute [blueprint "Module.End.entrySupport_mul_subset" (notReady := true) (la
     one of the terms is. -/)]
   Module.End.entrySupport_mul_subset Module.End.entrySupport_add_subset
 
-attribute [blueprint "Module.End.entry_lie_lsmul" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "Module.End.entry_lie_lsmul" (latexEnv := "lemma")
   (title := /-- Commutator with a diagonal endomorphism -/)
   (statement := /-- The \emph{diagonal endomorphism} $\operatorname{diag} F$ of a function
     $F \colon X \to k$ is the endomorphism of $k[X]$ with $e_x \mapsto F(x)\, e_x$, pointwise
@@ -1598,45 +1598,56 @@ attribute [blueprint "Module.End.entry_lie_lsmul" (notReady := true) (latexEnv :
     $T (\operatorname{diag} F\, e_y) = F(y)\, T e_y$ has the coefficient $F(y)\, T_{xy}$. -/)]
   Module.End.entry_lie_lsmul Module.End.entrySupport_lie_lsmul_subset
 
-attribute [blueprint "CoarseSpace.translationAlgebra" (notReady := true)
+attribute [blueprint "CoarseSpace.translationAlgebra"
   (title := /-- Translation algebra, Roe Def.~4.2 -/)
   (statement := /-- Let $X$ be a coarse space. The \emph{translation algebra} of $X$ over $k$ is the
     subalgebra of the endomorphisms of $k[X]$ whose support is controlled. -/)]
   CoarseSpace.translationAlgebra
 
-attribute [blueprint "Metric.mem_translationAlgebra_iff" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "Metric.mem_translationAlgebra_iff" (latexEnv := "lemma")
   (title := /-- Finite propagation -/)
   (statement := /-- Let $X$ be a pseudometric space with its metric coarse structure. An
     endomorphism $T$ of $k[X]$ lies in the translation algebra if and only if there is $r$ such that
     $T_{xy} = 0$ whenever $d(x, y) > r$. -/)
   (proof := /-- A set of pairs is controlled if and only if the distance is bounded on it
     (Lemma~\ref{Metric.isControlled_iff}). The distance is at most $r$ on the support of $T$ exactly
-    when $T_{xy} = 0$ for $d(x, y) > r$. -/)
-  (proofUses := ["Metric.isControlled_iff"])]
+    when $T_{xy} = 0$ for $d(x, y) > r$. -/)]
   Metric.mem_translationAlgebra_iff
 
-attribute [blueprint "CoarseSpace.invariantTranslationAlgebra" (notReady := true)
+attribute [blueprint "CoarseSpace.invariantTranslationAlgebra"
   (title := /-- Invariant translation algebra -/)
   (statement := /-- Let a group $H$ act on a coarse space $X$. The \emph{invariant translation
     algebra} is the subalgebra of the translation algebra of the endomorphisms that commute with
     $\rho_h$ for every $h \in H$. -/)]
   CoarseSpace.invariantTranslationAlgebra
 
-attribute [blueprint "CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra" (notReady := true)
+attribute [blueprint "CoarseSpace.mem_invariantTranslationAlgebra_iff" (notReady := true)
   (latexEnv := "lemma")
+  (title := /-- Invariance on entries -/)
+  (statement := /-- Let a group $H$ act on $X$. An endomorphism $T$ of $k[X]$ commutes with
+    $\rho_h$ if and only if $T_{h \cdot x,\, h \cdot y} = T_{xy}$ for all $x, y \in X$. Hence, for
+    a coarse space $X$, the endomorphism $T$ lies in the invariant translation algebra if and only
+    if its support is controlled and its entries are invariant under $H$. -/)
+  (proof := /-- The map $\rho_h$ permutes the basis, so the coefficient of $e_{h \cdot x}$ in
+    $\rho_h T e_y$ is $T_{xy}$, and its coefficient in $T \rho_h e_y = T e_{h \cdot y}$ is
+    $T_{h \cdot x,\, h \cdot y}$. Every point of $X$ is of the form $h \cdot x$, so the two
+    endomorphisms are equal if and only if these coefficients agree for all $x$ and $y$. -/)]
+  CoarseSpace.mem_invariantTranslationAlgebra_iff Module.End.commute_lmapDomain_smul_iff
+
+attribute [blueprint "CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra" (latexEnv := "lemma")
   (title := /-- Commutators with diagonal endomorphisms stay invariant -/)
   (statement := /-- Let a group $H$ act on a coarse space $X$, and let $F \colon X \to k$ be a
     function such that for every $h \in H$ the difference $F(h \cdot x) - F(x)$ does not depend on
     $x$. If $T$ lies in the invariant translation algebra, so does $[\operatorname{diag} F, T]$. -/)
   (proof := /-- The support of the commutator lies in that of $T$
     (Lemma~\ref{Module.End.entry_lie_lsmul}), so it is controlled. Let $F(h \cdot x) = F(x) + c$
-    for all $x$. Then $\operatorname{diag} F \cdot \rho_h = \rho_h \cdot (\operatorname{diag} F +
-    c)$. As $T$ commutes with $\rho_h$ and with the scalar $c$, the commutator $[\operatorname{diag}
-    F, T]$ commutes with $\rho_h$. -/)
-  (proofUses := ["Module.End.entry_lie_lsmul"])]
+    for all $x$. The entry of the commutator at $(h \cdot x, h \cdot y)$ is $(F(h \cdot x) -
+    F(h \cdot y))\, T_{h \cdot x,\, h \cdot y} = (F(x) - F(y))\, T_{xy}$, its entry at $(x, y)$:
+    the constant $c$ cancels, and the entries of $T$ are invariant
+    (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}). -/)]
   CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra
 
-attribute [blueprint "MonoidAlgebra.leftTranslation" (notReady := true)
+attribute [blueprint "MonoidAlgebra.leftTranslation"
   (title := /-- Left translations of the group algebra -/)
   (statement := /-- Let $G$ be a group. The homomorphism of $k$-algebras from the group algebra
     $k[G]$ to the endomorphisms of the free module $k[G]$ that sends $g \in G$ to the endomorphism
@@ -1644,15 +1655,17 @@ attribute [blueprint "MonoidAlgebra.leftTranslation" (notReady := true)
   MonoidAlgebra.leftTranslation
 
 attribute [blueprint "MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra"
-  (notReady := true) (latexEnv := "lemma")
+  (latexEnv := "lemma")
   (title := /-- The group algebra in the invariant translation algebra -/)
   (statement := /-- The homomorphism of Definition~\ref{MonoidAlgebra.leftTranslation} is injective.
     Let $G$ carry a coarse structure in which the map $x \mapsto gx$ is close to the identity for
     every $g \in G$, and let a subgroup $K$ act on $G$ by right multiplication. Then the image of
     the homomorphism lies in the invariant translation algebra of this action. -/)
   (proof := /-- The image of $a \in k[G]$ sends $e_1$ to $a$, so the homomorphism is injective. The
-    support of the image of $g$ is the set of the pairs $(gx, x)$, which is controlled because $x
-    \mapsto gx$ is close to the identity. Left and right multiplications commute. The invariant
-    translation algebra is a subalgebra, so it contains the image of every element of $k[G]$. -/)]
+    image of $g$ has the entry $1$ at the pairs $(gx, x)$ and $0$ elsewhere. This set of pairs is
+    controlled because $x \mapsto gx$ is close to the identity, and it is invariant under right
+    multiplication, so the image of $g$ lies in the invariant translation algebra
+    (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}). That is a subalgebra, so it
+    contains the image of every element of $k[G]$. -/)]
   MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra
   MonoidAlgebra.leftTranslation_injective
