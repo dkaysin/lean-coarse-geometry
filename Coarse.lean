@@ -1,6 +1,6 @@
 module -- shake: keep-all -- deprecated_module: ignore
 
-public import Coarse.Algebra.MonoidAlgebra.LeftTranslation
+public import Coarse.Algebra.MonoidAlgebra.Entry
 public import Coarse.Analysis.Normed.Module.CoarselyGeodesic
 public import Coarse.Basic.Rel
 public import Coarse.Combinatorics.Quiver.ConjDiagram
@@ -32,9 +32,9 @@ public import Coarse.GroupTheory.GroupAction.Character
 public import Coarse.GroupTheory.GroupAction.Flux
 public import Coarse.GroupTheory.Houghton
 public import Coarse.GroupTheory.PermWreathProduct
-public import Coarse.LinearAlgebra.Finsupp.Entry
 public import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
 public import Coarse.Topology.Bornology.MetricallyProperSMul
+public import Coarse.Topology.CoarseSpace.Algebra.CoarselyBoundedMod
 public import Coarse.Topology.CoarseSpace.Algebra.UniformlyControlledSMul
 public import Coarse.Topology.CoarseSpace.Basic
 public import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs

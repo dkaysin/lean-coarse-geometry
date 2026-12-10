@@ -12,16 +12,15 @@ $T_{xy} = 0$ whenever $d(x, y) > r$.
 
 Let a group $H$ act on $X$. The \emph{invariant translation algebra} consists of the endomorphisms
 with controlled support that commute with the action of $H$ on $k[X]$. On a connected coarse
-space (Chapter~\ref{chap:coarse-actions}), the invariant endomorphisms supported in
-$(H \cdot B) \times (H \cdot B)$ for a bounded set $B$ form a submodule, and they are absorbed by
-products with invariant endomorphisms on both sides. If moreover the action is free and
-uniformly controlled, an endomorphism of $k[X]$ that commutes with the invariant translation
-algebra is a finite linear combination of the maps induced by the elements of $H$.
+space (Chapter~\ref{chap:coarse-actions}), the invariant endomorphisms whose nonzero columns lie
+in $H \cdot B$ for a bounded set $B$ form a submodule, and they are absorbed by products with
+invariant endomorphisms on both sides. If moreover the action is free and
+uniformly controlled, the centralizer of the invariant translation algebra is the image of the
+group algebra $k[H]$: an endomorphism of $k[X]$ commutes with the invariant translation algebra
+if and only if it is a finite linear combination of the maps induced by the elements of $H$.
 
-A function $F$ on $X$ gives the diagonal endomorphism $x \mapsto F(x)\,x$. This is the action of
-the functions on $X$ on $k[X]$ by pointwise multiplication, Mathlib's \texttt{Algebra.lsmul}. Its
-commutator with $T$ has the entry $(F(x) - F(y))\,T_{xy}$ at $(x, y)$, so its support lies in that
-of $T$. If
+A function $F$ on $X$ gives the diagonal endomorphism $x \mapsto F(x)\,x$. Its commutator with
+$T$ has the entry $(F(x) - F(y))\,T_{xy}$ at $(x, y)$, so its support lies in that of $T$. If
 $F(h \cdot x) - F(x)$ does not depend on $x$ for each $h \in H$, the commutator of an invariant
 endomorphism is invariant.
 
@@ -50,16 +49,22 @@ controlled actions are those of Chapter~\ref{chap:coarse-actions}.
 \section*{Entries and supports}
 
 Throughout, $k$ is a commutative ring, $X$ is a set, and $k[X]$ is the free $k$-module on $X$
-with basis $(e_x)_{x \in X}$.
+with basis $(e_x)_{x \in X}$. In Lean it is \texttt{MonoidAlgebra k X}, as in Mathlib's
+permutation representation \texttt{Representation.ofMulAction}; no multiplication on $X$ is
+used.
 
 \inputleannode{Module.End.entrySupport}
 
 For each $y$ only finitely many entries $T_{xy}$ are nonzero, and $T$ is determined by its
 entries.
 
+\inputleannode{Module.End.ofColumns}
+
 \inputleannode{Module.End.entrySupport_mul_subset}
 
-\inputleannode{Module.End.entry_lie_lsmul}
+\inputleannode{MonoidAlgebra.diagonal}
+
+\inputleannode{Module.End.entry_lie_diagonal}
 
 \section*{The translation algebra}
 
@@ -74,7 +79,9 @@ and the diagonal is controlled. The diagonal endomorphisms lie in it for the sam
 \section*{Group actions}
 
 Let a group $H$ act on $X$. For $h \in H$ let $\rho_h$ be the endomorphism of $k[X]$ with
-$e_x \mapsto e_{h \cdot x}$.
+$e_x \mapsto e_{h \cdot x}$. The map $h \mapsto \rho_h$ is the permutation representation of $H$
+on $k[X]$, Mathlib's \texttt{Representation.ofMulAction}, and it extends to a homomorphism of
+algebras from the group algebra $k[H]$ to the endomorphisms of $k[X]$.
 
 \inputleannode{CoarseSpace.invariantTranslationAlgebra}
 
@@ -83,76 +90,30 @@ $e_x \mapsto e_{h \cdot x}$.
 In particular the support of an invariant endomorphism is invariant under the diagonal action of
 $H$ on $X \times X$.
 
-\begin{definition}[Endomorphisms supported near one orbit]
-  \label{CoarseSpace.orbitLocal}
-  \uses{CoarseSpace.invariantTranslationAlgebra, CoarseSpace.IsConnectedSpace,
-    CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
-  Let a group $H$ act on a connected coarse space $X$. The elements $T$ of the invariant
-  translation algebra whose support lies in $(H \cdot B) \times (H \cdot B)$ for some bounded
-  set $B \subseteq X$ form a submodule of the endomorphisms of $k[X]$.
-\end{definition}
+\inputleannode{CoarseSpace.orbitLocal}
 
 It is closed under sums because, in a connected coarse space, the union of two bounded sets is
-bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}).
+bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}). The nonzero rows of
+such an endomorphism $T$ are bounded modulo $H$ as well: if $T_{xy} \ne 0$ and
+$y = h \cdot b$ with $b \in B$, then $T_{h^{-1} \cdot x,\, b} \ne 0$, and the points $x'$ with
+$T_{x'b} \ne 0$ for some $b \in B$ form a bounded set.
 
-\begin{lemma}[Absorption]
-  \label{CoarseSpace.mul_mem_orbitLocal_left}
-  \uses{CoarseSpace.orbitLocal, Module.End.entrySupport_mul_subset}
-  Let a group $H$ act on a connected coarse space $X$, let $T$ be in the invariant translation
-  algebra and let $J$ be supported near one orbit
-  (Definition~\ref{CoarseSpace.orbitLocal}). Then $TJ$ and $JT$ are supported near one orbit.
-  \plannedlean{CoarseSpace.mul_mem_orbitLocal_right}
-\end{lemma}
-\begin{proof}
-  \uses{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
-  Both products lie in the invariant translation algebra. Let $E$ be the union of the support
-  of $T$ and the diagonal; it is controlled and invariant under $H$. Let the support of $J$ lie
-  in $(H \cdot B)^2$ with $B$ bounded, and put $B' = E[B] = \{x : (x, b) \in E$ for some
-  $b \in B\}$. Then $B \subseteq B'$, and $B'$ is bounded
-  (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}). If $(TJ)_{xz} \ne 0$,
-  there is $y$ with $T_{xy} \ne 0$ and $J_{yz} \ne 0$
-  (Lemma~\ref{Module.End.entrySupport_mul_subset}). Then $z \in H \cdot B$ and $y = h \cdot b$
-  with $b \in B$. As $E$ is invariant, $(h^{-1} \cdot x, b) \in E$, so $x \in H \cdot B'$. Hence
-  the support of $TJ$ lies in $(H \cdot B')^2$. For $JT$ argue in the same way with $E^{-1}$.
-\end{proof}
+\inputleannode{CoarseSpace.mul_mem_orbitLocal_left}
 
-\inputleannode{CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra}
+\inputleannode{CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra}
 
-\begin{theorem}[Commutant of the invariant translation algebra]
-  \label{CoarseSpace.exists_eq_sum_lmapDomain_of_commute}
-  \uses{CoarseSpace.invariantTranslationAlgebra, CoarseSpace.IsConnectedSpace}
-  Let a group $H$ act freely on a connected coarse space $X$ by a uniformly controlled action.
-  If an endomorphism $C$ of $k[X]$ commutes with every element of the invariant translation
-  algebra, then $C = \sum_{h} c_h\, \rho_h$ for a finitely supported function $c \colon H \to k$.
-\end{theorem}
-\begin{proof}
-  First, $C$ preserves orbits. For $x \in X$ the indicator function of the orbit $H \cdot x$ is
-  invariant, so its diagonal endomorphism $D$ lies in the invariant translation algebra. From
-  $C D e_x = D C e_x$ and $D e_x = e_x$ it follows that $C e_x$ is a combination of the $e_y$
-  with $y \in H \cdot x$. The action is free, so $C e_x = \sum_h c_h(x)\, e_{h \cdot x}$ with
-  $c_h(x) = C_{h \cdot x,\, x}$, and for each $x$ only finitely many $c_h(x)$ are nonzero.
+\inputleannode{CoarseSpace.centralizer_invariantTranslationAlgebra}
 
-  Next, $c_h(x)$ does not depend on $x$. For $x, x' \in X$ let $U$ be the endomorphism with
-  $e_{h \cdot x'} \mapsto e_{h \cdot x}$ for $h \in H$ and $e_y \mapsto 0$ for $y$ outside the
-  orbit of $x'$. It is well defined because the action is free. It commutes with every $\rho_g$.
-  Its support is the set of the pairs $(h \cdot x, h \cdot x')$. The singleton $\{(x, x')\}$ is
-  controlled because $X$ is connected, and the union of its translates is controlled because
-  the action is uniformly controlled. So $U$ lies in the invariant translation algebra. Now
-  $C U e_{x'} = C e_x = \sum_h c_h(x)\, e_{h \cdot x}$ and
-  $U C e_{x'} = \sum_h c_h(x')\, e_{h \cdot x}$. The points $h \cdot x$ are distinct, so
-  $c_h(x) = c_h(x')$ for all $h$.
-
-  If $X$ is empty, $C = 0$. Otherwise fix $x_0$ and put $c_h = c_h(x_0)$. Then $c$ is finitely
-  supported and $C e_x = \sum_h c_h\, \rho_h e_x$ for every $x$.
-\end{proof}
-
-Conversely every $\rho_h$ commutes with the invariant translation algebra, by its definition.
+The invariant translation algebra is the part with controlled support of the centralizer of the
+image of $k[H]$. So, for a free action, each of the two algebras determines the other.
 
 \section*{Groups}
 
-\inputleannode{MonoidAlgebra.leftTranslation}
+For a group $G$ the free module $k[G]$ is the group algebra itself, and left multiplication by
+its elements is Mathlib's \texttt{Algebra.lmul}. It is the homomorphism of the permutation
+representation of $G$ acting on itself by left multiplication.
 
-\inputleannode{MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra}
+\inputleannode{MonoidAlgebra.lmul_mem_invariantTranslationAlgebra}
 
 The hypothesis holds for the coarse structure of the left translations of $G$
 (Chapter~\ref{chap:coarse-actions}) and for the metric coarse structure of a right-invariant
@@ -174,5 +135,5 @@ It is closed under products: if the entries of $S$ and $T$ are bounded by $C_S$ 
 every section $\{y : S_{xy} \ne 0\}$ has at most $n$ points, then
 $\|(ST)_{xz}\| = \|\sum_y S_{xy} T_{yz}\| \le n\, C_S C_T$. It contains the diagonal endomorphism
 of every bounded function and, for a group as in
-Lemma~\ref{MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra}, the image of the
+Lemma~\ref{MonoidAlgebra.lmul_mem_invariantTranslationAlgebra}, the image of the
 group algebra, whose elements have finitely many distinct entries.
