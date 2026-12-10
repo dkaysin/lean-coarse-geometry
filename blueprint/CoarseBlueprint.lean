@@ -1628,8 +1628,7 @@ attribute [blueprint "CoarseSpace.invariantTranslationAlgebra"
     $\rho_h$ for every $h \in H$. -/)]
   CoarseSpace.invariantTranslationAlgebra
 
-attribute [blueprint "CoarseSpace.mem_invariantTranslationAlgebra_iff" (notReady := true)
-  (latexEnv := "lemma")
+attribute [blueprint "CoarseSpace.mem_invariantTranslationAlgebra_iff" (latexEnv := "lemma")
   (title := /-- Invariance on entries -/)
   (statement := /-- Let a group $H$ act on $X$. An endomorphism $T$ of $k[X]$ commutes with
     $\rho_h$ if and only if $T_{h \cdot x,\, h \cdot y} = T_{xy}$ for all $x, y \in X$. Hence, for
