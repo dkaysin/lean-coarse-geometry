@@ -21,6 +21,8 @@ triangles, among geodesic spaces.
   if and only if it has `δ`-slim triangles for some `δ`.
 * `Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith`: a geodesic space with a
   quasi-isometric embedding into a geodesic space with slim triangles has slim triangles.
+* `Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange`: the four-point condition passes from
+  a space to a space in which it embeds isometrically and `C`-densely, with constant `δ + 6 C`.
 
 ## References
 
@@ -89,5 +91,12 @@ theorem IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith {f : X → Y}
     (h : HasSlimTrianglesWith Y δ) : ∃ δ', HasSlimTrianglesWith X δ' :=
   have : IsQuasiHyperbolic Y := isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith.2 ⟨δ, h⟩
   isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith.1 hf.isQuasiHyperbolic
+
+/-- If `X` is `δ`-hyperbolic and `f : X → Y` is an isometric map such that every point of `Y` is
+within `C` of a point of the range of `f`, then `Y` is `(δ + 6 C)`-hyperbolic. -/
+theorem IsHyperbolicWith.of_isometry_of_quasiDenseRange {f : X → Y} {C : NNReal}
+    (h : IsHyperbolicWith X δ) (hf : Isometry f) (hC : ∀ y, ∃ x, dist (f x) y ≤ C) :
+    IsHyperbolicWith Y (δ + 6 * C) := by
+  sorry
 
 end Metric

@@ -42,21 +42,7 @@ The four-point condition passes to subspaces with the same constant
 quasi-dense subspace to the whole space, with a larger constant; this is how the word metric and the
 realisation of the Cayley graph are compared in Chapter~\ref{chap:hyperbolic-groups}.
 
-\begin{lemma}[Four-point condition from a quasi-dense subspace]
-  \label{Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange}
-  \uses{Metric.IsHyperbolicWith, Metric.QuasiDenseRange}
-  Let $f \colon X \to Y$ be an isometric map of pseudometric spaces such that every point of $Y$ is
-  within $C$ of a point of $f(X)$. If $X$ satisfies the four-point condition with constant
-  $\delta$, then $Y$ satisfies it with constant $\delta + 6C$.
-\end{lemma}
-\begin{proof}
-  Given $w, x, y, z \in Y$, choose $w', x', y', z' \in X$ whose images are within $C$ of them.
-  Each distance between two of the four points changes by at most $2C$ when they are replaced by the
-  images, so each Gromov product, half a sum of three distances, changes by at most $3C$. The
-  four-point condition for $w', x', y', z'$ in $X$, transported by the isometry, gives $(x \cdot
-  z)_w \ge (fx' \cdot fz')_{fw'} - 3C \ge \min\{(fx' \cdot fy')_{fw'}, (fy' \cdot fz')_{fw'}\} -
-  \delta - 3C \ge \min\{(x \cdot y)_w, (y \cdot z)_w\} - \delta - 6C$.
-\end{proof}
+\inputleannode{Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange}
 
 \section*{Slim geodesic triangles}
 

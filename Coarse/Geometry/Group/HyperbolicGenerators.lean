@@ -7,15 +7,17 @@ module
 
 public import Coarse.Geometry.Group.Hyperbolic
 public import Coarse.Geometry.Group.WordMetricBounds
+public import Coarse.Topology.MetricSpace.QuasiHyperbolic
 
 /-!
 # Hyperbolicity does not depend on the generating family
 
 A group is hyperbolic (`Group.IsHyperbolic`) if its word metric for some finite generating family
 satisfies the four-point condition. This file states that then the word metric of every finite
-generating family does. It also relates the definition of hyperbolic groups, which puts the word
-metric on `G` itself, to `Group.Generators.WithWordMetric`, which the rest of the library uses, and
-to generating families indexed by any finite type.
+generating family does, and that this agrees with Löh's definition, by quasi-hyperbolicity of the
+word metric. It also relates the definition of hyperbolic groups, which puts the word metric on
+`G` itself, to `Group.Generators.WithWordMetric`, which the rest of the library uses, and to
+generating families indexed by any finite type.
 
 ## Main statements
 
@@ -23,9 +25,16 @@ to generating families indexed by any finite type.
   if and only if `P.WithWordMetric` is a `δ`-hyperbolic space.
 * `Group.Generators.IsHyperbolicWith.isHyperbolic`: a group that is `δ`-hyperbolic with respect to
   a finite generating family is hyperbolic.
-
+* `Group.Generators.isQuasiHyperbolic_iff`: for a finite generating family, the word metric is
+  quasi-hyperbolic if and only if it satisfies the four-point condition.
+* `Group.Generators.isHyperbolic_iff_isQuasiHyperbolic`: a group is hyperbolic if and only if the
+  word metric of a given finite generating family is quasi-hyperbolic.
 * `Group.Generators.isHyperbolic_iff`: for a finite generating family `P`, the group is hyperbolic
   if and only if it is `δ`-hyperbolic with respect to `P` for some `δ`.
+
+## References
+
+* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Definition 7.3.1
 
 ## Tags
 
@@ -56,6 +65,20 @@ theorem IsHyperbolicWith.isHyperbolic [Finite ι] {P : Generators G ι} {δ : �
   refine ⟨n, Q, δ, (isHyperbolicWith_iff_withWordMetric Q).2 ?_⟩
   exact ((isHyperbolicWith_iff_withWordMetric P).1 h).of_isometry (f := WithWordMetric.congr Q P)
     (Isometry.of_dist_eq fun x y ↦ by simp [WithWordMetric.dist_eq, Q])
+
+/-- For a finite generating family, the word metric is quasi-hyperbolic if and only if it
+satisfies the four-point condition. -/
+theorem isQuasiHyperbolic_iff [Finite ι] (P : Generators G ι) :
+    Metric.IsQuasiHyperbolic P.WithWordMetric ↔ Metric.IsHyperbolic P.WithWordMetric := by
+  sorry
+
+/-- A group is hyperbolic if and only if the word metric of a given finite generating family is
+quasi-hyperbolic.
+
+[C. Löh, *Geometric Group Theory*][loeh2017], Definition 7.3.1. -/
+theorem isHyperbolic_iff_isQuasiHyperbolic [Finite ι] (P : Generators G ι) :
+    Group.IsHyperbolic G ↔ Metric.IsQuasiHyperbolic P.WithWordMetric := by
+  sorry
 
 /-- A group is hyperbolic if and only if its word metric for a given finite generating family
 `P` is `δ`-hyperbolic for some `δ`. -/

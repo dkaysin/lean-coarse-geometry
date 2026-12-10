@@ -701,6 +701,21 @@ attribute [blueprint "Metric.IsHyperbolicWith"
     Bridson--Haefliger, Definition III.H.1.20. -/)]
   Metric.IsHyperbolicWith Metric.IsHyperbolic
 
+attribute [blueprint "Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange"
+  (latexEnv := "lemma")
+  (title := /-- Four-point condition from a quasi-dense subspace -/)
+  (statement := /-- Let $f \colon X \to Y$ be an isometric map of pseudometric spaces such that
+    every point of $Y$ is within $C$ of a point of $f(X)$. If $X$ satisfies the four-point condition
+    with constant $\delta$, then $Y$ satisfies it with constant $\delta + 6C$. -/)
+  (proof := /-- Given $w, x, y, z \in Y$, choose $w', x', y', z' \in X$ whose images are within $C$
+    of them. Each distance between two of the four points changes by at most $2C$ when they are
+    replaced by the images, so each Gromov product, half a sum of three distances, changes by at
+    most $3C$. The four-point condition for $w', x', y', z'$ in $X$, transported by the isometry,
+    gives $(x \cdot z)_w \ge (fx' \cdot fz')_{fw'} - 3C \ge \min\{(fx' \cdot fy')_{fw'}, (fy' \cdot
+    fz')_{fw'}\} - \delta - 3C \ge \min\{(x \cdot y)_w, (y \cdot z)_w\} - \delta - 6C$. -/)
+  (proofUses := [])]
+  Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange
+
 attribute [blueprint "Metric.HasSlimTrianglesWith"
   (title := /-- Slim triangles, L\"oh Def.~7.2.1, Bridson--Haefliger Def.~III.H.1.1 -/)
   (statement := /-- A \emph{geodesic triangle} with vertices $x, y, z$ in a pseudometric space $X$
@@ -911,6 +926,62 @@ attribute [blueprint "Group.Generators.IsHyperbolicWith"
   (statement := /-- A group is \emph{hyperbolic} if it is hyperbolic for the word metric of some
     finite generating family. -/)]
   Group.Generators.IsHyperbolicWith Group.IsHyperbolic
+
+attribute [blueprint "Group.Generators.isQuasiHyperbolic_iff"
+  (title := /-- Four-point condition and quasi-hyperbolicity for word metrics -/)
+  (statement := /-- Let $P$ be a finite generating family of a group $G$. The word metric of $P$ is
+    quasi-hyperbolic if and only if it satisfies the four-point condition with some constant
+    $\delta$. -/)
+  (proof := /-- The Cayley graph of $P$ is connected, as $P$ generates $G$; write $|P|$ for its
+    geometric realisation (Definition~\ref{SimpleGraph.Realization}) and $\iota \colon (G, d_P) \to
+    |P|$ for the vertex map. By Lemma~\ref{SimpleGraph.Realization.dist_vertex} and
+    Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}, $\iota$ is isometric and every point of
+    $|P|$ is within $\frac12$ of its image, so it is a quasi-isometry
+    (Theorem~\ref{Metric.isQuasiIsometry_iff_quasiDenseRange}); $|P|$ is geodesic
+    (Lemma~\ref{SimpleGraph.Realization.isGeodesicSpace}) and $(G, d_P)$ is coarsely geodesic
+    (Lemma~\ref{Group.Generators.isCoarselyGeodesicSpaceWith}).
+
+    ``If'': by Lemma~\ref{Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange}, $|P|$ satisfies
+    the four-point condition with constant $\delta + 3$, so it has slim triangles
+    (Lemma~\ref{Metric.IsHyperbolicWith.hasSlimTrianglesWith}) and is quasi-hyperbolic
+    (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}); then so is $(G, d_P)$,
+    through $\iota$ (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
+
+    ``Only if'': a quasi-inverse of $\iota$ is a quasi-isometric embedding $|P| \to (G, d_P)$, and
+    $|P|$ is coarsely geodesic, so $|P|$ is quasi-hyperbolic
+    (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}), has slim triangles
+    (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}) and satisfies the
+    four-point condition (Lemma~\ref{Metric.HasSlimTrianglesWith.isHyperbolicWith}). It passes to
+    the isometric image of $(G, d_P)$ with the same constant (restriction to a subspace,
+    \texttt{Metric.IsHyperbolicWith.of\_isometry}). -/)
+  (proofUses := ["SimpleGraph.Realization", "SimpleGraph.Realization.dist_vertex",
+    "SimpleGraph.Realization.isGeodesicSpace", "Group.Generators.dist_cayleySimpleGraph",
+    "Metric.isQuasiIsometry_iff_quasiDenseRange", "Group.Generators.isCoarselyGeodesicSpaceWith",
+    "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith",
+    "Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange",
+    "Metric.IsHyperbolicWith.hasSlimTrianglesWith", "Metric.HasSlimTrianglesWith.isHyperbolicWith",
+    "Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith",
+    "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic"])]
+  Group.Generators.isQuasiHyperbolic_iff
+
+attribute [blueprint "Group.Generators.isHyperbolic_iff_isQuasiHyperbolic"
+  (title := /-- Hyperbolic groups, cf.\ L\"oh Def.~7.3.1 -/)
+  (statement := /-- Let $P$ be a finite generating family of a group $G$. Then $G$ is hyperbolic if
+    and only if the word metric of $P$ is quasi-hyperbolic. -/)
+  (proof := /-- ``Only if'': some finite generating family $Q$ has a word metric satisfying the
+    four-point condition, which is then quasi-hyperbolic
+    (Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff}). The identity $(G, d_P) \to (G, d_Q)$ is
+    a quasi-isometry (Corollary~\ref{Group.Generators.WithWordMetric.isQuasiIsometry_congr}) and
+    $(G, d_P)$ is coarsely geodesic (Lemma~\ref{Group.Generators.isCoarselyGeodesicSpaceWith}), so
+    $(G, d_P)$ is quasi-hyperbolic (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
+    ``If'': by Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} the word metric of $P$ satisfies
+    the four-point condition, so $G$ is hyperbolic
+    (\texttt{Group.Generators.IsHyperbolicWith.isHyperbolic}). -/)
+  (proofUses := ["Group.Generators.isQuasiHyperbolic_iff",
+    "Group.Generators.WithWordMetric.isQuasiIsometry_congr",
+    "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic",
+    "Group.Generators.isCoarselyGeodesicSpaceWith"])]
+  Group.Generators.isHyperbolic_iff_isQuasiHyperbolic
 
 attribute [blueprint "Group.Generators.isHyperbolic_iff"
   (title := /-- Independence of the generating family -/)
