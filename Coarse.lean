@@ -5,6 +5,7 @@ public import Coarse.Basic.Rel
 public import Coarse.Combinatorics.Quiver.ConjDiagram
 public import Coarse.Combinatorics.Quiver.OrbitDiagram
 public import Coarse.Combinatorics.Quiver.SchreierGraph
+public import Coarse.Combinatorics.Quiver.SchreierGraph.Character
 public import Coarse.Combinatorics.Quiver.SchreierGraph.Ends
 public import Coarse.Combinatorics.Quiver.SchreierGraph.Metric
 public import Coarse.Combinatorics.SimpleGraph.Cayley
@@ -26,8 +27,11 @@ public import Coarse.Geometry.Group.SvarcMilnor.Int
 public import Coarse.Geometry.Group.SvarcMilnorCoarse
 public import Coarse.Geometry.Group.WithWordMetric
 public import Coarse.Geometry.Group.WordMetricBounds
+public import Coarse.GroupTheory.GroupAction.Character
+public import Coarse.GroupTheory.GroupAction.Flux
 public import Coarse.GroupTheory.Houghton
 public import Coarse.GroupTheory.PermWreathProduct
+public import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
 public import Coarse.Topology.Bornology.MetricallyProperSMul
 public import Coarse.Topology.CoarseSpace.Algebra.UniformlyControlledSMul
 public import Coarse.Topology.CoarseSpace.Basic
