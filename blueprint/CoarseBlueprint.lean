@@ -24,6 +24,7 @@ import Coarse.GroupTheory.GroupAction.Flux
 import Coarse.GroupTheory.Houghton
 import Coarse.GroupTheory.PermWreathProduct
 import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
+import Coarse.RepresentationTheory.OfMulActionFinsupp
 import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.Algebra.CoarselyBoundedMod
 import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
@@ -1653,6 +1654,15 @@ attribute [blueprint "Metric.mem_translationAlgebra_iff" (latexEnv := "lemma")
     when $T_{xy} = 0$ for $d(x, y) > r$. -/)]
   Metric.mem_translationAlgebra_iff
 
+attribute [blueprint "Representation.ofMulActionFinsupp" (notReady := true)
+  (title := /-- Permutation representation on the free module -/)
+  (statement := /-- Let a monoid $H$ act on a set $X$. For $h \in H$ let $\rho_h$ be the
+    endomorphism of the free module $k[X]$ with $e_x \mapsto e_{h \cdot x}$. The map
+    $h \mapsto \rho_h$ is a representation of $H$ on $k[X]$, the \emph{permutation
+    representation}, and it extends to a homomorphism of algebras from the monoid algebra $k[H]$
+    to the endomorphisms of $k[X]$. -/)]
+  Representation.ofMulActionFinsupp
+
 attribute [blueprint "CoarseSpace.invariantTranslationAlgebra"
   (title := /-- Invariant translation algebra -/)
   (statement := /-- Let a group $H$ act on a coarse space $X$. The \emph{invariant translation
@@ -1710,18 +1720,21 @@ attribute [blueprint "CoarseSpace.mul_mem_orbitLocal_left" (notReady := true)
     $E[B]$ is bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}). -/)]
   CoarseSpace.mul_mem_orbitLocal_left CoarseSpace.mul_mem_orbitLocal_right
 
-attribute [blueprint "CoarseSpace.exists_eq_sum_lmapDomain_of_commute" (notReady := true)
+attribute [blueprint "CoarseSpace.centralizer_invariantTranslationAlgebra" (notReady := true)
   (title := /-- Commutant of the invariant translation algebra -/)
   (statement := /-- Let a group $H$ act freely on a connected coarse space $X$ by a uniformly
-    controlled action. If an endomorphism $C$ of $k[X]$ commutes with every element of the
-    invariant translation algebra, then $C = \sum_{h} c_h\, \rho_h$ for a finitely supported
-    function $c \colon H \to k$. -/)
-  (proof := /-- First, $C$ preserves orbits. For $x \in X$ the indicator function of the orbit
-    $H \cdot x$ is invariant, so its diagonal endomorphism $D$ lies in the invariant translation
-    algebra. From $C D e_x = D C e_x$ and $D e_x = e_x$ it follows that $C e_x$ is a combination
-    of the $e_y$ with $y \in H \cdot x$. The action is free, so
-    $C e_x = \sum_h c_h(x)\, e_{h \cdot x}$ with $c_h(x) = C_{h \cdot x,\, x}$, and for each $x$
-    only finitely many $c_h(x)$ are nonzero.
+    controlled action. The centralizer of the invariant translation algebra in the endomorphisms
+    of $k[X]$ is the image of the group algebra $k[H]$ under the permutation representation
+    (Definition~\ref{Representation.ofMulActionFinsupp}): an endomorphism $C$ commutes with every
+    element of the invariant translation algebra if and only if $C = \sum_{h} c_h\, \rho_h$ for a
+    finitely supported function $c \colon H \to k$. -/)
+  (proof := /-- Every $\rho_h$ commutes with the invariant translation algebra, by its
+    definition. Conversely, let $C$ commute with it. First, $C$ preserves orbits. For $x \in X$
+    the indicator function of the orbit $H \cdot x$ is invariant, so its diagonal endomorphism
+    $D$ lies in the invariant translation algebra. From $C D e_x = D C e_x$ and $D e_x = e_x$ it
+    follows that $C e_x$ is a combination of the $e_y$ with $y \in H \cdot x$. The action is
+    free, so $C e_x = \sum_h c_h(x)\, e_{h \cdot x}$ with $c_h(x) = C_{h \cdot x,\, x}$, and for
+    each $x$ only finitely many $c_h(x)$ are nonzero.
 
     Next, $c_h(x)$ does not depend on $x$. For $x, x' \in X$ let $U$ be the endomorphism with
     $e_{h \cdot x'} \mapsto e_{h \cdot x}$ for $h \in H$ and $e_y \mapsto 0$ for $y$ outside the
@@ -1737,7 +1750,7 @@ attribute [blueprint "CoarseSpace.exists_eq_sum_lmapDomain_of_commute" (notReady
     If $X$ is empty, $C = 0$. Otherwise fix $x_0$ and put $c_h = c_h(x_0)$. Then $c$ is finitely
     supported and $C e_x = \sum_h c_h\, \rho_h e_x$ for every $x$. -/)
   (proofUses := ["CoarseSpace.mem_invariantTranslationAlgebra_iff"])]
-  CoarseSpace.exists_eq_sum_lmapDomain_of_commute
+  CoarseSpace.centralizer_invariantTranslationAlgebra
 
 attribute [blueprint "MonoidAlgebra.leftTranslation"
   (title := /-- Left translations of the group algebra -/)

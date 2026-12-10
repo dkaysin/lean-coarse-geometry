@@ -15,8 +15,9 @@ with controlled support that commute with the action of $H$ on $k[X]$. On a conn
 space (Chapter~\ref{chap:coarse-actions}), the invariant endomorphisms whose nonzero columns lie
 in $H \cdot B$ for a bounded set $B$ form a submodule, and they are absorbed by products with
 invariant endomorphisms on both sides. If moreover the action is free and
-uniformly controlled, an endomorphism of $k[X]$ that commutes with the invariant translation
-algebra is a finite linear combination of the maps induced by the elements of $H$.
+uniformly controlled, the centralizer of the invariant translation algebra is the image of the
+group algebra $k[H]$: an endomorphism of $k[X]$ commutes with the invariant translation algebra
+if and only if it is a finite linear combination of the maps induced by the elements of $H$.
 
 A function $F$ on $X$ gives the diagonal endomorphism $x \mapsto F(x)\,x$. This is the action of
 the functions on $X$ on $k[X]$ by pointwise multiplication, Mathlib's \texttt{Algebra.lsmul}. Its
@@ -73,8 +74,7 @@ and the diagonal is controlled. The diagonal endomorphisms lie in it for the sam
 
 \section*{Group actions}
 
-Let a group $H$ act on $X$. For $h \in H$ let $\rho_h$ be the endomorphism of $k[X]$ with
-$e_x \mapsto e_{h \cdot x}$.
+\inputleannode{Representation.ofMulActionFinsupp}
 
 \inputleannode{CoarseSpace.invariantTranslationAlgebra}
 
@@ -95,9 +95,10 @@ $T_{x'b} \ne 0$ for some $b \in B$ form a bounded set.
 
 \inputleannode{CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra}
 
-\inputleannode{CoarseSpace.exists_eq_sum_lmapDomain_of_commute}
+\inputleannode{CoarseSpace.centralizer_invariantTranslationAlgebra}
 
-Conversely every $\rho_h$ commutes with the invariant translation algebra, by its definition.
+The invariant translation algebra is the part with controlled support of the centralizer of the
+image of $k[H]$. So, for a free action, each of the two algebras determines the other.
 
 \section*{Groups}
 

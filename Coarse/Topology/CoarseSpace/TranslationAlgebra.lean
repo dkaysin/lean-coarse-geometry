@@ -7,6 +7,7 @@ module
 
 public import Coarse.Algebra.MonoidAlgebra.LeftTranslation
 public import Coarse.LinearAlgebra.Finsupp.Entry
+public import Coarse.RepresentationTheory.OfMulActionFinsupp
 public import Coarse.Topology.CoarseSpace.Algebra.CoarselyBoundedMod
 public import Coarse.Topology.CoarseSpace.Algebra.UniformlyControlledSMul
 public import Coarse.Topology.CoarseSpace.Metric.Basic
@@ -44,9 +45,9 @@ products with invariant endomorphisms.
 * `CoarseSpace.mul_mem_orbitLocal_left`, `CoarseSpace.mul_mem_orbitLocal_right`: the product of
   an element of the invariant translation algebra and an element supported near one orbit is
   supported near one orbit.
-* `CoarseSpace.exists_eq_sum_lmapDomain_of_commute`: for a free, uniformly controlled action on
-  a connected coarse space, an endomorphism that commutes with the invariant translation algebra
-  is a finite linear combination of the maps induced by the elements of the group.
+* `CoarseSpace.centralizer_invariantTranslationAlgebra`: for a free, uniformly controlled action
+  on a connected coarse space, the centralizer of the invariant translation algebra is the image
+  of the group algebra under the permutation representation.
 * `MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra`: the left translations of a
   group algebra lie in the invariant translation algebra of right multiplication by a subgroup.
 
@@ -188,12 +189,13 @@ theorem mul_mem_orbitLocal_right {T J : Module.End k (X →₀ k)}
     exact ⟨y, ⟨x, hxy⟩, hyz⟩
 
 /-- Let a group `H` act freely on a connected coarse space `X` by a uniformly controlled action.
-An endomorphism of `X →₀ k` that commutes with every element of the invariant translation
-algebra is a finite linear combination of the maps induced by the elements of `H`. -/
-theorem exists_eq_sum_lmapDomain_of_commute [UniformlyControlledSMul H X] [IsCancelSMul H X]
-    {C : Module.End k (X →₀ k)}
-    (hC : ∀ T ∈ invariantTranslationAlgebra k X H, Commute C T) :
-    ∃ c : H →₀ k, C = c.sum fun h a ↦ a • Finsupp.lmapDomain k k (h • · : X → X) := by
+The centralizer of the invariant translation algebra is the image of the group algebra of `H`
+under the permutation representation: an endomorphism of `X →₀ k` commutes with every element of
+the invariant translation algebra if and only if it is a finite linear combination of the maps
+induced by the elements of `H`. -/
+theorem centralizer_invariantTranslationAlgebra [UniformlyControlledSMul H X] [IsCancelSMul H X] :
+    Subalgebra.centralizer k (invariantTranslationAlgebra k X H : Set (Module.End k (X →₀ k))) =
+      (Representation.ofMulActionFinsupp k H X).asAlgebraHom.range := by
   sorry
 
 end OrbitLocal
