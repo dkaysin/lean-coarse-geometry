@@ -1,5 +1,6 @@
 module -- shake: keep-all -- deprecated_module: ignore
 
+public import Coarse.Algebra.MonoidAlgebra.LeftTranslation
 public import Coarse.Analysis.Normed.Module.CoarselyGeodesic
 public import Coarse.Basic.Rel
 public import Coarse.Combinatorics.Quiver.ConjDiagram
