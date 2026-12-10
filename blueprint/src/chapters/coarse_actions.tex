@@ -68,3 +68,12 @@ The coarse structure of a pseudometric space is connected: the distance is const
 singleton of $X \times X$.
 
 \inputleannode{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
+
+\section*{Sets bounded modulo the group}
+
+\inputleannode{CoarseSpace.IsCoarselyBoundedMod}
+
+A subset of a set bounded modulo $H$ is bounded modulo $H$. In a connected coarse space so is the
+union of two such sets. If a controlled set $E$ is preserved by $H$ and $s$ is bounded modulo
+$H$, then $E[s]$ is bounded modulo $H$: for $s \subseteq H \cdot B$ it lies in $H \cdot E[B]$,
+and $E[B]$ is bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}).
