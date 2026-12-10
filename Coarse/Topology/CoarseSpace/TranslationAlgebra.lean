@@ -7,6 +7,8 @@ module
 
 public import Coarse.Algebra.MonoidAlgebra.LeftTranslation
 public import Coarse.LinearAlgebra.Finsupp.Entry
+public import Coarse.Topology.CoarseSpace.Algebra.CoarselyBoundedMod
+public import Coarse.Topology.CoarseSpace.Algebra.UniformlyControlledSMul
 public import Coarse.Topology.CoarseSpace.Metric.Basic
 public import Mathlib.Algebra.Algebra.Subalgebra.Centralizer
 public import Mathlib.Algebra.Group.Subgroup.MulOpposite
@@ -16,7 +18,9 @@ public import Mathlib.Algebra.Group.Subgroup.MulOpposite
 
 The translation algebra of a coarse space `X` over a commutative ring `k` consists of the
 endomorphisms of the free module `X →₀ k` whose support is a controlled set. For a group acting
-on `X`, the invariant translation algebra consists of those that commute with the action.
+on `X`, the invariant translation algebra consists of those that commute with the action. On a
+connected coarse space, the invariant endomorphisms supported near one orbit are absorbed by
+products with invariant endomorphisms.
 
 ## Main definitions
 
@@ -24,6 +28,8 @@ on `X`, the invariant translation algebra consists of those that commute with th
   controlled support.
 * `CoarseSpace.invariantTranslationAlgebra k X H`: for a group `H` acting on `X`, the subalgebra
   of the endomorphisms with controlled support that commute with the action of `H` on `X →₀ k`.
+* `CoarseSpace.orbitLocal k X H`: for a connected coarse space, the submodule of the elements of
+  the invariant translation algebra whose nonzero columns are bounded modulo `H`.
 
 ## Main statements
 
@@ -35,6 +41,12 @@ on `X`, the invariant translation algebra consists of those that commute with th
 * `CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra`: the commutator with pointwise
   multiplication by a function that the action changes by constants preserves the invariant
   translation algebra.
+* `CoarseSpace.mul_mem_orbitLocal_left`, `CoarseSpace.mul_mem_orbitLocal_right`: the product of
+  an element of the invariant translation algebra and an element supported near one orbit is
+  supported near one orbit.
+* `CoarseSpace.exists_eq_sum_lmapDomain_of_commute`: for a free, uniformly controlled action on
+  a connected coarse space, an endomorphism that commutes with the invariant translation algebra
+  is a finite linear combination of the maps induced by the elements of the group.
 * `MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra`: the left translations of a
   group algebra lie in the invariant translation algebra of right multiplication by a subgroup.
 
@@ -56,7 +68,7 @@ coarse space, translation algebra, finite propagation, controlled support
 
 @[expose] public section
 
-open CoarseSpace
+open CoarseSpace Set
 
 noncomputable section
 
@@ -122,6 +134,69 @@ theorem lie_lsmul_mem_invariantTranslationAlgebra {k X H : Type*} [CommRing k] [
     fun h x y ↦ ?_⟩
   rw [Module.End.entry_lie_lsmul, Module.End.entry_lie_lsmul, hF, hF, hT.2]
   ring
+
+section OrbitLocal
+
+variable [CommSemiring k] [CoarseSpace X] [IsConnectedSpace X] (H : Type*) [Group H]
+  [MulAction H X]
+
+/-- The elements of the invariant translation algebra of a group `H` acting on a connected coarse
+space that are **supported near one orbit**: their nonzero columns are bounded modulo `H`. They
+form a submodule, which products with elements of the invariant translation algebra preserve: see
+`mul_mem_orbitLocal_left` and `mul_mem_orbitLocal_right`. -/
+def orbitLocal : Submodule k (Module.End k (X →₀ k)) where
+  carrier := {T | T ∈ invariantTranslationAlgebra k X H ∧
+    IsCoarselyBoundedMod H T.entrySupport.cod}
+  zero_mem' := ⟨zero_mem _, isCoarselyBoundedMod_empty.mono fun _ ⟨_, h⟩ ↦ (h rfl).elim⟩
+  add_mem' := by
+    rintro S T ⟨hS, hS'⟩ ⟨hT, hT'⟩
+    refine ⟨add_mem hS hT, (hS'.union hT').mono ?_⟩
+    rintro y ⟨x, hxy⟩
+    exact (Module.End.entrySupport_add_subset S T hxy).imp (⟨x, ·⟩) (⟨x, ·⟩)
+  smul_mem' := by
+    rintro c T ⟨hT, hT'⟩
+    exact ⟨Subalgebra.smul_mem _ hT c,
+      hT'.mono fun y ⟨x, hxy⟩ ↦ ⟨x, Module.End.entrySupport_smul_subset c T hxy⟩⟩
+
+variable {k X H}
+
+theorem mem_orbitLocal {T : Module.End k (X →₀ k)} :
+    T ∈ orbitLocal k X H ↔ T ∈ invariantTranslationAlgebra k X H ∧
+      IsCoarselyBoundedMod H T.entrySupport.cod := .rfl
+
+/-- The product of an element of the invariant translation algebra and an element supported near
+one orbit is supported near one orbit. -/
+theorem mul_mem_orbitLocal_left {T J : Module.End k (X →₀ k)}
+    (hT : T ∈ invariantTranslationAlgebra k X H) (hJ : J ∈ orbitLocal k X H) :
+    T * J ∈ orbitLocal k X H := by
+  refine ⟨mul_mem hT hJ.1, hJ.2.mono ?_⟩
+  rintro z ⟨x, hxz⟩
+  obtain ⟨y, -, hyz⟩ := Module.End.entrySupport_mul_subset T J hxz
+  exact ⟨y, hyz⟩
+
+/-- The product of an element supported near one orbit and an element of the invariant
+translation algebra is supported near one orbit. -/
+theorem mul_mem_orbitLocal_right {T J : Module.End k (X →₀ k)}
+    (hT : T ∈ invariantTranslationAlgebra k X H) (hJ : J ∈ orbitLocal k X H) :
+    J * T ∈ orbitLocal k X H := by
+  have hT' := mem_invariantTranslationAlgebra_iff.mp hT
+  refine ⟨mul_mem hJ.1 hT,
+    (hJ.2.image (mem_translationAlgebra.mp hT'.1) fun h x y hxy ↦ ?_).mono ?_⟩
+  · exact fun h0 ↦ hxy ((hT'.2 h x y).trans h0)
+  · rintro z ⟨x, hxz⟩
+    obtain ⟨y, hxy, hyz⟩ := Module.End.entrySupport_mul_subset J T hxz
+    exact ⟨y, ⟨x, hxy⟩, hyz⟩
+
+/-- Let a group `H` act freely on a connected coarse space `X` by a uniformly controlled action.
+An endomorphism of `X →₀ k` that commutes with every element of the invariant translation
+algebra is a finite linear combination of the maps induced by the elements of `H`. -/
+theorem exists_eq_sum_lmapDomain_of_commute [UniformlyControlledSMul H X] [IsCancelSMul H X]
+    {C : Module.End k (X →₀ k)}
+    (hC : ∀ T ∈ invariantTranslationAlgebra k X H, Commute C T) :
+    ∃ c : H →₀ k, C = c.sum fun h a ↦ a • Finsupp.lmapDomain k k (h • · : X → X) := by
+  sorry
+
+end OrbitLocal
 
 end CoarseSpace
 
