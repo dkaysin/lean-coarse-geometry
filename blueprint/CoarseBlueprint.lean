@@ -23,6 +23,7 @@ import Coarse.Geometry.Group.WordMetricBounds
 import Coarse.GroupTheory.GroupAction.Flux
 import Coarse.GroupTheory.Houghton
 import Coarse.GroupTheory.PermWreathProduct
+import Coarse.RepresentationTheory.GroupAlgebraDerivation
 import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
 import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.Algebra.CoarselyBoundedMod
@@ -1271,8 +1272,190 @@ attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient"
 
 /-! ## Derivations of group algebras
 
-Blueprint nodes of the chapter `group_algebra_derivations.tex`. None is formalized yet.
+Blueprint nodes of the chapter `group_algebra_derivations.tex`, for
+`Coarse/RingTheory/Derivation/Associative.lean` and
+`Coarse/RepresentationTheory/GroupAlgebraDerivation.lean`.
 -/
+
+attribute [blueprint "AlgDerivation"
+  (title := /-- Derivations, inner and outer derivations -/)
+  (statement := /-- Let $R$ be a commutative ring and $A$ an $R$-algebra, not necessarily
+    commutative. A \emph{derivation} of $A$ is an $R$-linear map $D \colon A \to A$ with
+    \[ D(ab) = D(a)\,b + a\,D(b) \qquad\text{for all } a, b \in A. \]
+    With pointwise sums and scalar multiples the derivations form an $R$-module. The \emph{inner
+    derivation} of $c \in A$ is the map $a \mapsto ca - ac$, which is a derivation, and $c \mapsto
+    (a \mapsto ca - ac)$ is linear. The inner derivations form a submodule of the derivations, and
+    the \emph{outer derivations} of $A$ are the quotient of the derivations by the inner
+    derivations. -/)]
+  AlgDerivation AlgDerivation.ad AlgDerivation.innerDerivations
+  AlgDerivation.OuterDerivations
+
+attribute [blueprint "MonoidAlgebra.derivationsEquivLocallyFiniteCharacters"
+  (latexEnv := "theorem")
+  (title := /-- Derivations are locally finite characters, cf.\ Arutyunov--Mishchenko Thm.~3 -/)
+  (statement := /-- For a derivation $D$ of $k[G]$ and $g, x \in G$ let $\chi_D(g, x)$ be the
+    coefficient of $x$ in $g^{-1} D(g)$. Then $\chi_D$ is a locally finite character of the
+    conjugation action, and $D \mapsto \chi_D$ is a linear equivalence from the derivations of
+    $k[G]$ onto the locally finite characters. The inner derivation of $c = \sum_x f(x)\,x$ has the
+    character $\delta f$, so the equivalence takes the inner derivations onto the finite
+    coboundaries. -/)
+  (proof := /-- The function $\chi_D(g, \cdot)$ has finite support, as $g^{-1} D(g)$ lies in $k[G]$.
+    For $g_1, g_2 \in G$,
+    \[ (g_2 g_1)^{-1} D(g_2 g_1) = g_1^{-1}\bigl(g_2^{-1} D(g_2)\bigr) g_1 + g_1^{-1} D(g_1). \]
+    The coefficient of $x$ in the first term is the coefficient of $g_1 x g_1^{-1}$ in $g_2^{-1}
+    D(g_2)$, which is $\chi_D(g_2, g_1 \cdot x)$, and in the second it is $\chi_D(g_1, x)$. So
+    $\chi_D$ is a character. The map $D \mapsto \chi_D$ is linear, and it is injective because the
+    elements of $G$ span $k[G]$ and $D(g) = g \sum_x \chi_D(g, x)\,x$.
+
+    Conversely, let $\chi$ be a locally finite character and let $D$ be the linear map with $D(g) =
+    g \sum_x \chi(g, x)\,x$ for $g \in G$. The identity of a character gives
+    \[ D(g_2 g_1) = g_2 g_1 \sum_x \chi(g_1, x)\,x + g_2 g_1 \sum_x \chi(g_2, g_1 x g_1^{-1})\,x
+       = g_2\,D(g_1) + D(g_2)\,g_1, \]
+    where the second sum is rewritten with $y = g_1 x g_1^{-1}$. Both sides of the identity of a
+    derivation are bilinear in $(a, b)$, so $D$ is a derivation, and $\chi_D = \chi$.
+
+    For $c = \sum_x f(x)\,x$ and $D(a) = ca - ac$, the element $g^{-1} D(g) = g^{-1} c g - c$ has
+    the coefficient $f(g x g^{-1}) - f(x) = (\delta f)(g, x)$ at $x$. -/)]
+  MonoidAlgebra.derivationsEquivLocallyFiniteCharacters
+  MonoidAlgebra.derivationCharacter MonoidAlgebra.derivationCharacter_injective
+  MonoidAlgebra.range_derivationCharacter MonoidAlgebra.map_innerDerivations
+
+attribute [blueprint "MonoidAlgebra.quasiInnerDerivations"
+  (title := /-- Quasi-inner derivations, Naianzin--Arutyunov Def.~2.6 -/)
+  (statement := /-- A derivation $D$ of $k[G]$ is \emph{quasi-inner} if its character $\chi_D$ has a
+    potential, that is, if $\chi_D$ is a locally finite coboundary. The quasi-inner derivations form
+    a submodule of the derivations that contains the inner derivations. -/)
+  (proof := /-- The character of the inner derivation of $c = \sum_x f(x)\,x$ is the coboundary
+    $\delta f$ (Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters}). -/)]
+  MonoidAlgebra.quasiInnerDerivations
+  MonoidAlgebra.innerDerivations_le_quasiInnerDerivations
+
+attribute [blueprint "MonoidAlgebra.outerDerivationsEquivH1"
+  (latexEnv := "theorem")
+  (title := /-- Outer derivations are first cohomology, Naianzin--Arutyunov Rem.~2.15 -/)
+  (statement := /-- The map $D \mapsto \bigl(g \mapsto D(g)\,g^{-1}\bigr)$ is a linear equivalence
+    from the derivations of $k[G]$ onto the $1$-cocycles of $G$ in the permutation module $k[G]$ of
+    the conjugation action, and it takes the inner derivations onto the $1$-coboundaries. So it
+    induces a linear equivalence from the outer derivations of $k[G]$ onto $H^1(G, k[G])$, the first
+    cohomology of the conjugation representation. -/)
+  (proof := /-- It is the composite of the equivalences of
+    Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters} and of
+    Theorem~\ref{MulAction.locallyFiniteCharactersEquivCocycles} for the conjugation action: the
+    cocycle of $\chi_D$ is
+    \[ c_{\chi_D}(g) = \sum_x \chi_D(g, x)\,g x g^{-1} = g\bigl(g^{-1} D(g)\bigr) g^{-1}
+       = D(g)\,g^{-1}. \]
+    The first takes the inner derivations onto the finite coboundaries and the second takes these
+    onto the $1$-coboundaries. -/)]
+  MonoidAlgebra.outerDerivationsEquivH1
+
+attribute [blueprint "MonoidAlgebra.classDerivations"
+  (title := /-- Derivations of a conjugacy class, Naianzin--Arutyunov \S2 -/)
+  (statement := /-- Let $u \in G$ and let $[u]$ be its conjugacy class. The derivations of the class
+    are the derivations $D$ of $k[G]$ whose character vanishes outside $[u]$: $\chi_D(g, x) = 0$ for
+    all $g \in G$ and $x \notin [u]$. Equivalently, $g^{-1} D(g)$ lies in the span of $[u]$ for
+    every $g$. The inner derivations of the class are the inner derivations of the elements of the
+    span of $[u]$. The quasi-inner derivations of the class are the derivations of the class that
+    are quasi-inner. These are three submodules of the derivations, with
+    \[ \operatorname{Inn}_{[u]} \subseteq \operatorname{QInn}_{[u]} \subseteq
+       \operatorname{Der}_{[u]}. \] -/)
+  (proof := /-- The inner derivation of $c = \sum_{x \in [u]} f(x)\,x$ has the character $\delta f$
+    (Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters}), which vanishes outside
+    $[u]$ and has a potential. -/)]
+  MonoidAlgebra.classDerivations MonoidAlgebra.classInnerDerivations
+  MonoidAlgebra.classQuasiInnerDerivations
+  MonoidAlgebra.classInnerDerivations_le_classQuasiInnerDerivations
+
+attribute [blueprint "MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters"
+  (latexEnv := "theorem")
+  (title := /-- The derivations of a class as characters of the class -/)
+  (statement := /-- Let $u \in G$, and let $G$ act on $[u]$ by conjugation. The map that takes a
+    derivation $D$ of the class to the restriction of $\chi_D$ to $G \times [u]$ is a linear
+    equivalence from the derivations of the class onto the locally finite characters of the action
+    on $[u]$. It takes the inner derivations of the class onto the finite coboundaries, and the
+    quasi-inner derivations of the class onto the locally finite coboundaries. In particular
+    $\operatorname{Der}_{[u]} / \operatorname{Inn}_{[u]}$ is linearly equivalent to $H^1(G,
+    k[[u]])$, the first cohomology of the permutation module of the class. -/)
+  (proof := /-- The class $[u]$ is invariant under conjugation. So if $\chi$ is a character of the
+    conjugation action on $G$, then its restriction to $G \times [u]$ is a character of the action
+    on $[u]$: in the identity $\chi(g_2 g_1, x) = \chi(g_1, x) + \chi(g_2, g_1 \cdot x)$ with $x \in
+    [u]$ all points lie in $[u]$. Conversely, the extension by zero of a character of the action on
+    $[u]$ is a character on $G$: for $x \notin [u]$ the point $g_1 \cdot x$ is not in $[u]$ either,
+    and all three terms vanish. Both maps keep local finiteness, and they are inverse to each other
+    on the characters that vanish outside $G \times [u]$. Composing with
+    Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters} gives the linear
+    equivalence.
+
+    For $c = \sum_{x \in [u]} f(x)\,x$ with $f$ finitely supported on $[u]$, the inner derivation of
+    $c$ has the character $\delta \tilde f$, where $\tilde f$ is the extension of $f$ by zero, and
+    its restriction is $\delta f$. Every finite coboundary of the action on $[u]$ arises so. If
+    $\chi_D = \delta F$ for a function $F$ on $G$, then the restriction of $\chi_D$ is the
+    coboundary of the restriction of $F$. Conversely, if the restriction is $\delta f$ for a
+    function $f$ on $[u]$, then $\chi_D = \delta \tilde f$: at $x \notin [u]$ both sides vanish.
+
+    The last statement follows from Theorem~\ref{MulAction.locallyFiniteCharactersEquivCocycles} for
+    the action on $[u]$. -/)]
+  MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters
+  MonoidAlgebra.classCharacter MonoidAlgebra.classCharacter_injective
+  MonoidAlgebra.range_classCharacter MonoidAlgebra.map_classInnerDerivations
+  MonoidAlgebra.map_classQuasiInnerDerivations MonoidAlgebra.classDerivationsQuotientEquivH1
+
+attribute [blueprint "MonoidAlgebra.classDerivationsQuotientEquivAdmissible"
+  (latexEnv := "theorem")
+  (title := /-- Outer derivations of a class and admissible homomorphisms, Naianzin--Arutyunov
+    Prop.~2.10 -/)
+  (statement := /-- Let $u \in G$. The map that takes a derivation $D$ of the class of $u$ to the
+    homomorphism $z \mapsto \chi_D(z, u)$ on $C_G(u)$ induces a linear equivalence from
+    $\operatorname{Der}_{[u]} / \operatorname{QInn}_{[u]}$ onto the admissible homomorphisms at $u$
+    of the action of $G$ on $[u]$. So the sequence
+    \[ 0 \to \operatorname{QInn}_{[u]} / \operatorname{Inn}_{[u]}
+       \to \operatorname{Der}_{[u]} / \operatorname{Inn}_{[u]}
+       \to \{\text{admissible homomorphisms at } u\} \to 0 \]
+    is exact. -/)
+  (proof := /-- By Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}, the
+    quotient $\operatorname{Der}_{[u]} / \operatorname{QInn}_{[u]}$ is the space of locally finite
+    characters of the action on $[u]$ modulo the locally finite coboundaries, and the map of the
+    statement is the restriction to the loops at $u$, whose stabiliser is $C_G(u)$. The action on
+    $[u]$ is transitive, so Theorem~\ref{MulAction.quotientEquivAdmissible} gives the equivalence.
+    The sequence is exact because $\operatorname{Inn}_{[u]} \subseteq \operatorname{QInn}_{[u]}
+    \subseteq \operatorname{Der}_{[u]}$. -/)]
+  MonoidAlgebra.classDerivationsQuotientEquivAdmissible
+
+attribute [blueprint "MonoidAlgebra.finrank_classQuasiInnerDerivations_quotient"
+  (latexEnv := "theorem")
+  (title := /-- Quasi-inner derivations of a class and ends, Naianzin--Arutyunov Thm.~2.7 -/)
+  (statement := /-- Let $\iota$ be a finite family that generates $G$, and let $u \in G$ have an
+    infinite conjugacy class whose conjugacy diagram for $\iota$ has $n$ ends, $n$ a natural number.
+    Then $\operatorname{QInn}_{[u]} / \operatorname{Inn}_{[u]}$ has dimension $n - 1$. -/)
+  (proof := /-- By Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}, the
+    quotient is linearly equivalent to the locally finite coboundaries of the action on $[u]$ modulo
+    the finite coboundaries. The action is transitive, $[u]$ is infinite, $\iota$ generates the
+    group that acts, and the Schreier graph of $\iota$ for the action on $[u]$ is the conjugacy
+    diagram of $u$. So Theorem~\ref{MulAction.finrank_locallyFiniteCoboundaries_quotient} gives the
+    dimension $n - 1$. -/)]
+  MonoidAlgebra.finrank_classQuasiInnerDerivations_quotient
+
+attribute [blueprint "MonoidAlgebra.outerDerivationsEquivDirectSum"
+  (latexEnv := "theorem")
+  (title := /-- Splitting over conjugacy classes, cf.\ Naianzin--Arutyunov before Cor.~2.16 -/)
+  (statement := /-- Let $G$ be finitely generated. The outer derivations of $k[G]$ are linearly
+    equivalent to the direct sum, over the conjugacy classes, of the spaces
+    $\operatorname{Der}_{[u]} / \operatorname{Inn}_{[u]}$, through the maps induced by the
+    inclusions of the derivations of the classes. -/)
+  (proof := /-- Let $S$ be a finite generating set. For a locally finite character $\chi$, the
+    support of $\chi(g_2 g_1, \cdot)$ lies in the union of the support of $\chi(g_1, \cdot)$ and the
+    preimage under $g_1$ of the support of $\chi(g_2, \cdot)$, and the support of $\chi(g^{-1},
+    \cdot)$ is the image under $g$ of the support of $\chi(g, \cdot)$. Classes are invariant, so the
+    classes that meet the support of some $\chi(g, \cdot)$ are among the finitely many classes that
+    meet the supports of the $\chi(s, \cdot)$, $s \in S$. Hence the character of a derivation
+    vanishes outside finitely many classes. Its restrictions to these classes are characters, and
+    their extensions by zero are the characters of derivations of the classes, by the proof of
+    Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}. So every derivation is
+    a finite sum of derivations of classes, in one way, and the derivations are the direct sum of
+    the derivations of the classes. An element $c$ of $k[G]$ is the finite sum of its parts in the
+    spans of the classes, so the inner derivations are the direct sum of the inner derivations of
+    the classes. Taking quotients gives the equivalence. -/)]
+  MonoidAlgebra.outerDerivationsEquivDirectSum
+  MonoidAlgebra.directSumToOuterDerivations MonoidAlgebra.directSumToOuterDerivations_bijective
 
 /-! ## Houghton groups and permutational wreath products
 

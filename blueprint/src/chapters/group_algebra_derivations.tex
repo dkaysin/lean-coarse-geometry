@@ -8,7 +8,10 @@ $G$ over a field $k$ the chapter identifies the derivations with the locally fin
 of the conjugation action (Chapter~\ref{chap:group-action-characters}; Arutyunov--Mishchenko,
 Theorem 3). The results of that chapter then describe the outer derivations: they are a first
 cohomology group (Naianzin--Arutyunov, Remark 2.15), and for finitely generated $G$ they split
-over the conjugacy classes.
+over the conjugacy classes. The part of one class is an extension of the admissible
+homomorphisms of the centraliser by a space whose dimension is read off the ends of the
+conjugacy diagram (Theorems~\ref{MonoidAlgebra.classDerivationsQuotientEquivAdmissible}
+and~\ref{MonoidAlgebra.finrank_classQuasiInnerDerivations_quotient}).
 
 \paragraph{Differences from the references.} The references describe derivations by additive
 functions on the morphisms of the conjugation groupoid. This chapter uses the characters of the
@@ -17,22 +20,12 @@ written on $G \times G$, and reaches Mathlib's group cohomology through crossed 
 The references conjugate on the right; this chapter uses the left action $g \cdot x = gxg^{-1}$,
 as Mathlib does. Arutyunov--Mishchenko state their Theorem 3 for a finitely presented group and
 complex coefficients; the proof below uses neither. Mathlib's derivations
-(\texttt{Derivation}) are defined for commutative algebras only; here the derivations of an
-algebra are a submodule of its linear endomorphisms.
+(\texttt{Derivation}) are defined for commutative algebras only; the derivations of an algebra
+with values in itself are defined here in the same way, as linear maps with the Leibniz rule.
 
 \section*{Derivations of an associative algebra}
 
-\begin{definition}[Derivations, inner and outer derivations]
-  \label{Algebra.derivations}
-  Let $R$ be a commutative ring and $A$ an $R$-algebra, not necessarily commutative. A
-  \emph{derivation} of $A$ is an $R$-linear map $D \colon A \to A$ with
-  \[ D(ab) = D(a)\,b + a\,D(b) \qquad\text{for all } a, b \in A. \]
-  The derivations form a submodule of the $R$-linear endomorphisms of $A$. The \emph{inner
-  derivation} of $c \in A$ is the map $a \mapsto ca - ac$. The inner derivations form a submodule
-  of the derivations, and the \emph{outer derivations} of $A$ are the quotient of the derivations
-  by the inner derivations.
-  \plannedlean{Algebra.innerDerivations, Algebra.OuterDerivations}
-\end{definition}
+\inputleannode{AlgDerivation}
 
 The map $a \mapsto ca - ac$ is a derivation: $c(ab) - (ab)c = (ca - ac)\,b + a\,(cb - bc)$.
 
@@ -42,91 +35,45 @@ Throughout, $G$ is a group acting on itself by conjugation, $g \cdot x = g x g^{
 field. The stabiliser of $u$ is its centraliser $C_G(u)$, and the orbits are the conjugacy
 classes.
 
-\begin{theorem}[Derivations are locally finite characters, cf.\ Arutyunov--Mishchenko Thm.~3]
-  \label{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters}
-  \uses{Algebra.derivations, MulAction.characters, MulAction.coboundary}
-  For a derivation $D$ of $k[G]$ and $g, x \in G$ let $\chi_D(g, x)$ be the coefficient of $x$ in
-  $g^{-1} D(g)$. Then $\chi_D$ is a locally finite character of the conjugation action, and
-  $D \mapsto \chi_D$ is a linear equivalence from the derivations of $k[G]$ onto the locally
-  finite characters. The inner derivation of $c = \sum_x f(x)\,x$ has the character $\delta f$,
-  so the equivalence takes the inner derivations onto the finite coboundaries.
-  \plannedlean{MonoidAlgebra.map_innerDerivations}
-\end{theorem}
-\begin{proof}
-  The function $\chi_D(g, \cdot)$ has finite support, as $g^{-1} D(g)$ lies in $k[G]$. For
-  $g_1, g_2 \in G$,
-  \[ (g_2 g_1)^{-1} D(g_2 g_1) = g_1^{-1}\bigl(g_2^{-1} D(g_2)\bigr) g_1 + g_1^{-1} D(g_1). \]
-  The coefficient of $x$ in the first term is the coefficient of $g_1 x g_1^{-1}$ in
-  $g_2^{-1} D(g_2)$, which is $\chi_D(g_2, g_1 \cdot x)$, and in the second it is
-  $\chi_D(g_1, x)$. So $\chi_D$ is a character. The map $D \mapsto \chi_D$ is linear, and it is
-  injective because the elements of $G$ span $k[G]$ and $D(g) = g \sum_x \chi_D(g, x)\,x$.
+\inputleannode{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters}
 
-  Conversely, let $\chi$ be a locally finite character and let $D$ be the linear map with
-  $D(g) = g \sum_x \chi(g, x)\,x$ for $g \in G$. The identity of a character gives
-  \[ D(g_2 g_1) = g_2 g_1 \sum_x \chi(g_1, x)\,x + g_2 g_1 \sum_x \chi(g_2, g_1 x g_1^{-1})\,x
-     = g_2\,D(g_1) + D(g_2)\,g_1, \]
-  where the second sum is rewritten with $y = g_1 x g_1^{-1}$. Both sides of the identity of a
-  derivation are bilinear in $(a, b)$, so $D$ is a derivation, and $\chi_D = \chi$.
+\inputleannode{MonoidAlgebra.quasiInnerDerivations}
 
-  For $c = \sum_x f(x)\,x$ and $D(a) = ca - ac$, the element $g^{-1} D(g) = g^{-1} c g - c$ has
-  the coefficient $f(g x g^{-1}) - f(x) = (\delta f)(g, x)$ at $x$.
-\end{proof}
-
-\begin{definition}[Quasi-inner derivations, Naianzin--Arutyunov Def.~2.6]
-  \label{MonoidAlgebra.quasiInnerDerivations}
-  \uses{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters, MulAction.coboundary}
-  A derivation $D$ of $k[G]$ is \emph{quasi-inner} if its character $\chi_D$ has a potential,
-  that is, if $\chi_D$ is a locally finite coboundary. The quasi-inner derivations form a
-  submodule of the derivations that contains the inner derivations.
-\end{definition}
-
-\begin{theorem}[Outer derivations are first cohomology, Naianzin--Arutyunov Rem.~2.15]
-  \label{MonoidAlgebra.outerDerivationsEquivH1}
-  \uses{Algebra.derivations, MonoidAlgebra.derivationsEquivLocallyFiniteCharacters,
-    MulAction.locallyFiniteCharactersEquivCocycles}
-  The map $D \mapsto \bigl(g \mapsto D(g)\,g^{-1}\bigr)$ is a linear equivalence from the
-  derivations of $k[G]$ onto the $1$-cocycles of $G$ in the permutation module $k[G]$ of the
-  conjugation action, and it takes the inner derivations onto the $1$-coboundaries. So it induces
-  a linear equivalence from the outer derivations of $k[G]$ onto $H^1(G, k[G])$, the first
-  cohomology of the conjugation representation.
-\end{theorem}
-\begin{proof}
-  It is the composite of the equivalences of
-  Theorem~\ref{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters} and of
-  Theorem~\ref{MulAction.locallyFiniteCharactersEquivCocycles} for the conjugation action: the
-  cocycle of $\chi_D$ is
-  \[ c_{\chi_D}(g) = \sum_x \chi_D(g, x)\,g x g^{-1} = g\bigl(g^{-1} D(g)\bigr) g^{-1}
-     = D(g)\,g^{-1}. \]
-  The first takes the inner derivations onto the finite coboundaries and the second takes these
-  onto the $1$-coboundaries.
-\end{proof}
+\inputleannode{MonoidAlgebra.outerDerivationsEquivH1}
 
 \section*{Conjugacy classes}
 
-\begin{theorem}[Splitting over conjugacy classes, cf.\ Naianzin--Arutyunov before Cor.~2.16]
-  \label{MonoidAlgebra.outerDerivationsEquivDirectSum}
-  \uses{MonoidAlgebra.outerDerivationsEquivH1}
-  Let $G$ be finitely generated, and choose an element $u$ in each conjugacy class. The outer
-  derivations of $k[G]$ are linearly equivalent to the direct sum, over the conjugacy classes, of
-  the spaces $H^1(G, k[G/C_G(u)])$, where $G$ acts on the cosets of the centraliser $C_G(u)$ by
-  left multiplication.
-\end{theorem}
-\begin{proof}
-  The class of $u$ is the orbit of $u$ under conjugation, and $g C_G(u) \mapsto g u g^{-1}$
-  identifies $G/C_G(u)$ with it as a set with an action of $G$. So the conjugation representation
-  is the direct sum, over the classes, of the permutation modules $k[G/C_G(u)]$. Each summand is
-  a submodule, so the components of a $1$-cocycle are $1$-cocycles. A $1$-cocycle $c$ is
-  determined by its values on a finite generating set, by
-  $c(g_2 g_1) = g_2 \cdot c(g_1) + c(g_2)$ and $c(g^{-1}) = -g^{-1} \cdot c(g)$, and these
-  finitely many values lie in the sum of finitely many summands; so all values of $c$ do. Hence
-  the $1$-cocycles of the direct sum are the direct sum of the $1$-cocycles of the summands. The
-  same holds for the $1$-coboundaries $g \mapsto g \cdot a - a$, since $a$ lies in the sum of
-  finitely many summands. So $H^1$ of the conjugation representation is the direct sum of the
-  spaces $H^1(G, k[G/C_G(u)])$, and the statement follows from
-  Theorem~\ref{MonoidAlgebra.outerDerivationsEquivH1}.
-\end{proof}
+A conjugacy class $[u]$ is an orbit of the conjugation action, so the identity of a character
+involves the points of one class only. A derivation therefore splits into parts, one for each
+class, and each part is described by the characters of the transitive action of $G$ on its class
+(Chapter~\ref{chap:group-action-characters}). The stabiliser of $u$ is its centraliser $C_G(u)$,
+and the Schreier graph of this action for a family $\iota$ is the conjugacy diagram of $u$
+(Definition~\ref{Quiver.ConjDiagram}).
 
-With Theorems~\ref{MulAction.quotientEquivAdmissible}
-and~\ref{MulAction.finrank_locallyFiniteCoboundaries_quotient}, the summand of an infinite class
-whose conjugacy diagram has $n$ ends is an extension of the admissible homomorphisms of
-$C_G(u)$ by a space of dimension $n - 1$.
+\inputleannode{MonoidAlgebra.classDerivations}
+
+Naianzin and Arutyunov call a derivation quasi-inner when its character
+vanishes on all loops; by Lemma~\ref{MulAction.mem_range_coboundary_iff} this is the same as
+having a potential.
+
+\inputleannode{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}
+
+\inputleannode{MonoidAlgebra.classDerivationsQuotientEquivAdmissible}
+
+Naianzin and Arutyunov define the admissible homomorphisms at $u$ through the locally finite
+characters on the whole group that vanish outside the class of $u$. By the extension by zero in
+the proof of Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}, these
+give the same homomorphisms as the locally finite characters of the action on $[u]$.
+
+\inputleannode{MonoidAlgebra.finrank_classQuasiInnerDerivations_quotient}
+
+Naianzin and Arutyunov state the theorem for complex coefficients. The dimension does not depend
+on the generating family, since the number of ends does not.
+
+\inputleannode{MonoidAlgebra.outerDerivationsEquivDirectSum}
+
+By Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters} the summand of the
+class of $u$ is $H^1(G, k[[u]])$, and $g\, C_G(u) \mapsto g u g^{-1}$ identifies $G/C_G(u)$ with
+$[u]$ as a set with an action of $G$. So the outer derivations are also the direct sum of the
+spaces $H^1(G, k[G/C_G(u)])$, where $G$ acts on the cosets of the centraliser by left
+multiplication.
