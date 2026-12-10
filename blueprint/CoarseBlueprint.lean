@@ -1589,7 +1589,7 @@ attribute [blueprint "CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace"
   CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace
   CoarseSpace.IsControlled.isCoarselyBounded_image
 
-attribute [blueprint "CoarseSpace.IsCoarselyBoundedMod" (notReady := true)
+attribute [blueprint "CoarseSpace.IsCoarselyBoundedMod"
   (title := /-- Sets bounded modulo a group -/)
   (statement := /-- Let $H$ act on a coarse space $X$. A subset of $X$ is \emph{bounded modulo}
     $H$ if it lies in $H \cdot B = \bigcup_{h \in H} h \cdot B$ for a bounded set
@@ -1624,7 +1624,7 @@ attribute [blueprint "Module.End.entrySupport_mul_subset" (latexEnv := "lemma")
     one of the terms is. -/)]
   Module.End.entrySupport_mul_subset Module.End.entrySupport_add_subset
 
-attribute [blueprint "Module.End.ofColumns" (notReady := true)
+attribute [blueprint "Module.End.ofColumns"
   (title := /-- Endomorphism with given columns -/)
   (statement := /-- For a family $(g_y)_{y \in X}$ of elements of $k[X]$ there is a unique
     endomorphism of $k[X]$ with $e_y \mapsto g_y$ for every $y$. Its entry at $(x, y)$ is the
