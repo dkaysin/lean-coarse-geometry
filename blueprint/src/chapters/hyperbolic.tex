@@ -1,12 +1,11 @@
-\chapter{Definitions of hyperbolicity}
+\chapter{Hyperbolic spaces}
 \label{chap:hyperbolic}
 
-Milestone M7. This chapter collects the definitions of hyperbolicity the project uses and the
-relations between them that need only elementary arguments. There are three definitions, one for
-each class of spaces on which it is meaningful:
+There are three definitions of hyperbolicity, one for each class of spaces on which it is
+meaningful:
 \begin{itemize}
-  \item Gromov's \emph{four-point condition}, for every pseudometric space; the definitions of
-        hyperbolic spaces and groups below, copies of open Mathlib pull requests, use it;
+  \item Gromov's \emph{four-point condition}, for every pseudometric space
+        (Bridson--Haefliger, Definition III.H.1.20);
   \item \emph{slim geodesic triangles}, for geodesic spaces (L\"oh, Definition 7.2.1;
         Bridson--Haefliger, Definition III.H.1.1);
   \item \emph{quasi-hyperbolicity}, slim quasi-geodesic triangles (L\"oh, Definition 7.2.5) for
@@ -18,20 +17,15 @@ does not satisfy the four-point condition). Quasi-hyperbolicity is preserved by 
 embeddings of coarsely geodesic spaces, by an elementary argument
 (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
 
-On geodesic spaces, the four-point condition and slim triangles agree, by elementary arguments
-(Theorem~\ref{Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith}). The other equivalences need
-the stability of quasi-geodesics and are in Chapter~\ref{chap:hyperbolic-invariance}: on geodesic
-spaces, slim triangles and quasi-hyperbolicity agree; on word metrics, the four-point condition
-and quasi-hyperbolicity agree, so that the definition of hyperbolic groups below agrees with
-L\"oh's (Definition 7.3.1) and does not depend on the generating family.
+On geodesic spaces the three agree: the first two by elementary arguments
+(Theorem~\ref{Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith}), the last two by the
+stability of quasi-geodesics
+(Theorems~\ref{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le}
+and~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}).
 
 The literature has further definitions, not formalized here: thin triangles and the insize of
 triangles (Bridson--Haefliger, Definition III.H.1.16 and Proposition III.H.1.17), the divergence of
-geodesics (Bridson--Haefliger, III.H.1.24--1.26), linear isoperimetric inequalities, and, for
-groups, linear Dehn functions.
-
-How quasi-hyperbolic spaces are defined is design decision D29; the definition below follows
-it.
+geodesics (Bridson--Haefliger, III.H.1.24--1.26) and linear isoperimetric inequalities.
 
 \section*{The four-point condition}
 
@@ -43,12 +37,31 @@ $(\delta)$-hyperbolicity in the sense of Bridson--Haefliger, Definition III.H.1.
 
 \inputleannode{Metric.IsHyperbolicWith}
 
+The four-point condition passes to subspaces with the same constant
+(\texttt{Metric.IsHyperbolicWith.of\_isometry}). It also passes from a
+quasi-dense subspace to the whole space, with a larger constant; this is how the word metric and the
+realisation of the Cayley graph are compared in Chapter~\ref{chap:hyperbolic-groups}.
+
+\begin{lemma}[Four-point condition from a quasi-dense subspace]
+  \label{Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange}
+  \uses{Metric.IsHyperbolicWith, Metric.QuasiDenseRange}
+  Let $f \colon X \to Y$ be an isometric map of pseudometric spaces such that every point of $Y$ is
+  within $C$ of a point of $f(X)$. If $X$ satisfies the four-point condition with constant
+  $\delta$, then $Y$ satisfies it with constant $\delta + 6C$.
+\end{lemma}
+\begin{proof}
+  Given $w, x, y, z \in Y$, choose $w', x', y', z' \in X$ whose images are within $C$ of them.
+  Each distance between two of the four points changes by at most $2C$ when they are replaced by the
+  images, so each Gromov product, half a sum of three distances, changes by at most $3C$. The
+  four-point condition for $w', x', y', z'$ in $X$, transported by the isometry, gives $(x \cdot
+  z)_w \ge (fx' \cdot fz')_{fw'} - 3C \ge \min\{(fx' \cdot fy')_{fw'}, (fy' \cdot fz')_{fw'}\} -
+  \delta - 3C \ge \min\{(x \cdot y)_w, (y \cdot z)_w\} - \delta - 6C$.
+\end{proof}
+
 \section*{Slim geodesic triangles}
 
-Mathlib has no geodesics. Here a geodesic is an isometric map from an interval, as in L\"oh and
-Bridson--Haefliger (design decision D17).
-
-\inputleannode{Metric.IsGeodesic}
+Geodesics are defined in Chapter~\ref{chap:geodesic-spaces}
+(Definition~\ref{Metric.IsGeodesic}).
 
 \inputleannode{Metric.HasSlimTrianglesWith}
 
@@ -59,11 +72,11 @@ the two notions differ.
 Bridson--Haefliger prove Theorem~\ref{Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith} through
 thin triangles and the
 insize of a triangle (Definition III.H.1.16, Propositions III.H.1.17 and III.H.1.22). The two
-lemmas below go directly between slim triangles and the four-point condition instead
-(design decision D19), so neither thin triangles nor insize is needed, and the constant is
+lemmas below go directly between slim triangles and the four-point condition instead,
+so neither thin triangles nor insize is needed, and the constant is
 $3\delta$ in both directions. The first of them uses the following comparison of the Gromov
 product $(x \cdot y)_p$ with the distance from $p$ to a geodesic from $x$ to $y$
-(Dru\c{t}u--Kapovich, Lemma 11.22), which Chapter~\ref{chap:boundary-invariance} uses again.
+(Dru\c{t}u--Kapovich, Lemma 11.22), which Chapter~\ref{chap:gromov-boundary} uses again.
 
 \inputleannode{Metric.HasSlimTrianglesWith.infDist_le_gromovProduct_add}
 
@@ -75,7 +88,7 @@ product $(x \cdot y)_p$ with the distance from $p$ to a geodesic from $x$ to $y$
 
 \section*{Quasi-hyperbolic spaces}
 
-Quasi-geodesics are defined in Chapter~\ref{chap:coarsely-geodesic}
+Quasi-geodesics are defined in Chapter~\ref{chap:geodesic-spaces}
 (Definition~\ref{Metric.IsQuasiGeodesicWith}).
 
 \inputleannode{Metric.HasSlimQuasiGeodesicTrianglesWith}
@@ -99,11 +112,20 @@ $\{2^n \mid n \in \N\} \subseteq \R$.
 
 \inputleannode{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}
 
-\section*{Hyperbolic groups}
+\section*{Stability of quasi-geodesics}
 
-\inputleannode{Group.Generators.IsHyperbolicWith}
+Stability is proved with chains of points instead of rectifiable paths.
 
-L\"oh (Definition 7.3.1) calls a finitely generated group hyperbolic if its Cayley graph for some,
-hence every, finite generating set is quasi-hyperbolic.
-Chapter~\ref{chap:hyperbolic-invariance} shows that the two definitions agree, and that the one
-above does not depend on the generating family.
+Quasi-geodesics are defined in Chapter~\ref{chap:geodesic-spaces}
+(Definition~\ref{Metric.IsQuasiGeodesicWith}).
+
+\inputleannode{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le}
+
+\section*{Slim triangles and quasi-hyperbolicity}
+
+\inputleannode{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}
+
+\inputleannode{Metric.IsQuasiIsometricEmbedding.exists_hasSlimTrianglesWith}
+
+This is L\"oh's proof. Bridson--Haefliger prove the corollary directly from the stability of
+quasi-geodesics, without quasi-hyperbolicity.

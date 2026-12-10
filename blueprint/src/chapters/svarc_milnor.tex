@@ -1,27 +1,17 @@
 \chapter{The \v{S}varc--Milnor lemma}
 \label{chap:svarc-milnor}
 
-Milestone M4. A group acting isometrically, metrically properly and coboundedly on a coarsely
-geodesic space is finitely generated, and its orbit maps are quasi-isometries for the word metric
-of any finite generating family (L\"oh, Prop.~5.4.1). The chapter has the hypotheses on the
-action, the lemma, its topological form (Corollary 5.4.2), and corollaries for groups acting on
-groups and on $\R^n$.
-
-\paragraph{Key definitions and results.} Metrically proper and cobounded actions; properly
-discontinuous actions, actions of finite groups and restrictions of metrically proper actions to
-subgroups are metrically proper, cocompact actions are cobounded, subgroups of finite index act
-coboundedly, and a group acts on itself with a word metric isometrically and metrically properly; a
-group acting isometrically, metrically properly and coboundedly on a coarsely geodesic space is
+A group acting isometrically, metrically properly and coboundedly on a coarsely geodesic space is
 finitely generated, and its orbit maps are quasi-isometries for the word metric of any finite
-generating family (Proposition 5.4.1); the topological form (Corollary 5.4.2); corollaries:
-independence of the word metric from the finite generating family up to quasi-isometry (Proposition
-5.2.5), finite-index subgroups, quotients by finite normal subgroups (Corollary 5.4.7), and $\Z^n
-\sim_{QI} \R^n$ (Example 5.2.8).
+generating family (L\"oh, Prop.~5.4.1). The chapter has the hypotheses on the action, the lemma,
+its topological form (Corollary 5.4.2), and its corollaries: the word metric does not depend on
+the finite generating family up to quasi-isometry (Proposition 5.2.5), finite-index subgroups,
+quotients by finite normal subgroups (Corollary 5.4.7), and $\Z^n \sim_{QI} \R^n$
+(Example 5.2.8).
 
 \section{Hypotheses on the action}
 
-$G$ acts on a space $X$ with a bornology, for instance the bounded sets of a pseudometric space;
-the definitions use only bounded sets (design decision D14).
+$G$ acts on a space $X$ with a bornology, for instance the bounded sets of a pseudometric space.
 
 \inputleannode{IsCoboundedSMul}
 
@@ -36,7 +26,7 @@ the definitions use only bounded sets (design decision D14).
 \section{The lemma}
 
 Let a group $G$ act by isometries on a pseudometric space $X$. Assume that $X$ is
-\emph{coarsely geodesic} (Chapter~\ref{chap:coarsely-geodesic}): there are constants $r, L, C$
+\emph{coarsely geodesic} (Chapter~\ref{chap:geodesic-spaces}): there are constants $r, L, C$
 such that any two points $x, y$ are joined by a chain $x = x_0, x_1, \dots, x_n = y$ with
 $d(x_i, x_{i+1}) \le r$ and $n \le L\,d(x, y) + C$. Assume that the action is \emph{cobounded}:
 some bounded $s \subseteq X$ has translates covering $X$. Fix $x_0 \in s$, let $B$ be the closed
@@ -60,7 +50,7 @@ quasi-isometry.
 In the nodes below $X$ is nonempty. Both proofs use the set $S$, the set in the definition of a
 metrically proper action, written in Lean with Mathlib's
 \texttt{Metric.cthickening} and no new definition; it is L\"oh's generating set in Prop.~5.4.1.
-The steps are stated with the word length and no metric on $G$ (design decision D8). The
+The steps are stated with the word length and no metric on $G$. The
 hypotheses give a bounded $s$ whose translates cover $X$ but need not contain $x_0$; both proofs
 replace $s$ by $s \cup \{x_0\}$, which is still bounded. Both proofs choose, for each $y \in X$, a
 translate $\psi(y) s$ containing $y$; the map $\psi \colon X \to G$ is a quasi-inverse of the orbit
@@ -82,8 +72,6 @@ compact). These imply the hypotheses above
 \inputleannode{Group.fg_of_properlyDiscontinuousSMul}
 
 \section{Corollaries}
-
-Each corollary is a separate pull request and a test of the API.
 
 \inputleannode{Group.Generators.WithWordMetric.isQuasiIsometry_congr}
 

@@ -1,27 +1,54 @@
 \chapter{Coarse spaces}
 \label{chap:coarse-spaces}
 
-Milestone M5. The project contains a copy of S.~Ghobash's coarse-space library (see
-\texttt{ATTRIBUTION.md}): coarse spaces, coarsely close maps, coarse maps, coarse equivalences and
-the metric coarse structure of a pseudometric space, whose controlled sets are the sets of pairs at
-bounded distance. It proves a \v{S}varc--Milnor statement as a coarse equivalence, without
-constants, word metric or finite generation. The last section relates it to the metric notions of
-Chapter~\ref{chap:quasi-isometry}: coarse Lipschitz maps are controlled, maps at finite distance
-are coarsely close, quasi-isometric embeddings are coarse maps and quasi-isometries are coarse
-equivalences (design decision D38). Chapter~\ref{chap:bounded-geometry} uses the metric coarse
-structure for bounded geometry.
+A coarse structure on a set $X$ is a collection of subsets of $X \times X$, the \emph{controlled}
+sets, that contains the diagonal and is closed under subsets, inverses, compositions and finite
+unions (Roe, Definition 2.3). A set $B \subseteq X$ is \emph{bounded} if $B \times B$ is
+controlled (Roe, Proposition 2.16). The chapter follows Roe, \S2.1. It compares the coarse
+structure of a pseudometric space with the metric notions of Chapter~\ref{chap:quasi-isometry},
+and it ends with the \v{S}varc--Milnor lemma as a coarse equivalence, without constants, word
+metric or finite generation.
 
-\section*{The library}
+\paragraph{Differences from Roe.} Roe's coarse structure is a collection of controlled sets;
+Lean's \texttt{CoarseSpace} stores the filter of their complements, an equivalent encoding. Roe
+calls the coarse structures of his Definition 2.11 connected, and coarsely connected where there
+is danger of confusion. This chapter says connected. The coarsely connected spaces of
+Chapter~\ref{chap:geodesic-spaces} are another notion, that of Cornulier--de la Harpe: two points
+are joined by a chain with steps of bounded length. A pseudometric space is always connected in
+Roe's sense, and need not be coarsely connected in theirs. Roe writes $E[B]$ for the set of the
+points $x$ with $(x, b) \in E$ for some $b \in B$. Here $E[B]$ is the image of $B$ under $E$ as a
+relation, the points $y$ with $(b, y) \in E$, which is Roe's set for $E^{-1}$. His
+Proposition 2.19 holds for both, since $E^{-1}$ is controlled when $E$ is.
+
+\section*{Coarse structures and coarse maps}
 
 \inputleannode{CoarseSpace}
 \inputleannode{IsCoarselyClose}
 \inputleannode{IsCoarseMap}
 \inputleannode{CoarseEquiv}
+
+\begin{lemma}[Coarse equivalences: preimages of controlled sets, dense image]
+  \label{CoarseEquiv.isControlled_preimage}
+  \uses{CoarseEquiv, IsCoarselyClose}
+  Let $e \colon X \to Y$ be the map of a coarse equivalence. The preimage
+  $(e \times e)^{-1}(E')$ of a controlled set $E'$ of $Y$ is controlled. There is a controlled
+  set $E'_0$ of $Y$ such that every $y \in Y$ has $(e(x), y) \in E'_0$ for some $x \in X$.
+  \plannedlean{CoarseEquiv.exists_isControlled_forall_mem}
+\end{lemma}
+\begin{proof}
+  Let $g \colon Y \to X$ be the map in the other direction. The set $C$ of the pairs
+  $(x, g(e(x)))$ and $(g(e(x)), x)$ is controlled, because $g \circ e$ is coarsely close to the
+  identity. If $(e(x), e(y)) \in E'$, then $(g(e(x)), g(e(y)))$ lies in $(g \times g)(E')$, which
+  is controlled because $g$ is a controlled map. So the preimage of $E'$ lies in the composition
+  of $C$, $(g \times g)(E')$ and $C$. For the second statement take for $E'_0$ the set of the
+  pairs $(e(g(y)), y)$, which is controlled because $e \circ g$ is coarsely close to the
+  identity, and $x = g(y)$.
+\end{proof}
+
+\section*{The metric coarse structure}
+
 \inputleannode{PseudoEMetricSpace.toCoarseSpace}
 \inputleannode{Metric.isControlled_iff}
-\inputleannode{mulOrbitMetricCoarseEquiv}
-
-\section*{Quasi-isometries and the metric coarse structure}
 
 These statements go from the metric notions, which have constants, to those of the metric coarse
 structure. The converses need a hypothesis on the spaces (a controlled map of coarsely geodesic
@@ -29,5 +56,26 @@ spaces is coarse Lipschitz) and are not formalized.
 
 \inputleannode{Metric.IsQuasiIsometricEmbedding.isCoarseMap}
 \inputleannode{Metric.IsQuasiIsometry.exists_coarseEquiv}
+
+\section*{Connected coarse structures}
+
+\inputleannode{CoarseSpace.IsConnectedSpace}
+
+The coarse structure of a pseudometric space is connected: the distance is constant on a
+singleton of $X \times X$.
+
+\inputleannode{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
+
+\section*{Uniformly controlled actions}
+
+\inputleannode{UniformlyControlledSMul}
+
+An action by isometries on a pseudometric space is uniformly controlled for the metric coarse
+structure. For a uniformly controlled action, every controlled set lies in a controlled set that
+the group preserves, the union of its translates.
+
+\section*{The \v{S}varc--Milnor lemma for coarse spaces}
+
+\inputleannode{mulOrbitMetricCoarseEquiv}
 
 \inputleannode{Group.Generators.exists_coarseEquiv_smul_const}

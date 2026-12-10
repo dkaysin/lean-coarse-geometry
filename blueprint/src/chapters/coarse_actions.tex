@@ -1,79 +1,34 @@
 \chapter{Coarse spaces with a group action}
 \label{chap:coarse-actions}
 
-Milestone M15. A coarse structure (Chapter~\ref{chap:coarse-spaces}) is \emph{connected} if every
-pair of points lies in a controlled set (Roe, Definition 2.11). In a connected coarse space the
-union of two bounded sets is bounded, and in any coarse space the image $E[B]$ of a bounded set
-under a controlled set is bounded (Roe, Proposition 2.19). The metric coarse structure of a
-pseudometric space is connected.
+Let a group $H$ act on a connected coarse space $X$ by a uniformly controlled action
+(Chapter~\ref{chap:coarse-spaces}), and let $k$ be a field. The chapter is about the functions $F \colon X \to k$ that are equivariant up to a
+homomorphism, $F(h \cdot x) = F(x) + \kappa(h)$, and constant along every controlled set outside
+a set bounded modulo $H$. The homomorphisms $\kappa$ that occur are the \emph{admissible}
+homomorphisms of the action. The space of these functions, modulo the constants and the
+invariant functions that vanish outside a set bounded modulo $H$, has three properties.
+\begin{itemize}
+  \item It maps onto the admissible homomorphisms
+        (Theorem~\ref{CoarseSpace.pairQuotientEquivAdmissible}).
+  \item For a group $G$ acting on a set, with the stabiliser of a point $u$ acting on $G$ by right
+        multiplication, it is the space $H^1(G, k[G \cdot u])$ of
+        Chapter~\ref{chap:group-action-characters}
+        (Theorem~\ref{MulAction.heightFunction_mem_pairFunctions_iff}).
+  \item It is invariant under coarse equivalences that commute with the action
+        (Theorem~\ref{CoarseSpace.pairQuotientEquiv}). A coarse equivalence that is not
+        equivariant, or is equivariant for a smaller group only, induces no such isomorphism.
+\end{itemize}
 
-Let a group $H$ act on a connected coarse space $X$, and let the action be uniformly controlled:
-the union of the translates of a controlled set is controlled. Let $k$ be a field. The chapter is
-about the functions $F \colon X \to k$ such that
-\begin{enumerate}
-  \item $F(h \cdot x) = F(x) + \kappa(h)$ for all $h$ and $x$, for some function $\kappa$ on $H$;
-  \item for every controlled set $E$ there is a bounded set $B$ with $F(x) = F(y)$ whenever
-        $(x, y) \in E$ and neither $x$ nor $y$ lies in $H \cdot B$.
-\end{enumerate}
-They form a vector space, and $\kappa$ is a homomorphism $H \to k$ that depends linearly on $F$.
-Its values are the \emph{admissible} homomorphisms of the action. The constants plus the invariant
-functions that vanish outside $H \cdot B$ for some bounded $B$ form a subspace. The quotient of the
-space by this subspace maps onto the admissible homomorphisms, and the kernel is the invariant
-functions among those satisfying the second condition, modulo the subspace.
-
-For a group $G$ acting on a set, the relations that lie in the graphs $\{(x, g \cdot x)\}$ of
-finitely many elements $g$ are the controlled sets of a coarse structure. It is connected if the
-action is transitive, and an action that commutes with that of $G$ is uniformly controlled for
-it. For $G$ acting on itself by left multiplication, right multiplication by a subgroup is such an
-action.
-
-The comparison with Chapter~\ref{chap:group-action-characters}: let $G$ act on a set, let $u$ be a
-point and $H$ its stabiliser, acting on $G$ by right multiplication, where $G$ has the coarse
-structure above for left multiplication. Then the functions of this chapter that vanish at $1$ are
-the functions on $G$ that correspond to the locally finite characters of the action of $G$ on the
-orbit of $u$, and the subspace corresponds to the coboundaries of finitely supported functions.
-So the quotient is $H^1(G, k[G \cdot u])$, and the admissible homomorphisms of the two chapters
-agree.
-
-Invariance: let $H$ act on connected coarse spaces $X$ and $X'$ by uniformly controlled actions
-with finite point stabilisers, and let $e \colon X \to X'$ be the map of a coarse equivalence
-with $e(h \cdot x) = h \cdot e(x)$. Then $F' \mapsto F' \circ e$ induces an isomorphism of the
-quotients for $X'$ and $X$ that commutes with the maps to $\operatorname{Hom}(H, k)$. In
-particular the two actions have the same admissible homomorphisms. The invariance is that of the
-action: a coarse equivalence that is not equivariant, or is equivariant for a smaller group only,
-induces no such isomorphism.
-
-\paragraph{Differences from the references.} Roe calls the coarse structures of his Definition
-2.11 connected, and coarsely connected where there is danger of confusion. This chapter says
-connected. The coarsely connected spaces of Chapter~\ref{chap:coarsely-geodesic} are another
-notion, that of Cornulier--de la Harpe: two points are joined by a chain with steps of bounded
-length. A pseudometric space is always connected in Roe's sense, and need not be coarsely
-connected in theirs. Roe writes $E[B]$ for the set of the points $x$ with $(x, b) \in E$ for some
-$b \in B$. In this chapter $E[B]$ is the image of $B$ under $E$ as a relation, the points $y$ with
-$(b, y) \in E$, which is Roe's set for $E^{-1}$. His Proposition 2.19 holds for both, since
-$E^{-1}$ is controlled when $E$ is. The coarse structure of a group acting on itself by left
-multiplication is the standard coarse structure of a group (Roe, Example 2.13) transported by
-inversion: Roe's controlled sets lie in the graphs of finitely many right multiplications. On a
-general set with a group action it differs from the structure of that example, which is invariant
-under the group. The functions of this chapter and their invariance are not taken from a reference
-text.
-
-The setting is design decision D44. Its first question is decided: the space is a coarse space
-with a uniformly controlled action. Its other questions are open, among them how a group carries
-the coarse structure of its translations and the source of the definitions, and the nodes they
-affect are not implemented until they are decided. The name of connected coarse structures is
-design decision D43, decided.
-
-\section*{Connected coarse structures}
-
-\inputleannode{CoarseSpace.IsConnectedSpace}
-
-The coarse structure of a pseudometric space is connected: the distance is constant on a
-singleton of $X \times X$.
-
-\inputleannode{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
+\paragraph{Differences from the references.} The coarse structure of a group acting on itself by
+left multiplication (Definition~\ref{MulAction.coarseSpace}) is the standard coarse structure of
+a group (Roe, Example 2.13) transported by inversion: Roe's controlled sets lie in the graphs of
+finitely many right multiplications. On a general set with a group action it differs from the
+structure of that example, which is invariant under the group. The functions of this chapter
+and their invariance are not taken from a reference text.
 
 \section*{Sets bounded modulo the group}
+
+Uniformly controlled actions are those of Definition~\ref{UniformlyControlledSMul}.
 
 \inputleannode{CoarseSpace.IsCoarselyBoundedMod}
 
@@ -81,3 +36,241 @@ A subset of a set bounded modulo $H$ is bounded modulo $H$. In a connected coars
 union of two such sets. If a controlled set $E$ is preserved by $H$ and $s$ is bounded modulo
 $H$, then $E[s]$ is bounded modulo $H$: for $s \subseteq H \cdot B$ it lies in $H \cdot E[B]$,
 and $E[B]$ is bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}).
+
+\section*{The coarse structure of a group action}
+
+\begin{definition}[Coarse structure of a group action, cf.\ Roe Ex.~2.13]
+  \label{MulAction.coarseSpace}
+  \uses{CoarseSpace}
+  Let a group $G$ act on a set $\Omega$. In the \emph{coarse structure of the action} on $\Omega$
+  a set $E \subseteq \Omega \times \Omega$ is controlled if there is a finite set
+  $K \subseteq G$ such that every $(x, y) \in E$ has $y = g \cdot x$ for some $g \in K$.
+\end{definition}
+
+These sets form a coarse structure: the diagonal is controlled with $K = \{1\}$, a subset with
+the same $K$, a union with $K_1 \cup K_2$, the inverse with $K^{-1}$ and a composition with the
+set of products $K_2 K_1$. A nonempty set is bounded for it if and only if it is finite and lies
+in one orbit: if $B \times B$ is controlled with $K$ and $b \in B$, then $B \subseteq K \cdot b$,
+and a finite set of pairs $(x, g \cdot x)$ is controlled.
+
+\begin{lemma}[Commuting actions and transitive actions]
+  \label{MulAction.uniformlyControlledSMul_coarseSpace}
+  \uses{MulAction.coarseSpace, UniformlyControlledSMul, CoarseSpace.IsConnectedSpace}
+  Let $G$ act on $\Omega$, with the coarse structure of the action. An action of a group $H$ on
+  $\Omega$ that commutes with the action of $G$ is uniformly controlled. If $G$ acts
+  transitively, the coarse structure is connected.
+  \plannedlean{MulAction.isConnectedSpace_coarseSpace}
+\end{lemma}
+\begin{proof}
+  If $y = g \cdot x$, then $h \cdot y = g \cdot (h \cdot x)$. So every translate of a set that is
+  controlled with the finite set $K$ is controlled with the same $K$, and so is their union. If
+  the action is transitive, a pair $(x, y)$ has $y = g \cdot x$ for some $g$, and its singleton
+  is controlled with $K = \{g\}$.
+\end{proof}
+
+For $G$ acting on itself by left multiplication, right multiplication by a subgroup commutes
+with the action. So it is uniformly controlled, the coarse structure is connected, and its
+bounded sets are the finite sets.
+
+\section*{Functions equivariant up to a homomorphism}
+
+In this section and the next, a group $H$ acts on a connected coarse space $X$ by a uniformly
+controlled action, and $k$ is a field.
+
+\begin{definition}[Functions equivariant up to a homomorphism]
+  \label{CoarseSpace.pairFunctions}
+  \uses{CoarseSpace.IsConnectedSpace, CoarseSpace.IsCoarselyBoundedMod, UniformlyControlledSMul}
+  Let $\mathcal{P}(H, X)$ be the set of the functions $F \colon X \to k$ such that
+  \begin{enumerate}
+    \item there is a function $\kappa \colon H \to k$ with $F(h \cdot x) = F(x) + \kappa(h)$ for
+          all $h \in H$ and $x \in X$;
+    \item for every controlled set $E$ there is a set $s$ bounded modulo $H$ such that
+          $F(x) = F(y)$ whenever $(x, y) \in E$ and neither $x$ nor $y$ lies in $s$.
+  \end{enumerate}
+  Let $\mathcal{P}_{\mathrm{loc}}(H, X)$ be the set of the functions $F_0 + c$, where $c \in k$
+  is a constant and $F_0$ is invariant under $H$ and vanishes outside a set bounded modulo $H$.
+  Both are subspaces of the space of functions on $X$, and
+  $\mathcal{P}_{\mathrm{loc}}(H, X) \subseteq \mathcal{P}(H, X)$.
+  \plannedlean{CoarseSpace.pairLocalFunctions}
+\end{definition}
+
+Both sets are closed under sums because the union of two sets bounded modulo $H$ is bounded
+modulo $H$ in a connected coarse space. A function $F_0 + c$ satisfies the first condition with
+$\kappa = 0$ and the second, for every $E$, with the set outside which $F_0$ vanishes.
+
+\begin{definition}[The homomorphism of a function, admissible homomorphisms]
+  \label{CoarseSpace.pairCharacter}
+  \uses{CoarseSpace.pairFunctions}
+  Let $X$ be nonempty. For $F \in \mathcal{P}(H, X)$ the function $\kappa$ of the first condition
+  is unique; write it $\kappa_F$. It is a homomorphism from $H$ to the additive group of $k$, and
+  $F \mapsto \kappa_F$ is a linear map from $\mathcal{P}(H, X)$ to $\operatorname{Hom}(H, k)$. The
+  \emph{admissible} homomorphisms of the action are the homomorphisms in its range.
+  \plannedlean{CoarseSpace.pairAdmissible}
+\end{definition}
+
+Indeed $\kappa_F(h) = F(h \cdot x) - F(x)$ for any point $x$, and
+$F(h h' \cdot x) = F(h' \cdot x) + \kappa_F(h) = F(x) + \kappa_F(h') + \kappa_F(h)$. The
+homomorphism $\kappa_F$ vanishes on the stabiliser of every point of $X$.
+
+\begin{theorem}[The exact sequence]
+  \label{CoarseSpace.pairQuotientEquivAdmissible}
+  \uses{CoarseSpace.pairCharacter}
+  Let $X$ be nonempty, and let $\mathcal{P}(H, X)^H$ be the space of the functions of
+  $\mathcal{P}(H, X)$ that are invariant under $H$. The map $F \mapsto \kappa_F$ induces a linear
+  equivalence from $\mathcal{P}(H, X) / \mathcal{P}(H, X)^H$ onto the admissible homomorphisms.
+  So the sequence
+  \[ 0 \to \mathcal{P}(H, X)^H / \mathcal{P}_{\mathrm{loc}}(H, X)
+       \to \mathcal{P}(H, X) / \mathcal{P}_{\mathrm{loc}}(H, X)
+       \to \{\text{admissible homomorphisms}\} \to 0 \]
+  is exact.
+\end{theorem}
+\begin{proof}
+  The map $F \mapsto \kappa_F$ is linear, and its range is the space of admissible homomorphisms
+  by definition. Its kernel is $\mathcal{P}(H, X)^H$, since $\kappa_F = 0$ says that $F$ is
+  invariant. The equivalence is the first isomorphism theorem, and the sequence follows since
+  $\mathcal{P}_{\mathrm{loc}}(H, X) \subseteq \mathcal{P}(H, X)^H \subseteq \mathcal{P}(H, X)$.
+\end{proof}
+
+\section*{Comparison with the characters of an action}
+
+Let a group $G$ act transitively on a set $\Omega$, let $u \in \Omega$ and let $G_u$ be its
+stabiliser. Give $G$ the coarse structure of its action on itself by left multiplication
+(Definition~\ref{MulAction.coarseSpace}), and let $G_u$ act on $G$ by right multiplication,
+$x \mapsto x h$. By Lemma~\ref{MulAction.uniformlyControlledSMul_coarseSpace} the coarse
+structure is connected and the action is uniformly controlled. In Lean, right multiplication is
+a left action of the opposite group of $G_u$; a group and its opposite have the same
+homomorphisms to $k$. A subset of $G$ is bounded modulo $G_u$ if and only if it lies in
+finitely many left cosets of $G_u$, that is, if and only if its image in $\Omega$ under
+$x \mapsto x \cdot u$ is finite.
+
+\begin{theorem}[Characters and functions on the group]
+  \label{MulAction.heightFunction_mem_pairFunctions_iff}
+  \uses{CoarseSpace.pairFunctions, CoarseSpace.pairCharacter, MulAction.coarseSpace,
+    MulAction.uniformlyControlledSMul_coarseSpace, MulAction.heightFunctions,
+    MulAction.charactersEquivHeightFunctions, MulAction.loopRestriction, MulAction.coboundary}
+  In this setting, let $\chi$ be a character of the action of $G$ on $\Omega$ and
+  $F_\chi(x) = \chi(x, u)$ its height function at $u$.
+  \begin{enumerate}
+    \item $F_\chi$ lies in $\mathcal{P}(G_u, G)$ if and only if $\chi$ is locally finite. Then
+          $\kappa_{F_\chi}$ is the restriction of $\chi$ to the loops at $u$.
+    \item $F_\chi$ lies in $\mathcal{P}_{\mathrm{loc}}(G_u, G)$ if and only if $\chi$ is the
+          coboundary of a finitely supported function.
+    \item Every function of $\mathcal{P}(G_u, G)$ that vanishes at $1$ is $F_\chi$ for a locally
+          finite character $\chi$.
+  \end{enumerate}
+  So $\chi \mapsto F_\chi$ induces a linear equivalence from the locally finite characters modulo
+  the finite coboundaries onto $\mathcal{P}(G_u, G) / \mathcal{P}_{\mathrm{loc}}(G_u, G)$, and
+  the admissible homomorphisms of the action of $G_u$ on $G$ are the admissible homomorphisms at
+  $u$ of Definition~\ref{MulAction.loopRestriction}.
+  \plannedlean{MulAction.locallyFiniteCharactersQuotientEquivPairQuotient}
+\end{theorem}
+\begin{proof}
+  \uses{MulAction.quotientEquivAdmissible}
+  By Theorem~\ref{MulAction.charactersEquivHeightFunctions}, $F = F_\chi$ satisfies $F(1) = 0$ and
+  $F(x h) = F(x) + \kappa(h)$ for $h \in G_u$, with $\kappa$ the restriction of $\chi$ to the
+  loops at $u$; every function with these two properties is $F_\chi$ for a unique character
+  $\chi$; $\chi(g, x \cdot u) = F(g x) - F(x)$; and $\chi$ is locally finite if and only if for
+  each $g$ the set $S_g = \{x : F(g x) \ne F(x)\}$ has finite image in $\Omega$. The set $S_g$ is
+  a union of left cosets of $G_u$, since $F(g x h) - F(x h) = F(g x) - F(x)$.
+
+  (1) The first condition of Definition~\ref{CoarseSpace.pairFunctions} holds with $\kappa$. A
+  controlled set lies in the union of the graphs of the left multiplications by the elements of
+  a finite set $K$. If $\chi$ is locally finite, the union $s$ of the sets $S_g$, $g \in K$, is
+  bounded modulo $G_u$, and $F(g x) = F(x)$ for $g \in K$ and $x \notin s$; so the second
+  condition holds. Conversely, the second condition for the graph of the left multiplication by
+  $g$ gives a set $s$ bounded modulo $G_u$ with $F(g x) = F(x)$ whenever $x \notin s$ and
+  $g x \notin s$. So $S_g \subseteq s \cup g^{-1} s$, which is bounded modulo $G_u$, and $\chi$ is
+  locally finite.
+
+  (2) If $\chi = \delta f$ with $f$ finitely supported, then $F_\chi(x) = f(x \cdot u) - f(u)$,
+  and $x \mapsto f(x \cdot u)$ is invariant under right multiplication by $G_u$ and vanishes
+  outside the set of the $x$ with $x \cdot u$ in the support of $f$, which is bounded modulo
+  $G_u$. Conversely, if $F_\chi = F_0 + c$ with $F_0$ invariant and zero outside a set bounded
+  modulo $G_u$, then $F_0(x) = f(x \cdot u)$ for a finitely supported function $f$ on $\Omega$,
+  and $\chi(g, x \cdot u) = F_\chi(g x) - F_\chi(x) = f(g x \cdot u) - f(x \cdot u)$, so
+  $\chi = \delta f$.
+
+  (3) A function of $\mathcal{P}(G_u, G)$ that vanishes at $1$ has the two properties above, so
+  it is $F_\chi$ for a character $\chi$, which is locally finite by (1).
+
+  The map from the locally finite characters to the quotient is onto: for
+  $F \in \mathcal{P}(G_u, G)$ the function $F - F(1)$ vanishes at $1$ and differs from $F$ by a
+  constant, which lies in $\mathcal{P}_{\mathrm{loc}}(G_u, G)$. Its kernel is the space of finite
+  coboundaries, by (2). The statement on admissible homomorphisms follows from (1) and (3).
+\end{proof}
+
+For an action that is not transitive, the theorem applies to the action on the orbit of $u$. With
+Theorem~\ref{MulAction.locallyFiniteCharactersEquivCocycles} the quotient is
+$H^1(G, k[G \cdot u])$.
+
+\section*{Invariance}
+
+\begin{theorem}[Invariance under equivariant coarse equivalences]
+  \label{CoarseSpace.pairQuotientEquiv}
+  \uses{CoarseSpace.pairFunctions, CoarseSpace.pairCharacter, CoarseEquiv,
+    UniformlyControlledSMul, CoarseSpace.IsConnectedSpace}
+  Let $k$ be a field of characteristic zero. Let $H$ act on nonempty connected coarse spaces $X$
+  and $X'$ by uniformly controlled actions, and let every point of $X'$ have a finite
+  stabiliser. Let $e \colon X \to X'$ be the map of a coarse equivalence with
+  $e(h \cdot x) = h \cdot e(x)$ for all $h \in H$ and $x \in X$. Then $F' \mapsto F' \circ e$ maps
+  $\mathcal{P}(H, X')$ into $\mathcal{P}(H, X)$ and $\mathcal{P}_{\mathrm{loc}}(H, X')$ into
+  $\mathcal{P}_{\mathrm{loc}}(H, X)$, with $\kappa_{F' \circ e} = \kappa_{F'}$, and it induces a
+  linear equivalence
+  \[ \mathcal{P}(H, X') / \mathcal{P}_{\mathrm{loc}}(H, X') \to
+     \mathcal{P}(H, X) / \mathcal{P}_{\mathrm{loc}}(H, X). \]
+  In particular the two actions have the same admissible homomorphisms.
+\end{theorem}
+\begin{proof}
+  \uses{CoarseEquiv.isControlled_preimage, CoarseSpace.IsCoarselyBoundedMod,
+    CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
+  The image under $e$ of a bounded set is bounded, since $e$ is a controlled map, and the
+  preimage of a bounded set $B'$ is bounded, since its square lies in
+  $(e \times e)^{-1}(B' \times B')$ (Lemma~\ref{CoarseEquiv.isControlled_preimage}). As $e$ is
+  equivariant, $e(H \cdot B) = H \cdot e(B)$ and $e^{-1}(H \cdot B') = H \cdot e^{-1}(B')$, so
+  images and preimages of sets bounded modulo $H$ are bounded modulo $H$. If a controlled set $E$
+  is preserved by $H$ and $s$ is bounded modulo $H$, then $E[s]$ is bounded modulo $H$. By
+  Lemma~\ref{CoarseEquiv.isControlled_preimage} and uniform control, there is a symmetric
+  controlled set $E'_1$ of $X'$ that is preserved by $H$, contains the diagonal, and is such that
+  every $x' \in X'$ has $(e(x), x') \in E'_1$ for some $x \in X$.
+
+  \emph{The map is defined.} Let $F' \in \mathcal{P}(H, X')$. The first condition holds for
+  $F' \circ e$ with the same $\kappa$. For a controlled set $E$ of $X$ let $s'$ be a set given by
+  the second condition for $F'$ at the controlled set $(e \times e)(E)$; then $e^{-1}(s')$ serves
+  for $F' \circ e$ at $E$. If $F'_0$ is invariant and vanishes outside $s'$, then $F'_0 \circ e$
+  is invariant and vanishes outside $e^{-1}(s')$.
+
+  \emph{It is injective on the quotients.} Let $F' \circ e = F_0 + c$ with $F_0$ invariant and
+  zero outside a set $s$ bounded modulo $H$. Then $\kappa_{F'} = 0$, so $F'$ is invariant. Let
+  $s'_1$ be given by the second condition for $F'$ at $E'_1$, and put
+  $s'' = s'_1 \cup E'_1[s'_1] \cup E'_1[e(s)]$, a set bounded modulo $H$. Let $x' \notin s''$
+  and $(e(x), x') \in E'_1$. Then $e(x) \notin s'_1$, as otherwise $x' \in E'_1[s'_1]$; so
+  $F'(x') = F'(e(x))$. And $x \notin s$, as otherwise $x' \in E'_1[e(s)]$; so $F'(e(x)) = c$.
+  Hence $F' - c$ vanishes outside $s''$, and $F' \in \mathcal{P}_{\mathrm{loc}}(H, X')$.
+
+  \emph{It is surjective on the quotients.} Let $F \in \mathcal{P}(H, X)$ and
+  $\kappa = \kappa_F$. Choose a point $t'$ in each orbit of $H$ on $X'$, and for it a point
+  $p(t') \in X$ with $(e(p(t')), t') \in E'_1$. Put $F'(h \cdot t') = F(p(t')) + \kappa(h)$. This
+  is well defined: the stabiliser of $t'$ is finite, and a homomorphism from a finite group to
+  the additive group of a field of characteristic zero is zero. Then
+  $F'(h \cdot x') = F'(x') + \kappa(h)$. For each $x' \in X'$ fix $h$ with $x' = h \cdot t'$ and
+  put $\tilde{x}' = h \cdot p(t')$. Then $F'(x') = F(\tilde{x}')$, and
+  $(e(\tilde{x}'), x') \in E'_1$ because $E'_1$ is preserved by $H$.
+
+  Let $E'$ be a controlled set of $X'$. If $(x', y') \in E'$, then $(e(\tilde{x}'), e(\tilde{y}'))$
+  lies in the composition of $E'_1$, $E'$ and $E'_1$, so $(\tilde{x}', \tilde{y}')$ lies in the
+  preimage $E$ of this composition, a controlled set of $X$. Let $s$ be given by the second
+  condition for $F$ at $E$, and $s' = E'_1[e(s)]$. If $\tilde{x}' \in s$, then $x' \in s'$. So for
+  $x', y' \notin s'$ we get $F'(x') = F(\tilde{x}') = F(\tilde{y}') = F'(y')$, and
+  $F' \in \mathcal{P}(H, X')$.
+
+  The function $F' \circ e - F$ is invariant. For $x \in X$ let $\tilde{x}$ be the point attached
+  to $e(x)$. Then $(\tilde{x}, x)$ lies in $E_2 = (e \times e)^{-1}(E'_1)$, a controlled set of
+  $X$ preserved by $H$. Let $s_2$ be given by the second condition for $F$ at $E_2$. If
+  $x \notin s_2 \cup E_2[s_2]$, then neither $x$ nor $\tilde{x}$ lies in $s_2$, and
+  $(F' \circ e - F)(x) = F(\tilde{x}) - F(x) = 0$. So $F' \circ e - F$ lies in
+  $\mathcal{P}_{\mathrm{loc}}(H, X)$, and the class of $F'$ goes to the class of $F$.
+\end{proof}
+
+The stabilisers enter only where $F'$ is defined. The equivalence commutes with the maps
+$F \mapsto \kappa_F$ to $\operatorname{Hom}(H, k)$, so it identifies the exact sequences of
+Theorem~\ref{CoarseSpace.pairQuotientEquivAdmissible} for $X'$ and $X$.

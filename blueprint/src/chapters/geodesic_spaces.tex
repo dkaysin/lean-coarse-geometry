@@ -1,18 +1,15 @@
-\chapter{Coarsely geodesic spaces and quasi-geodesics}
-\label{chap:coarsely-geodesic}
+\chapter{Geodesic, quasi-geodesic and coarsely geodesic spaces}
+\label{chap:geodesic-spaces}
 
-Milestone M3. An \emph{$r$-chain} from $x$ to $y$ is a sequence $x = x_0, \dots, x_n = y$ with
-$d(x_i, x_{i+1}) \le r$; $n$ is its number of steps. In Lean a chain is a walk in the Rips graph at
-scale $r$, so that $n$ is the length of the walk (design decisions D6, D13). The definitions follow
-Cornulier--de la Harpe, Def.~3.B.1 (a), (c) and Def.~3.B.5; their name for our coarsely geodesic
-spaces is \emph{large-scale geodesic}. The last section defines quasi-geodesics and L\"oh's
-quasi-geodesic spaces, and shows that they are exactly the coarsely geodesic spaces
+Three ways to say that the points of a pseudometric space are joined by short paths: by
+geodesics, by quasi-geodesics and by chains. An \emph{$r$-chain} from $x$ to $y$ is a sequence
+$x = x_0, \dots, x_n = y$ with $d(x_i, x_{i+1}) \le r$; $n$ is its number of steps. In Lean a
+chain is a walk in the Rips graph at scale $r$, so that $n$ is the length of the walk. Geodesics
+and quasi-geodesics follow L\"oh, \S5.3, and Bridson--Haefliger, \S I.1 and \S I.8. Coarsely
+connected and coarsely geodesic spaces follow Cornulier--de la Harpe, Def.~3.B.1 (a), (c) and
+Def.~3.B.5; their name for our coarsely geodesic spaces is \emph{large-scale geodesic}. The last
+section shows that L\"oh's quasi-geodesic spaces are exactly the coarsely geodesic spaces
 (Theorem~\ref{Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace}).
-
-\paragraph{Key definitions and results.} The Rips graph, coarsely connected and coarsely geodesic
-spaces, quasi-geodesics and quasi-geodesic spaces; maps with bounded steps on coarsely geodesic
-spaces are coarse Lipschitz, normed spaces, geodesic spaces and word metrics are coarsely geodesic,
-and the coarsely geodesic spaces are L\"oh's quasi-geodesic spaces.
 
 \paragraph{Why chains.} The chain hypothesis replaces quasi-geodesic paths in the \v{S}varc--Milnor
 lemma (Chapter~\ref{chap:svarc-milnor}). It makes the proof a finite counting argument, needs no
@@ -21,6 +18,13 @@ corollaries follow by letting a group act on itself. No generality is lost: in e
 space the chain condition is equivalent, with other constants, to L\"oh's (non-continuous)
 quasi-geodesic condition (Definition 5.3.4,
 Theorem~\ref{Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace}).
+
+\section*{Geodesics}
+
+Mathlib has no geodesics. Here a geodesic is an isometric map from an interval, as in L\"oh and
+Bridson--Haefliger.
+
+\inputleannode{Metric.IsGeodesic}
 
 \section*{Coarsely geodesic spaces}
 
@@ -35,14 +39,6 @@ Theorem~\ref{Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace}).
 \inputleannode{Metric.IsCoarselyGeodesicSpaceWith.coarseLipschitzWith}
 
 \inputleannode{NormedSpace.isCoarselyGeodesicSpaceWith}
-
-\inputleannode{Group.Generators.isCoarselyGeodesicSpaceWith}
-
-\section*{Graph metrics}
-
-\inputleannode{SimpleGraph.WithDist}
-
-\inputleannode{Group.Generators.isometry_toWithDist_cayleySimpleGraph}
 
 \section*{Quasi-geodesics}
 

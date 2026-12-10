@@ -3,12 +3,13 @@
 A Lean 4 playground for coarse geometry and geometric group theory, built on Mathlib and
 written so that its material can move into Mathlib.
 
-The project grows by milestones, groups of definitions and theorems chosen one at a time, one
-blueprint chapter each: so far the Švarc–Milnor lemma with its corollaries, the definitions of
-hyperbolic spaces and groups and the equivalences between them, and uniformly discrete spaces and
-bounded geometry for metric and coarse spaces; next, the Gromov boundary. For each milestone it
-adds the definitions that Mathlib lacks, states the results in Lean first and proves them
-afterwards.
+The project grows by milestones, results chosen one at a time with the definitions and lemmas
+they need: so far the Švarc–Milnor lemma with its corollaries, the definitions of hyperbolic
+spaces and groups and the equivalences between them, coarse spaces and bounded geometry, the
+ends of Schreier graphs, and translation algebras of coarse spaces; next, the Gromov boundary and
+the derivations of group algebras. For each milestone it adds the definitions that Mathlib lacks,
+states the results in Lean first and proves them afterwards. The blueprint is organized by
+subject.
 
 - `Coarse/`: the library.
 - `blueprint/`: the blueprint, listing every definition and theorem with its statement, proof
