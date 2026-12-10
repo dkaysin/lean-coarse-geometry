@@ -35,6 +35,8 @@ finitely supported functions.
   supports.
 * `Module.End.entry_lie_lsmul`: the commutator of the diagonal endomorphism of `F` and `T` has
   the entry `(F x - F y) * T.entry x y` at `(x, y)`.
+* `Module.End.commute_lmapDomain_smul_iff`: for a group acting on `X`, an endomorphism commutes
+  with the map induced by `h` if and only if its entries are invariant under `h`.
 
 ## Implementation notes
 
@@ -134,6 +136,22 @@ theorem entrySupport_one_subset : (1 : Module.End k (X →₀ k)).entrySupport �
   by_contra hne
   exact h (by simpa [entry_def] using Finsupp.single_eq_of_ne fun hxy : x = y ↦ hne hxy)
 
+/-- For a group acting on `X`, an endomorphism of `X →₀ k` commutes with the map induced by an
+element `h` if and only if its entries are invariant under `h`. -/
+theorem commute_lmapDomain_smul_iff {H : Type*} [Group H] [MulAction H X]
+    (T : Module.End k (X →₀ k)) (h : H) :
+    Commute T (Finsupp.lmapDomain k k (h • · : X → X)) ↔
+      ∀ x y : X, T.entry (h • x) (h • y) = T.entry x y := by
+  constructor
+  · intro hc x y
+    have := congrArg (fun S : Module.End k (X →₀ k) ↦ S (Finsupp.single y 1) (h • x)) hc.eq
+    simpa [entry_def, Finsupp.mapDomain_apply_of_injective (MulAction.injective h)] using this
+  · intro hT
+    change T * _ = _ * T
+    ext y x'
+    obtain ⟨x, rfl⟩ := MulAction.surjective h x'
+    simpa [entry_def, Finsupp.mapDomain_apply_of_injective (MulAction.injective h)] using hT x y
+
 end CommSemiring
 
 variable [CommRing k]
@@ -142,13 +160,24 @@ variable [CommRing k]
 `(F x - F y) * T.entry x y` at `(x, y)`. -/
 theorem entry_lie_lsmul (F : X → k) (T : Module.End k (X →₀ k)) (x y : X) :
     ⁅Algebra.lsmul k k (X →₀ k) F, T⁆.entry x y = (F x - F y) * T.entry x y := by
-  sorry
+  have hs : F • Finsupp.single y (1 : k) = F y • Finsupp.single y 1 := by
+    classical
+    ext z
+    simp only [Finsupp.coe_pointwise_smul, Pi.smul_apply', Finsupp.smul_apply,
+      Finsupp.single_apply, smul_eq_mul]
+    split_ifs with h
+    · rw [h]
+    · rw [mul_zero, mul_zero]
+  rw [Ring.lie_def, entry_def]
+  change F x * T (Finsupp.single y 1) x - T (F • Finsupp.single y 1) x = _
+  rw [hs, map_smul, Finsupp.smul_apply, smul_eq_mul, entry_def, sub_mul]
 
 /-- The support of the commutator of pointwise multiplication by `F` and `T` lies in the support
 of `T`. -/
 theorem entrySupport_lie_lsmul_subset (F : X → k) (T : Module.End k (X →₀ k)) :
     ⁅Algebra.lsmul k k (X →₀ k) F, T⁆.entrySupport ⊆ T.entrySupport := by
-  sorry
+  rintro ⟨x, y⟩ h h0
+  exact h (by rw [entry_lie_lsmul, show T.entry x y = 0 from h0, mul_zero])
 
 end Module.End
 
