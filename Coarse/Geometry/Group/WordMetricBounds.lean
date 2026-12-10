@@ -52,8 +52,8 @@ The word metric of `P` is the metric of `P.WithWordMetric`. The bounds are state
 
 * [M. Bridson, A. Haefliger, *Metric Spaces of Non-Positive Curvature*][bridson1999],
   Lemma I.8.18
-* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Proposition 5.2.5, the remark
-  after Definition 5.6.11
+* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Proposition 5.2.5
+* [P. Nowak, G. Yu, *Large Scale Geometry*][nowak2023], the remark after Definition 1.2.6
 
 ## Tags
 
@@ -188,7 +188,7 @@ instance discreteUniformity : DiscreteUniformity P.WithWordMetric := by
 
 /-- A group with the word metric of a finite generating family has bounded geometry.
 
-[C. Löh, *Geometric Group Theory*][loeh2017], after Definition 5.6.11. -/
+[P. Nowak, G. Yu, *Large Scale Geometry*][nowak2023], after Definition 1.2.6. -/
 instance hasBoundedGeometry [Finite ι] : Metric.HasBoundedGeometry P.WithWordMetric := by
   refine ⟨fun r ↦ ?_⟩
   -- The closed ball of radius `r` about `x` is the translate by `x` of the elements of word

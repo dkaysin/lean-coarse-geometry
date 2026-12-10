@@ -35,18 +35,20 @@ Lipschitz bounds.
 ## Implementation notes
 
 Uniform discreteness is Mathlib's class `DiscreteUniformity`, which says that the diagonal is an
-entourage; `Metric.discreteUniformity_iff` gives it in Löh's form. A pseudometric space with
-this class is a metric space.
+entourage; `Metric.discreteUniformity_iff` gives it in the form of the reference, a gap between
+distinct points. A pseudometric space with this class is a metric space.
 
 `Metric.HasBoundedGeometry` is a class, as `ProperSpace` is. It bounds `Set.encard`, so that a
 space with an infinite closed ball does not have bounded geometry, and asks for a bound at every
 radius `r`, not only for `r > 0` (equivalent, since the balls of radius at most `1` lie in those
-of radius `1`).
+of radius `1`). The reference defines bounded geometry for uniformly discrete spaces only; here
+the two conditions are independent.
 
 ## References
 
-* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Definition 5.6.11,
-  Proposition 5.2.9
+* [P. Nowak, G. Yu, *Large Scale Geometry*][nowak2023], Definition 1.2.6, the remark after
+  Definition 1.3.3
+* [C. Löh, *Geometric Group Theory: An Introduction*][loeh2017], Proposition 5.2.9
 
 ## Tags
 
@@ -64,7 +66,7 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 /-- A pseudometric space has the discrete uniformity if and only if it is **uniformly
 discrete**: distinct points are at distance at least some `ε > 0`.
 
-[C. Löh, *Geometric Group Theory*][loeh2017], Definition 5.6.11. -/
+[P. Nowak, G. Yu, *Large Scale Geometry*][nowak2023], Definition 1.2.6 (1). -/
 theorem discreteUniformity_iff :
     DiscreteUniformity X ↔ ∃ ε > 0, ∀ x y : X, x ≠ y → ε ≤ dist x y := by
   rw [discreteUniformity_iff_setRelId_mem_uniformity, mem_uniformity_dist]
@@ -76,13 +78,14 @@ theorem discreteUniformity_iff :
 /-- A pseudometric space has **bounded geometry** if for every `r` there is `K : ℕ` such that
 every closed ball of radius `r` has at most `K` points.
 
-[C. Löh, *Geometric Group Theory*][loeh2017], Definition 5.6.11. -/
+[P. Nowak, G. Yu, *Large Scale Geometry*][nowak2023], Definition 1.2.6 (3). -/
 class HasBoundedGeometry (X : Type*) [PseudoMetricSpace X] : Prop where
   exists_encard_closedBall_le : ∀ r : ℝ, ∃ K : ℕ, ∀ x : X, (closedBall x r).encard ≤ K
 
 /-- A coarse Lipschitz map out of a uniformly discrete space is Lipschitz.
 
-[C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.2.9. -/
+[P. Nowak, G. Yu, *Large Scale Geometry*][nowak2023], the remark after Definition 1.3.3;
+see also [C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.2.9. -/
 theorem CoarseLipschitzWith.exists_lipschitzWith [DiscreteUniformity X] {L C : ℝ≥0} {f : X → Y}
     (hf : CoarseLipschitzWith L C f) : ∃ K, LipschitzWith K f := by
   obtain ⟨ε, hε, h⟩ := discreteUniformity_iff.1 ‹DiscreteUniformity X›
@@ -99,7 +102,7 @@ theorem CoarseLipschitzWith.exists_lipschitzWith [DiscreteUniformity X] {L C : �
 
 /-- An injective coarse antilipschitz map into a uniformly discrete space is antilipschitz.
 
-[C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.2.9. -/
+See [C. Löh, *Geometric Group Theory*][loeh2017], Proposition 5.2.9. -/
 theorem CoarseAntilipschitzWith.exists_antilipschitzWith [DiscreteUniformity Y] {L C : ℝ≥0}
     {f : X → Y} (hf : CoarseAntilipschitzWith L C f) (hinj : Function.Injective f) :
     ∃ K, AntilipschitzWith K f := by
