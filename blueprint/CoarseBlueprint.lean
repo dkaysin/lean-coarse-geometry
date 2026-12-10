@@ -1607,14 +1607,14 @@ Blueprint nodes for milestone M17, in `Coarse/Algebra/MonoidAlgebra/Entry.lean` 
 `Coarse/Topology/CoarseSpace/TranslationAlgebra.lean`.
 -/
 
-attribute [blueprint "Module.End.entrySupport" (notReady := true)
+attribute [blueprint "Module.End.entrySupport"
   (title := /-- Entries and support of an endomorphism, Roe \S 4.1 -/)
   (statement := /-- Let $T$ be an endomorphism of $k[X]$. Its \emph{entry} at $(x, y)$ is the
     coefficient $T_{xy}$ of $e_x$ in $T e_y$. Its \emph{support} is the set of pairs $(x, y) \in X
     \times X$ with $T_{xy} \ne 0$. -/)]
   Module.End.entrySupport Module.End.entry
 
-attribute [blueprint "Module.End.entrySupport_mul_subset" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "Module.End.entrySupport_mul_subset" (latexEnv := "lemma")
   (title := /-- Supports of sums and products, Roe Lemma~4.1 -/)
   (statement := /-- Let $S$ and $T$ be endomorphisms of $k[X]$. The support of $S + T$ lies in the
     union of the supports of $S$ and $T$. The support of $ST$ lies in the composition of the
@@ -1624,7 +1624,14 @@ attribute [blueprint "Module.End.entrySupport_mul_subset" (notReady := true) (la
     one of the terms is. -/)]
   Module.End.entrySupport_mul_subset Module.End.entrySupport_add_subset
 
-attribute [blueprint "MonoidAlgebra.diagonal" (notReady := true)
+attribute [blueprint "Module.End.ofColumns" (notReady := true)
+  (title := /-- Endomorphism with given columns -/)
+  (statement := /-- For a family $(g_y)_{y \in X}$ of elements of $k[X]$ there is a unique
+    endomorphism of $k[X]$ with $e_y \mapsto g_y$ for every $y$. Its entry at $(x, y)$ is the
+    coefficient of $e_x$ in $g_y$. -/)]
+  Module.End.ofColumns
+
+attribute [blueprint "MonoidAlgebra.diagonal"
   (title := /-- Diagonal endomorphism -/)
   (statement := /-- The \emph{diagonal endomorphism} $\operatorname{diag} F$ of a function
     $F \colon X \to k$ is the endomorphism of $k[X]$ with $e_x \mapsto F(x)\, e_x$. The map
@@ -1632,7 +1639,7 @@ attribute [blueprint "MonoidAlgebra.diagonal" (notReady := true)
     with pointwise operations, to the endomorphisms of $k[X]$. -/)]
   MonoidAlgebra.diagonal
 
-attribute [blueprint "Module.End.entry_lie_diagonal" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "Module.End.entry_lie_diagonal" (latexEnv := "lemma")
   (title := /-- Commutator with a diagonal endomorphism -/)
   (statement := /-- For a function $F \colon X \to k$ and an endomorphism $T$ of $k[X]$, the
     commutator $[\operatorname{diag} F, T] = \operatorname{diag} F \cdot T - T \cdot
@@ -1642,13 +1649,13 @@ attribute [blueprint "Module.End.entry_lie_diagonal" (notReady := true) (latexEn
     $T (\operatorname{diag} F\, e_y) = F(y)\, T e_y$ has the coefficient $F(y)\, T_{xy}$. -/)]
   Module.End.entry_lie_diagonal Module.End.entrySupport_lie_diagonal_subset
 
-attribute [blueprint "CoarseSpace.translationAlgebra" (notReady := true)
+attribute [blueprint "CoarseSpace.translationAlgebra"
   (title := /-- Translation algebra, Roe Def.~4.2 -/)
   (statement := /-- Let $X$ be a coarse space. The \emph{translation algebra} of $X$ over $k$ is the
     subalgebra of the endomorphisms of $k[X]$ whose support is controlled. -/)]
   CoarseSpace.translationAlgebra
 
-attribute [blueprint "Metric.mem_translationAlgebra_iff" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "Metric.mem_translationAlgebra_iff" (latexEnv := "lemma")
   (title := /-- Finite propagation -/)
   (statement := /-- Let $X$ be a pseudometric space with its metric coarse structure. An
     endomorphism $T$ of $k[X]$ lies in the translation algebra if and only if there is $r$ such that
@@ -1658,7 +1665,7 @@ attribute [blueprint "Metric.mem_translationAlgebra_iff" (notReady := true) (lat
     when $T_{xy} = 0$ for $d(x, y) > r$. -/)]
   Metric.mem_translationAlgebra_iff
 
-attribute [blueprint "CoarseSpace.invariantTranslationAlgebra" (notReady := true)
+attribute [blueprint "CoarseSpace.invariantTranslationAlgebra"
   (title := /-- Invariant translation algebra -/)
   (statement := /-- Let a group $H$ act on a coarse space $X$, and for $h \in H$ let $\rho_h$ be
     the endomorphism of $k[X]$ with $e_x \mapsto e_{h \cdot x}$, the permutation representation of
@@ -1666,7 +1673,7 @@ attribute [blueprint "CoarseSpace.invariantTranslationAlgebra" (notReady := true
     algebra of the endomorphisms that commute with $\rho_h$ for every $h \in H$. -/)]
   CoarseSpace.invariantTranslationAlgebra
 
-attribute [blueprint "CoarseSpace.mem_invariantTranslationAlgebra_iff" (notReady := true)
+attribute [blueprint "CoarseSpace.mem_invariantTranslationAlgebra_iff"
   (latexEnv := "lemma")
   (title := /-- Invariance on entries -/)
   (statement := /-- Let a group $H$ act on $X$. An endomorphism $T$ of $k[X]$ commutes with
@@ -1679,7 +1686,7 @@ attribute [blueprint "CoarseSpace.mem_invariantTranslationAlgebra_iff" (notReady
     endomorphisms are equal if and only if these coefficients agree for all $x$ and $y$. -/)]
   CoarseSpace.mem_invariantTranslationAlgebra_iff Module.End.commute_ofMulAction_iff
 
-attribute [blueprint "CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra" (notReady := true)
+attribute [blueprint "CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra"
   (latexEnv := "lemma")
   (title := /-- Commutators with diagonal endomorphisms stay invariant -/)
   (statement := /-- Let a group $H$ act on a coarse space $X$, and let $F \colon X \to k$ be a
@@ -1693,7 +1700,7 @@ attribute [blueprint "CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra" 
     (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}). -/)]
   CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra
 
-attribute [blueprint "CoarseSpace.orbitLocal" (notReady := true)
+attribute [blueprint "CoarseSpace.orbitLocal"
   (title := /-- Endomorphisms supported near one orbit -/)
   (statement := /-- Let a group $H$ act on a connected coarse space $X$. The elements $T$ of the
     invariant translation algebra whose nonzero columns are bounded modulo $H$
@@ -1702,7 +1709,7 @@ attribute [blueprint "CoarseSpace.orbitLocal" (notReady := true)
     $k[X]$. They are the endomorphisms \emph{supported near one orbit}. -/)]
   CoarseSpace.orbitLocal
 
-attribute [blueprint "CoarseSpace.mul_mem_orbitLocal_left" (notReady := true)
+attribute [blueprint "CoarseSpace.mul_mem_orbitLocal_left"
   (latexEnv := "lemma")
   (title := /-- Absorption -/)
   (statement := /-- Let a group $H$ act on a connected coarse space $X$, let $T$ be in the invariant
@@ -1718,39 +1725,37 @@ attribute [blueprint "CoarseSpace.mul_mem_orbitLocal_left" (notReady := true)
     $E[B]$ is bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}). -/)]
   CoarseSpace.mul_mem_orbitLocal_left CoarseSpace.mul_mem_orbitLocal_right
 
-attribute [blueprint "CoarseSpace.centralizer_invariantTranslationAlgebra" (notReady := true)
+attribute [blueprint "CoarseSpace.centralizer_invariantTranslationAlgebra"
   (title := /-- Commutant of the invariant translation algebra -/)
   (statement := /-- Let a group $H$ act freely on a connected coarse space $X$ by a uniformly
     controlled action. The centralizer of the invariant translation algebra in the endomorphisms
     of $k[X]$ is the image of the group algebra $k[H]$ under the permutation representation: an
-    endomorphism $C$ commutes with every
-    element of the invariant translation algebra if and only if $C = \sum_{h} c_h\, \rho_h$ for a
-    finitely supported function $c \colon H \to k$. -/)
+    endomorphism $C$ commutes with every element of the invariant translation algebra if and only
+    if $C = \sum_{h} c_h\, \rho_h$ for a finitely supported function $c \colon H \to k$. -/)
   (proof := /-- Every $\rho_h$ commutes with the invariant translation algebra, by its
-    definition. Conversely, let $C$ commute with it. First, $C$ preserves orbits. For $x \in X$
-    the indicator function of the orbit $H \cdot x$ is invariant, so its diagonal endomorphism
-    $D$ lies in the invariant translation algebra. From $C D e_x = D C e_x$ and $D e_x = e_x$ it
-    follows that $C e_x$ is a combination of the $e_y$ with $y \in H \cdot x$. The action is
-    free, so $C e_x = \sum_h c_h(x)\, e_{h \cdot x}$ with $c_h(x) = C_{h \cdot x,\, x}$, and for
-    each $x$ only finitely many $c_h(x)$ are nonzero.
+    definition, and so does the image of every element of $k[H]$. Conversely, let $C$ commute
+    with it. If $X$ is empty, $C = 0$. Otherwise fix $x_0 \in X$.
 
-    Next, $c_h(x)$ does not depend on $x$. For $x, x' \in X$ let $U$ be the endomorphism with
-    $e_{h \cdot x'} \mapsto e_{h \cdot x}$ for $h \in H$ and $e_y \mapsto 0$ for $y$ outside the
-    orbit of $x'$. It is well defined because the action is free. Its entries are invariant under
-    $H$, and its support is the set of the pairs $(h \cdot x, h \cdot x')$. The singleton
-    $\{(x, x')\}$ is controlled because $X$ is connected, and the union of its translates is
-    controlled because the action is uniformly controlled. So $U$ lies in the invariant
-    translation algebra (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}). Now
-    $C U e_{x'} = C e_x = \sum_h c_h(x)\, e_{h \cdot x}$ and
-    $U C e_{x'} = \sum_h c_h(x')\, e_{h \cdot x}$. The points $h \cdot x$ are distinct, so
-    $c_h(x) = c_h(x')$ for all $h$.
+    For $x \in X$ let $U_x$ be the endomorphism with $e_{h \cdot x_0} \mapsto e_{h \cdot x}$ for
+    $h \in H$ and $e_y \mapsto 0$ for $y$ outside the orbit of $x_0$
+    (Definition~\ref{Module.End.ofColumns}). It is well defined because the action is free. Its
+    entries are invariant under $H$, and its support is the set of the pairs
+    $(h \cdot x, h \cdot x_0)$. The singleton $\{(x, x_0)\}$ is controlled because $X$ is
+    connected, and the union of its translates is controlled because the action is uniformly
+    controlled. So $U_x$ lies in the invariant translation algebra
+    (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}), and $U_x e_{x_0} = e_x$.
 
-    If $X$ is empty, $C = 0$. Otherwise fix $x_0$ and put $c_h = c_h(x_0)$. Then $c$ is finitely
-    supported and $C e_x = \sum_h c_h\, \rho_h e_x$ for every $x$. -/)
-  (proofUses := ["CoarseSpace.mem_invariantTranslationAlgebra_iff"])]
+    The vector $C e_{x_0} = C U_{x_0} e_{x_0} = U_{x_0} C e_{x_0}$ lies in the image of $U_{x_0}$,
+    so it is a combination of the $e_{h \cdot x_0}$. The points $h \cdot x_0$ are distinct, so
+    $C e_{x_0} = \sum_h c_h\, e_{h \cdot x_0}$ for a unique finitely supported $c$. Put
+    $a = \sum_h c_h\, h \in k[H]$; then $\rho(a) e_{x_0} = C e_{x_0}$. For every $x$, as both $C$
+    and $\rho(a)$ commute with $U_x$,
+    $C e_x = C U_x e_{x_0} = U_x C e_{x_0} = U_x \rho(a) e_{x_0} = \rho(a) U_x e_{x_0}
+    = \rho(a) e_x$. -/)]
   CoarseSpace.centralizer_invariantTranslationAlgebra
+  CoarseSpace.asAlgebraHom_ofMulAction_mem_centralizer
 
-attribute [blueprint "MonoidAlgebra.lmul_mem_invariantTranslationAlgebra" (notReady := true)
+attribute [blueprint "MonoidAlgebra.lmul_mem_invariantTranslationAlgebra"
   (latexEnv := "lemma")
   (title := /-- The group algebra in the invariant translation algebra -/)
   (statement := /-- Let $G$ be a group. Left multiplication by an element of the group algebra

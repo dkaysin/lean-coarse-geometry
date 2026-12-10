@@ -24,6 +24,7 @@ diagonal endomorphism of a function on `X`.
 
 * `Module.End.entry T x y`: the coefficient of `x` in `T (MonoidAlgebra.single y 1)`.
 * `Module.End.entrySupport T`: the pairs `(x, y)` with `T.entry x y ≠ 0`.
+* `Module.End.ofColumns g`: the endomorphism that sends the basis vector of `y` to `g y`.
 * `MonoidAlgebra.diagonal`: the algebra homomorphism from the functions `X → k` to the
   endomorphisms of `k[X]`, multiplication of the coefficients by the values of the function.
 
@@ -139,6 +140,17 @@ theorem entrySupport_one_subset : (1 : Module.End k k[X]).entrySupport ⊆ SetRe
   rintro ⟨x, y⟩ h
   by_contra hne
   exact h (by simpa [entry_def] using Finsupp.single_eq_of_ne fun hxy : x = y ↦ hne hxy)
+
+/-- The endomorphism of `k[X]` with given columns: it sends the basis vector of `y` to `g y`. -/
+def ofColumns (g : X → k[X]) : Module.End k k[X] :=
+  Finsupp.linearCombination k g ∘ₗ (coeffLinearEquiv k).toLinearMap
+
+@[simp] theorem ofColumns_single (g : X → k[X]) (y : X) (r : k) :
+    ofColumns g (single y r) = r • g y := by
+  simp [ofColumns, Finsupp.linearCombination_single]
+
+theorem entry_ofColumns (g : X → k[X]) (x y : X) : (ofColumns g).entry x y = (g y).coeff x := by
+  simp [entry_def]
 
 /-- For a group acting on `X`, an endomorphism of `k[X]` commutes with the permutation
 representation of an element `h` if and only if its entries are invariant under `h`. -/

@@ -135,6 +135,96 @@ theorem lie_diagonal_mem_invariantTranslationAlgebra {k X H : Type*} [CommRing k
   rw [Module.End.entry_lie_diagonal, Module.End.entry_lie_diagonal, hF, hF, hT.2]
   ring
 
+section Commutant
+
+variable {k X} {H : Type*} [CommSemiring k] [Group H] [MulAction H X]
+
+/-- The image of a basis vector under the image of an element of the group algebra. -/
+private theorem coeff_asAlgebraHom_ofMulAction_single (a : k[H]) (x : X) :
+    ((Representation.ofMulAction k H X).asAlgebraHom a (single x 1)).coeff =
+      Finsupp.mapDomain (· • x) a.coeff := by
+  induction a using MonoidAlgebra.induction_on with
+  | of h => simp [of_apply]
+  | add a b ha hb => simp [ha, hb, Finsupp.mapDomain_add]
+  | smul r a ha => simp [ha, Finsupp.mapDomain_smul]
+
+/-- The column at `v` of the endomorphism that moves the orbit of `x₀` onto the orbit of `x`: for
+`v = h • x₀` it is the basis vector of `h • x`, and it is zero outside the orbit of `x₀`. -/
+private def orbitMapColumn (k H : Type*) [CommSemiring k] [Group H] [MulAction H X] (x₀ x v : X) :
+    k[X] :=
+  open Classical in
+  if hv : v ∈ MulAction.orbit H x₀ then single ((MulAction.mem_orbit_iff.mp hv).choose • x) 1
+  else 0
+
+private theorem orbitMapColumn_smul [IsCancelSMul H X] (x₀ x : X) (h : H) :
+    orbitMapColumn k H x₀ x (h • x₀) = single (h • x) 1 := by
+  have hv : h • x₀ ∈ MulAction.orbit H x₀ := MulAction.mem_orbit _ _
+  simp only [orbitMapColumn, hv, ↓reduceDIte]
+  congr 2
+  exact IsCancelSMul.right_cancel _ _ x₀ (MulAction.mem_orbit_iff.mp hv).choose_spec
+
+private theorem orbitMapColumn_of_notMem (x₀ x : X) {v : X} (hv : v ∉ MulAction.orbit H x₀) :
+    orbitMapColumn k H x₀ x v = 0 := by
+  simp only [orbitMapColumn, hv, ↓reduceDIte]
+
+variable [CoarseSpace X]
+
+/-- The image of the group algebra under the permutation representation commutes with the
+invariant translation algebra. -/
+theorem asAlgebraHom_ofMulAction_mem_centralizer (a : k[H]) :
+    (Representation.ofMulAction k H X).asAlgebraHom a ∈
+      Subalgebra.centralizer k (invariantTranslationAlgebra k X H : Set (Module.End k k[X])) := by
+  induction a using MonoidAlgebra.induction_on with
+  | of h =>
+    rw [Representation.asAlgebraHom_of, Subalgebra.mem_centralizer_iff]
+    intro T hT
+    exact ((Subalgebra.mem_centralizer_iff k).mp hT.2 _ ⟨h, rfl⟩).symm
+  | add x y hx hy =>
+    rw [map_add]
+    exact add_mem hx hy
+  | smul r x hx =>
+    rw [map_smul]
+    exact Subalgebra.smul_mem _ hx r
+
+/-- The endomorphism that moves the orbit of `x₀` onto the orbit of `x` lies in the invariant
+translation algebra. -/
+private theorem ofColumns_orbitMapColumn_mem [IsConnectedSpace X] [UniformlyControlledSMul H X]
+    [IsCancelSMul H X] (x₀ x : X) :
+    Module.End.ofColumns (orbitMapColumn k H x₀ x) ∈ invariantTranslationAlgebra k X H := by
+  classical
+  rw [mem_invariantTranslationAlgebra_iff]
+  constructor
+  · refine mem_translationAlgebra.mpr
+      ((isControlled_iUnion_preimage_smul (Γ := H)
+        (finite_singleton (x, x₀)).isControlled).subset ?_)
+    rintro ⟨u, v⟩ huv
+    rw [Module.End.mem_entrySupport, Module.End.entry_ofColumns] at huv
+    by_cases hv : v ∈ MulAction.orbit H x₀
+    · obtain ⟨h, rfl⟩ := MulAction.mem_orbit_iff.mp hv
+      rw [orbitMapColumn_smul, coeff_single] at huv
+      have hu : h • x = u := by
+        by_contra hne
+        exact huv (Finsupp.single_eq_of_ne' hne)
+      refine mem_iUnion.mpr ⟨h⁻¹, ?_⟩
+      simp [← hu]
+    · rw [orbitMapColumn_of_notMem _ _ hv] at huv
+      exact (huv rfl).elim
+  · intro g u v
+    rw [Module.End.entry_ofColumns, Module.End.entry_ofColumns]
+    by_cases hv : v ∈ MulAction.orbit H x₀
+    · obtain ⟨h, rfl⟩ := MulAction.mem_orbit_iff.mp hv
+      rw [← mul_smul, orbitMapColumn_smul, orbitMapColumn_smul, coeff_single, coeff_single,
+        mul_smul, Finsupp.single_apply, Finsupp.single_apply]
+      simp only [smul_left_cancel_iff]
+    · have hgv : g • v ∉ MulAction.orbit H x₀ := by
+        rintro ⟨h, hh⟩
+        refine hv ⟨g⁻¹ * h, ?_⟩
+        change (g⁻¹ * h) • x₀ = v
+        rw [mul_smul, show h • x₀ = g • v from hh, inv_smul_smul]
+      simp [orbitMapColumn_of_notMem _ _ hv, orbitMapColumn_of_notMem _ _ hgv]
+
+end Commutant
+
 section OrbitLocal
 
 variable [CommSemiring k] [CoarseSpace X] [IsConnectedSpace X] (H : Type*) [Group H]
@@ -195,7 +285,64 @@ endomorphisms by which the elements of `H` act. -/
 theorem centralizer_invariantTranslationAlgebra [UniformlyControlledSMul H X] [IsCancelSMul H X] :
     Subalgebra.centralizer k (invariantTranslationAlgebra k X H : Set (Module.End k k[X])) =
       (Representation.ofMulAction k H X).asAlgebraHom.range := by
-  sorry
+  refine le_antisymm (fun C hC ↦ ?_) ?_
+  swap
+  · rintro _ ⟨a, rfl⟩
+    exact asAlgebraHom_ofMulAction_mem_centralizer a
+  rw [Subalgebra.mem_centralizer_iff] at hC
+  rcases isEmpty_or_nonempty X with hX | ⟨⟨x₀⟩⟩
+  · refine ⟨0, ?_⟩
+    ext y
+    exact isEmptyElim y
+  -- the endomorphisms that move the orbit of `x₀` onto the other orbits
+  set U : X → Module.End k k[X] :=
+    fun x ↦ Module.End.ofColumns (orbitMapColumn k H x₀ x) with hU
+  have hUmem (x : X) : U x ∈ invariantTranslationAlgebra k X H :=
+    ofColumns_orbitMapColumn_mem x₀ x
+  have hUx (x : X) : U x (single x₀ 1) = single x 1 := by
+    have := orbitMapColumn_smul (k := k) x₀ x (1 : H)
+    rw [one_smul, one_smul] at this
+    simp [hU, this]
+  -- the image of the basis vector of `x₀` is supported on its orbit
+  have hsupp : ((C (single x₀ 1)).coeff.support : Set X) ⊆ Set.range (· • x₀ : H → X) := by
+    intro y hy
+    by_contra hy'
+    have hy0 : (C (single x₀ 1)).coeff y = 0 := by
+      have h1 : C (single x₀ 1) = U x₀ (C (single x₀ 1)) := by
+        conv_lhs => rw [← hUx x₀]
+        exact congrArg (fun S : Module.End k k[X] ↦ S (single x₀ 1)) (hC _ (hUmem x₀)).symm
+      rw [h1, Module.End.coeff_apply]
+      refine Finset.sum_eq_zero fun v _ ↦ ?_
+      change (C (single x₀ 1)).coeff v *
+        (Module.End.ofColumns (orbitMapColumn k H x₀ x₀)).entry y v = 0
+      rw [Module.End.entry_ofColumns]
+      by_cases hv : v ∈ MulAction.orbit H x₀
+      · obtain ⟨h, rfl⟩ := MulAction.mem_orbit_iff.mp hv
+        rw [orbitMapColumn_smul, coeff_single,
+          Finsupp.single_eq_of_ne' fun hh : h • x₀ = y ↦ hy' ⟨h, hh⟩, mul_zero]
+      · rw [orbitMapColumn_of_notMem _ _ hv, coeff_zero, Finsupp.zero_apply, mul_zero]
+    exact (Finsupp.mem_support_iff.mp hy) hy0
+  have hinj : Function.Injective (· • x₀ : H → X) := fun a b hab ↦
+    IsCancelSMul.right_cancel a b x₀ hab
+  -- the element of the group algebra read off the image of the basis vector of `x₀`
+  refine ⟨ofCoeff (Finsupp.comapDomain (· • x₀) (C (single x₀ 1)).coeff hinj.injOn), ?_⟩
+  set a : k[H] := ofCoeff (Finsupp.comapDomain (· • x₀) (C (single x₀ 1)).coeff hinj.injOn)
+  have ha : (Representation.ofMulAction k H X).asAlgebraHom a (single x₀ 1) =
+      C (single x₀ 1) := by
+    apply coeff_injective
+    rw [coeff_asAlgebraHom_ofMulAction_single]
+    exact Finsupp.mapDomain_comapDomain _ hinj _ hsupp
+  ext x : 2
+  have hρ := (Subalgebra.mem_centralizer_iff k).mp
+    (asAlgebraHom_ofMulAction_mem_centralizer (X := X) a) _ (hUmem x)
+  calc (Representation.ofMulAction k H X).asAlgebraHom a (single x 1)
+      = (Representation.ofMulAction k H X).asAlgebraHom a (U x (single x₀ 1)) := by rw [hUx]
+    _ = U x ((Representation.ofMulAction k H X).asAlgebraHom a (single x₀ 1)) :=
+        congrArg (fun S : Module.End k k[X] ↦ S (single x₀ 1)) hρ.symm
+    _ = U x (C (single x₀ 1)) := by rw [ha]
+    _ = C (U x (single x₀ 1)) :=
+        congrArg (fun S : Module.End k k[X] ↦ S (single x₀ 1)) (hC _ (hUmem x))
+    _ = C (single x 1) := by rw [hUx]
 
 end OrbitLocal
 
