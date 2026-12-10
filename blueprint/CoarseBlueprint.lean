@@ -1579,13 +1579,14 @@ attribute [blueprint "CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace"
   (latexEnv := "lemma")
   (title := /-- Bounded sets, Roe Prop.~2.19 -/)
   (statement := /-- Let $X$ be a coarse space. If $B \subseteq X$ is bounded and $E$ is controlled,
-    then $E[B] = \{x : (x, b) \in E \text{ for some } b \in B\}$ is bounded. If $X$ is connected,
-    the union of two bounded sets is bounded. -/)
-  (proof := /-- The set $E[B] \times E[B]$ lies in $E \circ (B \times B) \circ E^{-1}$. For the
-    union, let $s$ and $t$ be bounded and nonempty, with $a \in s$ and $b \in t$. The set
-    $\{a, b\}$ is bounded, because a finite subset of $X \times X$ is controlled in a connected
-    coarse space. Two bounded sets with a common point have a bounded union, so $s \cup \{a, b\}$,
-    $t \cup \{a, b\}$ and then their union are bounded. -/)]
+    then the image $E[B] = \{y : (b, y) \in E \text{ for some } b \in B\}$ of $B$ under $E$ is
+    bounded. If $X$ is connected, the union of two bounded sets is bounded. -/)
+  (proof := /-- The set $E[B] \times E[B]$ lies in $E^{-1} \circ (B \times B) \circ E$, which is
+    controlled. For the union, let $s$ and $t$ be bounded. If one of them is empty, there is
+    nothing to prove. Otherwise take $a \in s$ and $b \in t$. In a connected coarse space every
+    finite subset of $X \times X$ is controlled, so the set $\{a, b\}$ is bounded. Two bounded
+    sets with a common point have a bounded union, so $s \cup \{a, b\}$, $t \cup \{a, b\}$ and
+    then their union, which contains $s \cup t$, are bounded. -/)]
   CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace
   CoarseSpace.IsControlled.isCoarselyBounded_image
 
@@ -1619,15 +1620,17 @@ attribute [blueprint "Module.End.entrySupport_mul_subset" (latexEnv := "lemma")
   (statement := /-- Let $S$ and $T$ be endomorphisms of $k[X]$. The support of $S + T$ lies in the
     union of the supports of $S$ and $T$. The support of $ST$ lies in the composition of the
     supports: if $(ST)_{xz} \ne 0$, there is $y$ with $S_{xy} \ne 0$ and $T_{yz} \ne 0$. -/)
-  (proof := /-- The entry of $S + T$ at $(x, y)$ is $S_{xy} + T_{xy}$. For the product, $T e_z =
-    \sum_y T_{yz}\, e_y$, a finite sum, so $(ST)_{xz} = \sum_y S_{xy} T_{yz}$. If this is nonzero,
-    one of the terms is. -/)]
+  (proof := /-- The entry of $S + T$ at $(x, y)$ is $S_{xy} + T_{xy}$. For the product, an
+    endomorphism is given by its entries: the coefficient of $e_x$ in $S v$ is
+    $\sum_y S_{xy} v_y$ for every $v \in k[X]$, by linearity in $v$, as it holds for the basis
+    vectors. With $v = T e_z$, whose coefficients are the $T_{yz}$, this gives
+    $(ST)_{xz} = \sum_y S_{xy} T_{yz}$, a finite sum. If it is nonzero, one of the terms is. -/)]
   Module.End.entrySupport_mul_subset Module.End.entrySupport_add_subset
 
 attribute [blueprint "Module.End.ofColumns"
   (title := /-- Endomorphism with given columns -/)
-  (statement := /-- For a family $(g_y)_{y \in X}$ of elements of $k[X]$ there is a unique
-    endomorphism of $k[X]$ with $e_y \mapsto g_y$ for every $y$. Its entry at $(x, y)$ is the
+  (statement := /-- Let $(g_y)_{y \in X}$ be a family of elements of $k[X]$. The endomorphism of
+    $k[X]$ with columns $g$ sends $e_y$ to $g_y$ for every $y$. Its entry at $(x, y)$ is the
     coefficient of $e_x$ in $g_y$. -/)]
   Module.End.ofColumns
 
@@ -1759,15 +1762,17 @@ attribute [blueprint "MonoidAlgebra.lmul_mem_invariantTranslationAlgebra"
   (latexEnv := "lemma")
   (title := /-- The group algebra in the invariant translation algebra -/)
   (statement := /-- Let $G$ be a group. Left multiplication by an element of the group algebra
-    $k[G]$ is an endomorphism of the free module $k[G]$, and this is an injective homomorphism of
-    algebras. Let $G$ carry a coarse structure in which the map $x \mapsto gx$ is close to the
-    identity for every $g \in G$, and let a subgroup $K$ act on $G$ by right multiplication. Then
-    left multiplication by every element of $k[G]$ lies in the invariant translation algebra of
-    this action. -/)
-  (proof := /-- Left multiplication by $g$ has the entry $1$ at the pairs $(gx, x)$ and $0$
-    elsewhere. This set of pairs is controlled because $x \mapsto gx$ is close to the identity,
-    and it is invariant under right multiplication, so left multiplication by $g$ lies in the
-    invariant translation algebra
-    (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}). That is a subalgebra, so it
-    contains left multiplication by every element of $k[G]$. -/)]
+    $k[G]$ is an endomorphism of the free module $k[G]$; this gives an injective homomorphism of
+    algebras from $k[G]$ to the endomorphisms, which is in Mathlib. Let $G$ carry a coarse
+    structure in which the map $x \mapsto gx$ is close to the identity for every $g \in G$, and
+    let a subgroup $K$ act on $G$ by right multiplication. Then left multiplication by every
+    element of $k[G]$ lies in the invariant translation algebra of this action. -/)
+  (proof := /-- Left multiplication by $g \in G$ sends $e_y$ to $e_{gy}$, so its entry is $1$ at
+    the pairs $(gy, y)$ and $0$ elsewhere. This set of pairs is controlled because
+    $x \mapsto gx$ is close to the identity. The entries are invariant under right
+    multiplication by $u \in K$: $x u = g (y u)$ if and only if $x = g y$. So left multiplication
+    by $g$ lies in the invariant translation algebra
+    (Lemma~\ref{CoarseSpace.mem_invariantTranslationAlgebra_iff}). That is a subalgebra, and
+    $k[G]$ is spanned by the elements of $G$, so it contains left multiplication by every element
+    of $k[G]$. -/)]
   MonoidAlgebra.lmul_mem_invariantTranslationAlgebra
