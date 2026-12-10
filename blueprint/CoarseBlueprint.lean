@@ -1063,7 +1063,7 @@ Blueprint nodes of the chapter `group_action_characters.tex`, for
 `Coarse/Combinatorics/Quiver/SchreierGraph/Character.lean`.
 -/
 
-attribute [blueprint "MulAction.characters" (notReady := true)
+attribute [blueprint "MulAction.characters"
   (title := /-- Characters of an action, Naianzin--Arutyunov Def.~2.4, Houghton \S2 -/)
   (statement := /-- The \emph{characters} of the action are the functions
     $\chi \colon G \to X \to k$ with
@@ -1074,7 +1074,7 @@ attribute [blueprint "MulAction.characters" (notReady := true)
     finite characters form a submodule. -/)]
   MulAction.characters MulAction.locallyFiniteCharacters
 
-attribute [blueprint "MulAction.coboundary" (notReady := true)
+attribute [blueprint "MulAction.coboundary"
   (title := /-- Coboundaries and potentials, cf.\ Naianzin--Arutyunov after Def.~2.6 -/)
   (statement := /-- The \emph{coboundary} of a function $f \colon X \to k$ is the function
     \[ (\delta f)(g, x) = f(g \cdot x) - f(x), \]
@@ -1085,7 +1085,7 @@ attribute [blueprint "MulAction.coboundary" (notReady := true)
     coboundaries. -/)]
   MulAction.coboundary MulAction.finiteCoboundaries MulAction.locallyFiniteCoboundaries
 
-attribute [blueprint "MulAction.loopRestriction" (notReady := true)
+attribute [blueprint "MulAction.loopRestriction"
   (title := /-- Restriction to loops and admissible homomorphisms, Naianzin--Arutyunov Def.~2.9
     and Prop.~2.11 -/)
   (statement := /-- Let $u \in X$. The \emph{restriction to the loops at $u$} is the linear
@@ -1096,7 +1096,7 @@ attribute [blueprint "MulAction.loopRestriction" (notReady := true)
     finite characters. They form a submodule of $\operatorname{Hom}(G_u, k)$. -/)]
   MulAction.loopRestriction MulAction.admissible
 
-attribute [blueprint "MulAction.mem_range_coboundary_iff" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "MulAction.mem_range_coboundary_iff" (latexEnv := "lemma")
   (title := /-- Characters with a potential, cf.\ Naianzin--Arutyunov after Def.~2.6 and
     Prop.~2.11 -/)
   (statement := /-- A character is a coboundary if and only if its restriction to the loops at
@@ -1119,7 +1119,7 @@ attribute [blueprint "MulAction.mem_range_coboundary_iff" (notReady := true) (la
   (proofUses := ["MulAction.coboundary", "MulAction.loopRestriction"])]
   MulAction.mem_range_coboundary_iff MulAction.ker_loopRestriction
 
-attribute [blueprint "MulAction.quotientEquivAdmissible" (notReady := true)
+attribute [blueprint "MulAction.quotientEquivAdmissible"
   (latexEnv := "theorem")
   (title := /-- The exact sequence, Houghton Thm.~1, Naianzin--Arutyunov Prop.~2.10 -/)
   (statement := /-- Let the action be transitive and let $u \in X$. The restriction to the
@@ -1136,7 +1136,7 @@ attribute [blueprint "MulAction.quotientEquivAdmissible" (notReady := true)
     $B \le P \le L$. -/)]
   MulAction.quotientEquivAdmissible MulAction.ker_loopRestriction_comp_inclusion
 
-attribute [blueprint "MulAction.locallyFiniteCharactersEquivCocycles" (notReady := true)
+attribute [blueprint "MulAction.locallyFiniteCharactersEquivCocycles"
   (latexEnv := "theorem")
   (title := /-- Locally finite characters are cocycles, Houghton \S2, Naianzin--Arutyunov
     Rem.~2.15 -/)
@@ -1162,7 +1162,7 @@ attribute [blueprint "MulAction.locallyFiniteCharactersEquivCocycles" (notReady 
   MulAction.locallyFiniteCharactersEquivCocycles MulAction.cochain MulAction.cochain_injective
   MulAction.range_cochain MulAction.map_finiteCoboundaries
 
-attribute [blueprint "MulAction.heightFunctions" (notReady := true)
+attribute [blueprint "MulAction.heightFunctions"
   (title := /-- Height functions -/)
   (statement := /-- Let $u \in X$. A \emph{height function} at $u$ is a function
     $F \colon G \to k$ with $F(1) = 0$ for which there is a function $\kappa \colon G_u \to k$
@@ -1175,7 +1175,7 @@ attribute [blueprint "MulAction.heightFunctions" (notReady := true)
     $F_\chi(x h) = \chi(h, u) + \chi(x, u)$. The map $\chi \mapsto F_\chi$ is linear. -/)]
   MulAction.heightFunctions MulAction.heightFunction
 
-attribute [blueprint "MulAction.charactersEquivHeightFunctions" (notReady := true)
+attribute [blueprint "MulAction.charactersEquivHeightFunctions"
   (latexEnv := "theorem")
   (title := /-- Characters of a transitive action as functions on the group -/)
   (statement := /-- Let the action be transitive and let $u \in X$. The map that takes a
@@ -1202,7 +1202,7 @@ attribute [blueprint "MulAction.charactersEquivHeightFunctions" (notReady := tru
   MulAction.charactersEquivHeightFunctions MulAction.heightFunction_bijective
   MulAction.mem_locallyFiniteCharacters_iff_heightFunction
 
-attribute [blueprint "MulAction.flux" (notReady := true)
+attribute [blueprint "MulAction.flux"
   (title := /-- Partial translations and the flux -/)
   (statement := /-- A set $U \subseteq G \times X$ is a \emph{partial translation} if its
     pairs have finitely many first components and the maps $(g, x) \mapsto x$ and
@@ -1214,7 +1214,7 @@ attribute [blueprint "MulAction.flux" (notReady := true)
     partial translation finitely many terms are nonzero. -/)]
   MulAction.flux MulAction.IsPartialTranslation MulAction.IsTranslation
 
-attribute [blueprint "MulAction.flux_coboundary_eq_zero" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "MulAction.flux_coboundary_eq_zero" (latexEnv := "lemma")
   (title := /-- The flux of a finite coboundary through a partial translation with the same
     sources and targets -/)
   (statement := /-- Let $f$ be finitely supported, and let $U$ be a partial translation such that
@@ -1230,7 +1230,7 @@ attribute [blueprint "MulAction.flux_coboundary_eq_zero" (notReady := true) (lat
   (proofUses := ["MulAction.flux", "MulAction.coboundary"])]
   MulAction.flux_coboundary_eq_zero
 
-attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff" (notReady := true)
+attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff"
   (latexEnv := "lemma")
   (title := /-- Locally finite coboundaries and almost constant functions, cf.\
     Naianzin--Arutyunov after Def.~2.6 -/)
@@ -1252,7 +1252,7 @@ attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff" (not
     "Quiver.SchreierGraph.toSimpleGraph"])]
   MulAction.coboundary_mem_locallyFiniteCharacters_iff
 
-attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient" (notReady := true)
+attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient"
   (latexEnv := "theorem")
   (title := /-- Dimension of the locally finite coboundaries modulo the finite ones,
     Naianzin--Arutyunov Thm.~2.7, Houghton Thm.~1 -/)

@@ -209,61 +209,73 @@ $H^1(G, k[G \cdot u])$.
   \label{CoarseSpace.pairQuotientEquiv}
   \uses{CoarseSpace.pairFunctions, CoarseSpace.pairCharacter, CoarseEquiv,
     UniformlyControlledSMul, CoarseSpace.IsConnectedSpace}
-  Let $k$ be a field of characteristic zero. Let $H$ act on nonempty connected coarse spaces $X$
-  and $X'$ by uniformly controlled actions, and let every point of $X'$ have a finite
-  stabiliser. Let $e \colon X \to X'$ be the map of a coarse equivalence with
-  $e(h \cdot x) = h \cdot e(x)$ for all $h \in H$ and $x \in X$. Then $F' \mapsto F' \circ e$ maps
-  $\mathcal{P}(H, X')$ into $\mathcal{P}(H, X)$ and $\mathcal{P}_{\mathrm{loc}}(H, X')$ into
-  $\mathcal{P}_{\mathrm{loc}}(H, X)$, with $\kappa_{F' \circ e} = \kappa_{F'}$, and it induces a
-  linear equivalence
-  \[ \mathcal{P}(H, X') / \mathcal{P}_{\mathrm{loc}}(H, X') \to
+  Let $k$ be a field of characteristic zero. Let groups $H$ and $H'$ act on nonempty connected
+  coarse spaces $X$ and $X'$ by uniformly controlled actions, and let every point of $X'$ have a
+  finite stabiliser in $H'$. Let $\varphi \colon H \to H'$ be an isomorphism of groups and
+  $e \colon X \to X'$ the map of a coarse equivalence with
+  $e(h \cdot x) = \varphi(h) \cdot e(x)$ for all $h \in H$ and $x \in X$. Then
+  $F' \mapsto F' \circ e$ maps $\mathcal{P}(H', X')$ into $\mathcal{P}(H, X)$ and
+  $\mathcal{P}_{\mathrm{loc}}(H', X')$ into $\mathcal{P}_{\mathrm{loc}}(H, X)$, with
+  $\kappa_{F' \circ e} = \kappa_{F'} \circ \varphi$, and it induces a linear equivalence
+  \[ \mathcal{P}(H', X') / \mathcal{P}_{\mathrm{loc}}(H', X') \to
      \mathcal{P}(H, X) / \mathcal{P}_{\mathrm{loc}}(H, X). \]
-  In particular the two actions have the same admissible homomorphisms.
+  In particular $\kappa \mapsto \kappa \circ \varphi$ maps the admissible homomorphisms of the
+  action of $H'$ onto those of the action of $H$. For $H' = H$ and $\varphi$ the identity, $e$ is
+  equivariant and the two actions have the same admissible homomorphisms.
 \end{theorem}
 \begin{proof}
   \uses{CoarseEquiv.isControlled_preimage, CoarseSpace.IsCoarselyBoundedMod,
     CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
   The image under $e$ of a bounded set is bounded, since $e$ is a controlled map, and the
   preimage of a bounded set $B'$ is bounded, since its square lies in
-  $(e \times e)^{-1}(B' \times B')$ (Lemma~\ref{CoarseEquiv.isControlled_preimage}). As $e$ is
-  equivariant, $e(H \cdot B) = H \cdot e(B)$ and $e^{-1}(H \cdot B') = H \cdot e^{-1}(B')$, so
-  images and preimages of sets bounded modulo $H$ are bounded modulo $H$. If a controlled set $E$
-  is preserved by $H$ and $s$ is bounded modulo $H$, then $E[s]$ is bounded modulo $H$. By
-  Lemma~\ref{CoarseEquiv.isControlled_preimage} and uniform control, there is a symmetric
-  controlled set $E'_1$ of $X'$ that is preserved by $H$, contains the diagonal, and is such that
-  every $x' \in X'$ has $(e(x), x') \in E'_1$ for some $x \in X$.
+  $(e \times e)^{-1}(B' \times B')$ (Lemma~\ref{CoarseEquiv.isControlled_preimage}). As
+  $e(h \cdot x) = \varphi(h) \cdot e(x)$ and $\varphi$ is onto, $e(H \cdot B) = H' \cdot e(B)$ and
+  $e^{-1}(H' \cdot B') = H \cdot e^{-1}(B')$, so images of sets bounded modulo $H$ are bounded
+  modulo $H'$, and preimages of sets bounded modulo $H'$ are bounded modulo $H$. If a controlled
+  set $E$ is preserved by $H$ and $s$ is bounded modulo $H$, then $E[s]$ is bounded modulo $H$,
+  and likewise for $H'$. By Lemma~\ref{CoarseEquiv.isControlled_preimage} and uniform control,
+  there is a symmetric controlled set $E'_1$ of $X'$ that is preserved by $H'$, contains the
+  diagonal, and is such that every $x' \in X'$ has $(e(x), x') \in E'_1$ for some $x \in X$.
+  The preimage under $e \times e$ of a set preserved by $H'$ is preserved by $H$.
 
-  \emph{The map is defined.} Let $F' \in \mathcal{P}(H, X')$. The first condition holds for
-  $F' \circ e$ with the same $\kappa$. For a controlled set $E$ of $X$ let $s'$ be a set given by
+  \emph{The map is defined.} Let $F' \in \mathcal{P}(H', X')$. The first condition holds for
+  $F' \circ e$ with $\kappa_{F'} \circ \varphi$, since
+  $F'(e(h \cdot x)) = F'(\varphi(h) \cdot e(x)) = F'(e(x)) + \kappa_{F'}(\varphi(h))$. For a
+  controlled set $E$ of $X$ let $s'$ be a set given by
   the second condition for $F'$ at the controlled set $(e \times e)(E)$; then $e^{-1}(s')$ serves
   for $F' \circ e$ at $E$. If $F'_0$ is invariant and vanishes outside $s'$, then $F'_0 \circ e$
   is invariant and vanishes outside $e^{-1}(s')$.
 
   \emph{It is injective on the quotients.} Let $F' \circ e = F_0 + c$ with $F_0$ invariant and
-  zero outside a set $s$ bounded modulo $H$. Then $\kappa_{F'} = 0$, so $F'$ is invariant. Let
-  $s'_1$ be given by the second condition for $F'$ at $E'_1$, and put
-  $s'' = s'_1 \cup E'_1[s'_1] \cup E'_1[e(s)]$, a set bounded modulo $H$. Let $x' \notin s''$
+  zero outside a set $s$ bounded modulo $H$. Then $\kappa_{F'} \circ \varphi = 0$, so
+  $\kappa_{F'} = 0$ and $F'$ is invariant. Let $s'_1$ be given by the second condition for $F'$
+  at $E'_1$, and put $s'' = s'_1 \cup E'_1[s'_1] \cup E'_1[e(s)]$, a set bounded modulo
+  $H'$. Let $x' \notin s''$
   and $(e(x), x') \in E'_1$. Then $e(x) \notin s'_1$, as otherwise $x' \in E'_1[s'_1]$; so
   $F'(x') = F'(e(x))$. And $x \notin s$, as otherwise $x' \in E'_1[e(s)]$; so $F'(e(x)) = c$.
-  Hence $F' - c$ vanishes outside $s''$, and $F' \in \mathcal{P}_{\mathrm{loc}}(H, X')$.
+  Hence $F' - c$ vanishes outside $s''$, and $F' \in \mathcal{P}_{\mathrm{loc}}(H', X')$.
 
   \emph{It is surjective on the quotients.} Let $F \in \mathcal{P}(H, X)$ and
-  $\kappa = \kappa_F$. Choose a point $t'$ in each orbit of $H$ on $X'$, and for it a point
-  $p(t') \in X$ with $(e(p(t')), t') \in E'_1$. Put $F'(h \cdot t') = F(p(t')) + \kappa(h)$. This
-  is well defined: the stabiliser of $t'$ is finite, and a homomorphism from a finite group to
-  the additive group of a field of characteristic zero is zero. Then
-  $F'(h \cdot x') = F'(x') + \kappa(h)$. For each $x' \in X'$ fix $h$ with $x' = h \cdot t'$ and
-  put $\tilde{x}' = h \cdot p(t')$. Then $F'(x') = F(\tilde{x}')$, and
-  $(e(\tilde{x}'), x') \in E'_1$ because $E'_1$ is preserved by $H$.
+  $\kappa' = \kappa_F \circ \varphi^{-1}$, a homomorphism on $H'$. Choose a point $t'$ in each
+  orbit of $H'$ on $X'$, and for it a point $p(t') \in X$ with $(e(p(t')), t') \in E'_1$. Put
+  $F'(h' \cdot t') = F(p(t')) + \kappa'(h')$. This is well defined: the stabiliser of $t'$ is
+  finite, and a homomorphism from a finite group to the additive group of a field of
+  characteristic zero is zero. Then $F'(h' \cdot x') = F'(x') + \kappa'(h')$. For each
+  $x' \in X'$ fix $h'$ with $x' = h' \cdot t'$ and put $\tilde{x}' = \varphi^{-1}(h') \cdot p(t')$.
+  Then $F(\tilde{x}') = F(p(t')) + \kappa'(h') = F'(x')$, and
+  $(e(\tilde{x}'), x') = (h' \cdot e(p(t')), h' \cdot t') \in E'_1$ because $E'_1$ is preserved
+  by $H'$.
 
   Let $E'$ be a controlled set of $X'$. If $(x', y') \in E'$, then $(e(\tilde{x}'), e(\tilde{y}'))$
   lies in the composition of $E'_1$, $E'$ and $E'_1$, so $(\tilde{x}', \tilde{y}')$ lies in the
   preimage $E$ of this composition, a controlled set of $X$. Let $s$ be given by the second
   condition for $F$ at $E$, and $s' = E'_1[e(s)]$. If $\tilde{x}' \in s$, then $x' \in s'$. So for
   $x', y' \notin s'$ we get $F'(x') = F(\tilde{x}') = F(\tilde{y}') = F'(y')$, and
-  $F' \in \mathcal{P}(H, X')$.
+  $F' \in \mathcal{P}(H', X')$.
 
-  The function $F' \circ e - F$ is invariant. For $x \in X$ let $\tilde{x}$ be the point attached
+  The function $F' \circ e - F$ is invariant, as
+  $\kappa_{F' \circ e} = \kappa' \circ \varphi = \kappa_F$. For $x \in X$ let $\tilde{x}$ be the
+  point attached
   to $e(x)$. Then $(\tilde{x}, x)$ lies in $E_2 = (e \times e)^{-1}(E'_1)$, a controlled set of
   $X$ preserved by $H$. Let $s_2$ be given by the second condition for $F$ at $E_2$. If
   $x \notin s_2 \cup E_2[s_2]$, then neither $x$ nor $\tilde{x}$ lies in $s_2$, and
@@ -272,5 +284,7 @@ $H^1(G, k[G \cdot u])$.
 \end{proof}
 
 The stabilisers enter only where $F'$ is defined. The equivalence commutes with the maps
-$F \mapsto \kappa_F$ to $\operatorname{Hom}(H, k)$, so it identifies the exact sequences of
-Theorem~\ref{CoarseSpace.pairQuotientEquivAdmissible} for $X'$ and $X$.
+$F \mapsto \kappa_F$ to $\operatorname{Hom}(H', k)$ and $\operatorname{Hom}(H, k)$ and with
+$\kappa \mapsto \kappa \circ \varphi$, so it identifies the exact sequences of
+Theorem~\ref{CoarseSpace.pairQuotientEquivAdmissible} for $X'$ and $X$. With $X' = X$ and
+$e$ the identity, it compares an action with its twist by an automorphism $\varphi$ of $H$.
