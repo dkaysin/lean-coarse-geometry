@@ -1566,14 +1566,14 @@ Blueprint nodes for milestone M15, in `Coarse/Topology/CoarseSpace/Connected.lea
 the functions of the chapter are not written yet.
 -/
 
-attribute [blueprint "CoarseSpace.IsConnectedSpace" (notReady := true)
+attribute [blueprint "CoarseSpace.IsConnectedSpace"
   (title := /-- Connected coarse structure, Roe Def.~2.11 -/)
   (statement := /-- A coarse structure on $X$ is \emph{connected} if every point of $X \times X$
     lies in a controlled set. Equivalently, the complement of every finite subset of $X \times X$
     is cocontrolled. -/)]
   CoarseSpace.IsConnectedSpace
 
-attribute [blueprint "CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace" (notReady := true)
+attribute [blueprint "CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace"
   (latexEnv := "lemma")
   (title := /-- Bounded sets, Roe Prop.~2.19 -/)
   (statement := /-- Let $X$ be a coarse space. If $B \subseteq X$ is bounded and $E$ is controlled,
