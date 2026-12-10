@@ -49,6 +49,9 @@ that correspond to the characters of a transitive action.
   modulo the locally finite coboundaries are the admissible homomorphisms at a point.
 * `MulAction.charactersEquivHeightFunctions`: for a transitive action, the characters are the
   height functions at a point.
+* `MulAction.mem_locallyFiniteCharacters_iff_heightFunction`: for a transitive action, a character
+  is locally finite if and only if its height function changes under left multiplication by each
+  element on finitely many cosets of the stabiliser.
 
 ## Implementation notes
 
@@ -251,5 +254,17 @@ to `x ↦ χ x u`. -/
 noncomputable def charactersEquivHeightFunctions [IsPretransitive G Ω] (u : Ω) :
     characters k G Ω ≃ₗ[k] heightFunctions k G Ω u :=
   LinearEquiv.ofBijective (heightFunction k G Ω u) (heightFunction_bijective k G Ω u)
+
+variable {k G Ω} in
+/-- For a transitive action, a character is locally finite if and only if, for each `g`, its
+height function `F` at `u` changes under left multiplication by `g` on finitely many left cosets
+of the stabiliser of `u`: the points `x • u` with `F (g * x) ≠ F x` form a finite set. -/
+theorem mem_locallyFiniteCharacters_iff_heightFunction [IsPretransitive G Ω] (u : Ω)
+    (χ : characters k G Ω) :
+    (χ : G → Ω → k) ∈ locallyFiniteCharacters k G Ω ↔
+      ∀ g : G, ((fun x : G ↦ x • u) ''
+        {x | (heightFunction k G Ω u χ : G → k) (g * x) ≠
+          (heightFunction k G Ω u χ : G → k) x}).Finite := by
+  sorry
 
 end MulAction

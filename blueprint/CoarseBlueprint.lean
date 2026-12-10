@@ -1463,7 +1463,10 @@ attribute [blueprint "MulAction.charactersEquivHeightFunctions" (notReady := tru
     character $\chi$ to its height function $F_\chi(x) = \chi(x, u)$ is bijective, so it is a
     linear equivalence from the characters onto the height functions at $u$. The function $\kappa$
     of $F_\chi$ is the restriction of $\chi$ to the loops at $u$, and
-    $\chi(g, x \cdot u) = F_\chi(g x) - F_\chi(x)$. -/)
+    $\chi(g, x \cdot u) = F_\chi(g x) - F_\chi(x)$. A character $\chi$ is locally finite if and
+    only if for each $g \in G$ the set of points $x \cdot u$ with $F_\chi(g x) \ne F_\chi(x)$ is
+    finite, that is, $F_\chi(g x) \ne F_\chi(x)$ only for $x$ in finitely many cosets
+    $x G_u$. -/)
   (proof := /-- The identity of a character with $g_1 = x$, $g_2 = g$ at the point $u$ gives
     $\chi(g, x \cdot u) = F_\chi(g x) - F_\chi(x)$, so $\chi$ is determined by $F_\chi$, every
     point being $x \cdot u$ for some $x \in G$.
@@ -1472,9 +1475,13 @@ attribute [blueprint "MulAction.charactersEquivHeightFunctions" (notReady := tru
     $\chi(g, x \cdot u) = F(g x) - F(x)$. This does not depend on $x$: for $h \in G_u$,
     $F(g x h) - F(x h) = F(g x) + \kappa(h) - F(x) - \kappa(h)$. It is a character:
     $\chi(g_2 g_1, x \cdot u) = \bigl(F(g_1 x) - F(x)\bigr) + \bigl(F(g_2 g_1 x) - F(g_1 x)\bigr)$.
-    And $F_\chi(x) = F(x) - F(1) = F(x)$. -/)
+    And $F_\chi(x) = F(x) - F(1) = F(x)$.
+
+    Every point is $x \cdot u$ for some $x \in G$, so by the first identity the support of
+    $\chi(g, \cdot)$ is the set of points $x \cdot u$ with $F_\chi(g x) \ne F_\chi(x)$. -/)
   (proofUses := ["MulAction.heightFunctions", "MulAction.loopRestriction"])]
   MulAction.charactersEquivHeightFunctions MulAction.heightFunction_bijective
+  MulAction.mem_locallyFiniteCharacters_iff_heightFunction
 
 attribute [blueprint "MulAction.flux" (notReady := true)
   (title := /-- Partial translations and the flux -/)
