@@ -31,6 +31,7 @@ public import Coarse.GroupTheory.GroupAction.Character
 public import Coarse.GroupTheory.GroupAction.Flux
 public import Coarse.GroupTheory.Houghton
 public import Coarse.GroupTheory.PermWreathProduct
+public import Coarse.LinearAlgebra.Finsupp.Entry
 public import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
 public import Coarse.Topology.Bornology.MetricallyProperSMul
 public import Coarse.Topology.CoarseSpace.Algebra.UniformlyControlledSMul
