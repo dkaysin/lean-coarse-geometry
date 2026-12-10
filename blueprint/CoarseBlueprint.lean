@@ -26,6 +26,7 @@ import Coarse.GroupTheory.PermWreathProduct
 import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
 import Coarse.Topology.Bornology.MetricallyProperSMul
 import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
+import Coarse.Topology.CoarseSpace.Connected
 import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry
 import Coarse.Topology.CoarseSpace.Metric.SvarcMilnor
 import Coarse.Topology.CoarseSpace.TranslationAlgebra
@@ -1561,8 +1562,30 @@ attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient" (not
 
 /-! ## Coarse spaces with a group action
 
-Blueprint nodes for milestone M15. None is formalized yet.
+Blueprint nodes for milestone M15, in `Coarse/Topology/CoarseSpace/Connected.lean`. The nodes on
+the functions of the chapter are not written yet.
 -/
+
+attribute [blueprint "CoarseSpace.IsConnectedSpace" (notReady := true)
+  (title := /-- Connected coarse structure, Roe Def.~2.11 -/)
+  (statement := /-- A coarse structure on $X$ is \emph{connected} if every point of $X \times X$
+    lies in a controlled set. Equivalently, the complement of every finite subset of $X \times X$
+    is cocontrolled. -/)]
+  CoarseSpace.IsConnectedSpace
+
+attribute [blueprint "CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace" (notReady := true)
+  (latexEnv := "lemma")
+  (title := /-- Bounded sets, Roe Prop.~2.19 -/)
+  (statement := /-- Let $X$ be a coarse space. If $B \subseteq X$ is bounded and $E$ is controlled,
+    then $E[B] = \{x : (x, b) \in E \text{ for some } b \in B\}$ is bounded. If $X$ is connected,
+    the union of two bounded sets is bounded. -/)
+  (proof := /-- The set $E[B] \times E[B]$ lies in $E \circ (B \times B) \circ E^{-1}$. For the
+    union, let $s$ and $t$ be bounded and nonempty, with $a \in s$ and $b \in t$. The set
+    $\{a, b\}$ is bounded, because a finite subset of $X \times X$ is controlled in a connected
+    coarse space. Two bounded sets with a common point have a bounded union, so $s \cup \{a, b\}$,
+    $t \cup \{a, b\}$ and then their union are bounded. -/)]
+  CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace
+  CoarseSpace.IsControlled.isCoarselyBounded_image
 
 /-! ## Derivations of group algebras
 
