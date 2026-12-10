@@ -33,6 +33,7 @@ public import Coarse.GroupTheory.GroupAction.Flux
 public import Coarse.GroupTheory.Houghton
 public import Coarse.GroupTheory.PermWreathProduct
 public import Coarse.RepresentationTheory.Homological.GroupCohomology.OfMulAction
+public import Coarse.RingTheory.Derivation.Associative
 public import Coarse.Topology.Bornology.MetricallyProperSMul
 public import Coarse.Topology.CoarseSpace.Algebra.CoarselyBoundedMod
 public import Coarse.Topology.CoarseSpace.Algebra.UniformlyControlledSMul
