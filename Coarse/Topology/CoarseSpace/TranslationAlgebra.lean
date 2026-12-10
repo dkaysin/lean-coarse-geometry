@@ -5,9 +5,7 @@ Authors: Dmitry Kaysin
 -/
 module
 
-public import Coarse.Algebra.MonoidAlgebra.LeftTranslation
-public import Coarse.LinearAlgebra.Finsupp.Entry
-public import Coarse.RepresentationTheory.OfMulActionFinsupp
+public import Coarse.Algebra.MonoidAlgebra.Entry
 public import Coarse.Topology.CoarseSpace.Algebra.CoarselyBoundedMod
 public import Coarse.Topology.CoarseSpace.Algebra.UniformlyControlledSMul
 public import Coarse.Topology.CoarseSpace.Metric.Basic
@@ -18,17 +16,18 @@ public import Mathlib.Algebra.Group.Subgroup.MulOpposite
 # Translation algebras
 
 The translation algebra of a coarse space `X` over a commutative ring `k` consists of the
-endomorphisms of the free module `X →₀ k` whose support is a controlled set. For a group acting
+endomorphisms of the free module `k[X]` whose support is a controlled set. For a group acting
 on `X`, the invariant translation algebra consists of those that commute with the action. On a
 connected coarse space, the invariant endomorphisms supported near one orbit are absorbed by
 products with invariant endomorphisms.
 
 ## Main definitions
 
-* `CoarseSpace.translationAlgebra k X`: the subalgebra of the endomorphisms of `X →₀ k` with
+* `CoarseSpace.translationAlgebra k X`: the subalgebra of the endomorphisms of `k[X]` with
   controlled support.
 * `CoarseSpace.invariantTranslationAlgebra k X H`: for a group `H` acting on `X`, the subalgebra
-  of the endomorphisms with controlled support that commute with the action of `H` on `X →₀ k`.
+  of the endomorphisms with controlled support that commute with the permutation representation
+  of `H` on `k[X]`.
 * `CoarseSpace.orbitLocal k X H`: for a connected coarse space, the submodule of the elements of
   the invariant translation algebra whose nonzero columns are bounded modulo `H`.
 
@@ -39,8 +38,8 @@ products with invariant endomorphisms.
   under the group.
 * `Metric.mem_translationAlgebra_iff`: on a pseudometric space, an endomorphism has controlled
   support if and only if it has finite propagation.
-* `CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra`: the commutator with pointwise
-  multiplication by a function that the action changes by constants preserves the invariant
+* `CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra`: the commutator with the diagonal
+  endomorphism of a function that the action changes by constants preserves the invariant
   translation algebra.
 * `CoarseSpace.mul_mem_orbitLocal_left`, `CoarseSpace.mul_mem_orbitLocal_right`: the product of
   an element of the invariant translation algebra and an element supported near one orbit is
@@ -48,8 +47,8 @@ products with invariant endomorphisms.
 * `CoarseSpace.centralizer_invariantTranslationAlgebra`: for a free, uniformly controlled action
   on a connected coarse space, the centralizer of the invariant translation algebra is the image
   of the group algebra under the permutation representation.
-* `MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra`: the left translations of a
-  group algebra lie in the invariant translation algebra of right multiplication by a subgroup.
+* `MonoidAlgebra.lmul_mem_invariantTranslationAlgebra`: left multiplication by an element of a
+  group algebra lies in the invariant translation algebra of right multiplication by a subgroup.
 
 ## Implementation notes
 
@@ -69,7 +68,7 @@ coarse space, translation algebra, finite propagation, controlled support
 
 @[expose] public section
 
-open CoarseSpace Set
+open CoarseSpace Set MonoidAlgebra
 
 noncomputable section
 
@@ -82,10 +81,10 @@ section Algebra
 variable [CommSemiring k] [CoarseSpace X]
 
 /-- The **translation algebra** of a coarse space `X` over `k`: the endomorphisms of the free
-module `X →₀ k` whose support is controlled.
+module `k[X]` whose support is controlled.
 
 [J. Roe, *Lectures on Coarse Geometry*][roe2003], Definition 4.2. -/
-def translationAlgebra : Subalgebra k (Module.End k (X →₀ k)) where
+def translationAlgebra : Subalgebra k (Module.End k k[X]) where
   carrier := {T | IsControlled T.entrySupport}
   mul_mem' hS hT := (hS.comp hT).subset (Module.End.entrySupport_mul_subset _ _)
   add_mem' hS hT := (hS.union hT).subset (Module.End.entrySupport_add_subset _ _)
@@ -95,45 +94,45 @@ def translationAlgebra : Subalgebra k (Module.End k (X →₀ k)) where
       ((Module.End.entrySupport_smul_subset c 1).trans Module.End.entrySupport_one_subset)
 
 variable {k X} in
-theorem mem_translationAlgebra {T : Module.End k (X →₀ k)} :
+theorem mem_translationAlgebra {T : Module.End k k[X]} :
     T ∈ translationAlgebra k X ↔ IsControlled T.entrySupport := .rfl
 
 /-- The **invariant translation algebra** of a group `H` acting on a coarse space `X`: the
-endomorphisms of `X →₀ k` with controlled support that commute with the maps induced by the
-elements of `H`. -/
+endomorphisms of `k[X]` with controlled support that commute with the permutation representation
+of `H`. -/
 def invariantTranslationAlgebra (H : Type*) [Group H] [MulAction H X] :
-    Subalgebra k (Module.End k (X →₀ k)) :=
+    Subalgebra k (Module.End k k[X]) :=
   translationAlgebra k X ⊓
-    Subalgebra.centralizer k (Set.range fun h : H ↦ Finsupp.lmapDomain k k (h • · : X → X))
+    Subalgebra.centralizer k (Set.range (Representation.ofMulAction k H X))
 
 variable {k X} in
-/-- An endomorphism of `X →₀ k` lies in the invariant translation algebra of a group `H` if and
+/-- An endomorphism of `k[X]` lies in the invariant translation algebra of a group `H` if and
 only if its support is controlled and its entries are invariant under `H`. -/
 theorem mem_invariantTranslationAlgebra_iff {H : Type*} [Group H] [MulAction H X]
-    {T : Module.End k (X →₀ k)} :
+    {T : Module.End k k[X]} :
     T ∈ invariantTranslationAlgebra k X H ↔
       T ∈ translationAlgebra k X ∧
         ∀ (h : H) (x y : X), T.entry (h • x) (h • y) = T.entry x y := by
   rw [invariantTranslationAlgebra, Algebra.mem_inf, Subalgebra.mem_centralizer_iff]
   refine and_congr_right fun _ ↦ ⟨fun hc h ↦ ?_, ?_⟩
-  · exact (Module.End.commute_lmapDomain_smul_iff T h).mp (hc _ ⟨h, rfl⟩).symm
+  · exact (Module.End.commute_ofMulAction_iff T h).mp (hc _ ⟨h, rfl⟩).symm
   · rintro hT _ ⟨h, rfl⟩
-    exact ((Module.End.commute_lmapDomain_smul_iff T h).mpr (hT h)).eq.symm
+    exact ((Module.End.commute_ofMulAction_iff T h).mpr (hT h)).eq.symm
 
 end Algebra
 
 /-- If a function `F` on `X` satisfies `F (h • x) = F x + κ h` for all `h` and `x`, then the
-commutator of pointwise multiplication by `F` with an element of the invariant translation
+commutator of the diagonal endomorphism of `F` with an element of the invariant translation
 algebra lies in the invariant translation algebra. -/
-theorem lie_lsmul_mem_invariantTranslationAlgebra {k X H : Type*} [CommRing k] [CoarseSpace X]
+theorem lie_diagonal_mem_invariantTranslationAlgebra {k X H : Type*} [CommRing k] [CoarseSpace X]
     [Group H] [MulAction H X] {F : X → k} {κ : H → k}
-    (hF : ∀ (h : H) (x : X), F (h • x) = F x + κ h) {T : Module.End k (X →₀ k)}
+    (hF : ∀ (h : H) (x : X), F (h • x) = F x + κ h) {T : Module.End k k[X]}
     (hT : T ∈ invariantTranslationAlgebra k X H) :
-    ⁅Algebra.lsmul k k (X →₀ k) F, T⁆ ∈ invariantTranslationAlgebra k X H := by
+    ⁅MonoidAlgebra.diagonal F, T⁆ ∈ invariantTranslationAlgebra k X H := by
   rw [mem_invariantTranslationAlgebra_iff] at hT ⊢
-  refine ⟨(mem_translationAlgebra.mp hT.1).subset (Module.End.entrySupport_lie_lsmul_subset F T),
+  refine ⟨(mem_translationAlgebra.mp hT.1).subset (Module.End.entrySupport_lie_diagonal_subset F T),
     fun h x y ↦ ?_⟩
-  rw [Module.End.entry_lie_lsmul, Module.End.entry_lie_lsmul, hF, hF, hT.2]
+  rw [Module.End.entry_lie_diagonal, Module.End.entry_lie_diagonal, hF, hF, hT.2]
   ring
 
 section OrbitLocal
@@ -145,7 +144,7 @@ variable [CommSemiring k] [CoarseSpace X] [IsConnectedSpace X] (H : Type*) [Grou
 space that are **supported near one orbit**: their nonzero columns are bounded modulo `H`. They
 form a submodule, which products with elements of the invariant translation algebra preserve: see
 `mul_mem_orbitLocal_left` and `mul_mem_orbitLocal_right`. -/
-def orbitLocal : Submodule k (Module.End k (X →₀ k)) where
+def orbitLocal : Submodule k (Module.End k k[X]) where
   carrier := {T | T ∈ invariantTranslationAlgebra k X H ∧
     IsCoarselyBoundedMod H T.entrySupport.cod}
   zero_mem' := ⟨zero_mem _, isCoarselyBoundedMod_empty.mono fun _ ⟨_, h⟩ ↦ (h rfl).elim⟩
@@ -161,13 +160,13 @@ def orbitLocal : Submodule k (Module.End k (X →₀ k)) where
 
 variable {k X H}
 
-theorem mem_orbitLocal {T : Module.End k (X →₀ k)} :
+theorem mem_orbitLocal {T : Module.End k k[X]} :
     T ∈ orbitLocal k X H ↔ T ∈ invariantTranslationAlgebra k X H ∧
       IsCoarselyBoundedMod H T.entrySupport.cod := .rfl
 
 /-- The product of an element of the invariant translation algebra and an element supported near
 one orbit is supported near one orbit. -/
-theorem mul_mem_orbitLocal_left {T J : Module.End k (X →₀ k)}
+theorem mul_mem_orbitLocal_left {T J : Module.End k k[X]}
     (hT : T ∈ invariantTranslationAlgebra k X H) (hJ : J ∈ orbitLocal k X H) :
     T * J ∈ orbitLocal k X H := by
   refine ⟨mul_mem hT hJ.1, hJ.2.mono ?_⟩
@@ -177,7 +176,7 @@ theorem mul_mem_orbitLocal_left {T J : Module.End k (X →₀ k)}
 
 /-- The product of an element supported near one orbit and an element of the invariant
 translation algebra is supported near one orbit. -/
-theorem mul_mem_orbitLocal_right {T J : Module.End k (X →₀ k)}
+theorem mul_mem_orbitLocal_right {T J : Module.End k k[X]}
     (hT : T ∈ invariantTranslationAlgebra k X H) (hJ : J ∈ orbitLocal k X H) :
     J * T ∈ orbitLocal k X H := by
   have hT' := mem_invariantTranslationAlgebra_iff.mp hT
@@ -190,23 +189,23 @@ theorem mul_mem_orbitLocal_right {T J : Module.End k (X →₀ k)}
 
 /-- Let a group `H` act freely on a connected coarse space `X` by a uniformly controlled action.
 The centralizer of the invariant translation algebra is the image of the group algebra of `H`
-under the permutation representation: an endomorphism of `X →₀ k` commutes with every element of
-the invariant translation algebra if and only if it is a finite linear combination of the maps
-induced by the elements of `H`. -/
+under the permutation representation: an endomorphism of `k[X]` commutes with every element of
+the invariant translation algebra if and only if it is a finite linear combination of the
+endomorphisms by which the elements of `H` act. -/
 theorem centralizer_invariantTranslationAlgebra [UniformlyControlledSMul H X] [IsCancelSMul H X] :
-    Subalgebra.centralizer k (invariantTranslationAlgebra k X H : Set (Module.End k (X →₀ k))) =
-      (Representation.ofMulActionFinsupp k H X).asAlgebraHom.range := by
+    Subalgebra.centralizer k (invariantTranslationAlgebra k X H : Set (Module.End k k[X])) =
+      (Representation.ofMulAction k H X).asAlgebraHom.range := by
   sorry
 
 end OrbitLocal
 
 end CoarseSpace
 
-/-- On a pseudometric space, an endomorphism of `X →₀ k` lies in the translation algebra if and
+/-- On a pseudometric space, an endomorphism of `k[X]` lies in the translation algebra if and
 only if it has finite propagation: its entries vanish at pairs of points at distance greater than
 some `r`. -/
 theorem Metric.mem_translationAlgebra_iff {k X : Type*} [CommSemiring k] [PseudoMetricSpace X]
-    {T : Module.End k (X →₀ k)} :
+    {T : Module.End k k[X]} :
     T ∈ translationAlgebra k X ↔ ∃ r : ℝ, ∀ x y : X, r < dist x y → T.entry x y = 0 := by
   rw [mem_translationAlgebra, Metric.isControlled_iff]
   refine exists_congr fun r ↦ ⟨fun h x y hxy ↦ ?_, fun h p hp ↦ ?_⟩
@@ -215,19 +214,17 @@ theorem Metric.mem_translationAlgebra_iff {k X : Type*} [CommSemiring k] [Pseudo
   · by_contra hr
     exact hp (h p.1 p.2 (not_le.mp hr))
 
-/-- If every left multiplication of a group `G` is close to the identity, then the left
-translations of the group algebra lie in the invariant translation algebra of right
-multiplication by any subgroup. -/
-theorem MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra {k G : Type*}
-    [CommSemiring k] [Group G] [CoarseSpace G] (hG : ∀ g : G, (g * · : G → G) =ᶜ id)
-    (K : Subgroup G) (a : MonoidAlgebra k G) :
-    MonoidAlgebra.leftTranslation k G a ∈ invariantTranslationAlgebra k G K.op := by
+/-- If every left multiplication of a group `G` is close to the identity, then left
+multiplication by an element of the group algebra lies in the invariant translation algebra of
+right multiplication by any subgroup. -/
+theorem MonoidAlgebra.lmul_mem_invariantTranslationAlgebra {k G : Type*} [CommSemiring k]
+    [Group G] [CoarseSpace G] (hG : ∀ g : G, (g * · : G → G) =ᶜ id) (K : Subgroup G) (a : k[G]) :
+    Algebra.lmul k k[G] a ∈ invariantTranslationAlgebra k G K.op := by
   induction a using MonoidAlgebra.induction_on with
   | of g =>
-    have hentry (x y : G) :
-        (MonoidAlgebra.leftTranslation k G (MonoidAlgebra.of k G g)).entry x y =
-          Finsupp.single (g * y) (1 : k) x := by
-      simp [MonoidAlgebra.leftTranslation, Module.End.entry_def]
+    have hentry (x y : G) : (Algebra.lmul k k[G] (of k G g)).entry x y =
+        Finsupp.single (g * y) (1 : k) x := by
+      simp [Module.End.entry_def, of_apply, single_mul_single]
     rw [mem_invariantTranslationAlgebra_iff]
     refine ⟨mem_translationAlgebra.mpr ((hG g).subset ?_), fun h x y ↦ ?_⟩
     · rintro ⟨x, y⟩ hxy

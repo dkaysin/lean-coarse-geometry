@@ -19,10 +19,8 @@ uniformly controlled, the centralizer of the invariant translation algebra is th
 group algebra $k[H]$: an endomorphism of $k[X]$ commutes with the invariant translation algebra
 if and only if it is a finite linear combination of the maps induced by the elements of $H$.
 
-A function $F$ on $X$ gives the diagonal endomorphism $x \mapsto F(x)\,x$. This is the action of
-the functions on $X$ on $k[X]$ by pointwise multiplication, Mathlib's \texttt{Algebra.lsmul}. Its
-commutator with $T$ has the entry $(F(x) - F(y))\,T_{xy}$ at $(x, y)$, so its support lies in that
-of $T$. If
+A function $F$ on $X$ gives the diagonal endomorphism $x \mapsto F(x)\,x$. Its commutator with
+$T$ has the entry $(F(x) - F(y))\,T_{xy}$ at $(x, y)$, so its support lies in that of $T$. If
 $F(h \cdot x) - F(x)$ does not depend on $x$ for each $h \in H$, the commutator of an invariant
 endomorphism is invariant.
 
@@ -51,7 +49,9 @@ controlled actions are those of Chapter~\ref{chap:coarse-actions}.
 \section*{Entries and supports}
 
 Throughout, $k$ is a commutative ring, $X$ is a set, and $k[X]$ is the free $k$-module on $X$
-with basis $(e_x)_{x \in X}$.
+with basis $(e_x)_{x \in X}$. In Lean it is \texttt{MonoidAlgebra k X}, as in Mathlib's
+permutation representation \texttt{Representation.ofMulAction}; no multiplication on $X$ is
+used.
 
 \inputleannode{Module.End.entrySupport}
 
@@ -60,7 +60,9 @@ entries.
 
 \inputleannode{Module.End.entrySupport_mul_subset}
 
-\inputleannode{Module.End.entry_lie_lsmul}
+\inputleannode{MonoidAlgebra.diagonal}
+
+\inputleannode{Module.End.entry_lie_diagonal}
 
 \section*{The translation algebra}
 
@@ -74,7 +76,10 @@ and the diagonal is controlled. The diagonal endomorphisms lie in it for the sam
 
 \section*{Group actions}
 
-\inputleannode{Representation.ofMulActionFinsupp}
+Let a group $H$ act on $X$. For $h \in H$ let $\rho_h$ be the endomorphism of $k[X]$ with
+$e_x \mapsto e_{h \cdot x}$. The map $h \mapsto \rho_h$ is the permutation representation of $H$
+on $k[X]$, Mathlib's \texttt{Representation.ofMulAction}, and it extends to a homomorphism of
+algebras from the group algebra $k[H]$ to the endomorphisms of $k[X]$.
 
 \inputleannode{CoarseSpace.invariantTranslationAlgebra}
 
@@ -93,7 +98,7 @@ $T_{x'b} \ne 0$ for some $b \in B$ form a bounded set.
 
 \inputleannode{CoarseSpace.mul_mem_orbitLocal_left}
 
-\inputleannode{CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra}
+\inputleannode{CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra}
 
 \inputleannode{CoarseSpace.centralizer_invariantTranslationAlgebra}
 
@@ -102,9 +107,11 @@ image of $k[H]$. So, for a free action, each of the two algebras determines the 
 
 \section*{Groups}
 
-\inputleannode{MonoidAlgebra.leftTranslation}
+For a group $G$ the free module $k[G]$ is the group algebra itself, and left multiplication by
+its elements is Mathlib's \texttt{Algebra.lmul}. It is the homomorphism of the permutation
+representation of $G$ acting on itself by left multiplication.
 
-\inputleannode{MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra}
+\inputleannode{MonoidAlgebra.lmul_mem_invariantTranslationAlgebra}
 
 The hypothesis holds for the coarse structure of the left translations of $G$
 (Chapter~\ref{chap:coarse-actions}) and for the metric coarse structure of a right-invariant
@@ -126,5 +133,5 @@ It is closed under products: if the entries of $S$ and $T$ are bounded by $C_S$ 
 every section $\{y : S_{xy} \ne 0\}$ has at most $n$ points, then
 $\|(ST)_{xz}\| = \|\sum_y S_{xy} T_{yz}\| \le n\, C_S C_T$. It contains the diagonal endomorphism
 of every bounded function and, for a group as in
-Lemma~\ref{MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra}, the image of the
+Lemma~\ref{MonoidAlgebra.lmul_mem_invariantTranslationAlgebra}, the image of the
 group algebra, whose elements have finitely many distinct entries.
