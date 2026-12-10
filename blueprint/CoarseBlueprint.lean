@@ -1115,8 +1115,7 @@ attribute [blueprint "MulAction.mem_range_coboundary_iff" (latexEnv := "lemma")
     $y \in G$, the two ways of writing $y h = (y h y^{-1})\, y$ give
     $\chi(h, u) + \chi(y, u) = \chi(y, u) + \chi(y h y^{-1}, y \cdot u)$, so
     $\chi(y h y^{-1}, y \cdot u) = \chi(h, u)$, and $G_{y \cdot u} = y\, G_u\, y^{-1}$. For a
-    transitive action this gives the second statement. -/)
-  (proofUses := ["MulAction.coboundary", "MulAction.loopRestriction"])]
+    transitive action this gives the second statement. -/)]
   MulAction.mem_range_coboundary_iff MulAction.ker_loopRestriction
 
 attribute [blueprint "MulAction.quotientEquivAdmissible"
@@ -1157,8 +1156,7 @@ attribute [blueprint "MulAction.locallyFiniteCharactersEquivCocycles"
     For a finitely supported $f$ and $a = \sum_x f(x)\, x$,
     \[ c_{\delta f}(g) = \sum_x f(g \cdot x)\,(g \cdot x) - \sum_x f(x)\,(g \cdot x)
        = a - g \cdot a, \]
-    so the finite coboundaries go onto the $1$-coboundaries. -/)
-  (proofUses := ["MulAction.characters", "MulAction.coboundary"])]
+    so the finite coboundaries go onto the $1$-coboundaries. -/)]
   MulAction.locallyFiniteCharactersEquivCocycles MulAction.cochain MulAction.cochain_injective
   MulAction.range_cochain MulAction.map_finiteCoboundaries
 
@@ -1197,8 +1195,7 @@ attribute [blueprint "MulAction.charactersEquivHeightFunctions"
     And $F_\chi(x) = F(x) - F(1) = F(x)$.
 
     Every point is $x \cdot u$ for some $x \in G$, so by the first identity the support of
-    $\chi(g, \cdot)$ is the set of points $x \cdot u$ with $F_\chi(g x) \ne F_\chi(x)$. -/)
-  (proofUses := ["MulAction.heightFunctions", "MulAction.loopRestriction"])]
+    $\chi(g, \cdot)$ is the set of points $x \cdot u$ with $F_\chi(g x) \ne F_\chi(x)$. -/)]
   MulAction.charactersEquivHeightFunctions MulAction.heightFunction_bijective
   MulAction.mem_locallyFiniteCharacters_iff_heightFunction
 
@@ -1226,8 +1223,7 @@ attribute [blueprint "MulAction.flux_coboundary_eq_zero" (latexEnv := "lemma")
     bijection of $A$. So $\Phi_{\delta f}(U) = \sum_{x \in A} \bigl(f(\sigma(x)) - f(x)\bigr)$,
     where the terms vanish outside the finite set $A \cap (S \cup \sigma^{-1}(S))$, $S$ the
     support of $f$. Both $\sum_{x \in A} f(\sigma(x))$ and $\sum_{x \in A} f(x)$ are finite
-    sums, and they are equal because $\sigma$ is a bijection of $A$. -/)
-  (proofUses := ["MulAction.flux", "MulAction.coboundary"])]
+    sums, and they are equal because $\sigma$ is a bijection of $A$. -/)]
   MulAction.flux_coboundary_eq_zero
 
 attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff"
@@ -1247,9 +1243,7 @@ attribute [blueprint "MulAction.coboundary_mem_locallyFiniteCharacters_iff"
     which is $G$: the support of $\chi(g_2 g_1, \cdot)$ lies in the union of the support of
     $\chi(g_1, \cdot)$ and the preimage under $g_1$ of the support of $\chi(g_2, \cdot)$, and the
     support of $\chi(g^{-1}, \cdot)$ is the image under $g$ of the support of
-    $\chi(g, \cdot)$. -/)
-  (proofUses := ["MulAction.coboundary", "SimpleGraph.almostConst",
-    "Quiver.SchreierGraph.toSimpleGraph"])]
+    $\chi(g, \cdot)$. -/)]
   MulAction.coboundary_mem_locallyFiniteCharacters_iff
 
 attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient"
@@ -1272,9 +1266,7 @@ attribute [blueprint "MulAction.finrank_locallyFiniteCoboundaries_quotient"
     The space $A / F$ has dimension $n$
     (Theorem~\ref{SimpleGraph.finrank_almostConst_quotient}). The constant function $1$ is not
     finitely supported, as $X$ is infinite, so its image spans a line in $A / F$, and
-    $A / (F + k \cdot 1)$ is the quotient of $A / F$ by this line. Its dimension is $n - 1$. -/)
-  (proofUses := ["MulAction.coboundary_mem_locallyFiniteCharacters_iff",
-    "SimpleGraph.finrank_almostConst_quotient"])]
+    $A / (F + k \cdot 1)$ is the quotient of $A / F$ by this line. Its dimension is $n - 1$. -/)]
   MulAction.finrank_locallyFiniteCoboundaries_quotient
 
 /-! ## Derivations of group algebras

@@ -10,6 +10,9 @@ public import Coarse.Combinatorics.SimpleGraph.Ends.AlmostConst
 public import Coarse.Combinatorics.SimpleGraph.Ends.NumEnds
 public import Coarse.GroupTheory.GroupAction.Character
 
+import Mathlib.LinearAlgebra.Dimension.DivisionRing
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+
 /-!
 # Locally finite coboundaries and the ends of a Schreier graph
 
@@ -56,7 +59,46 @@ theorem coboundary_mem_locallyFiniteCharacters_iff
     (hι : Subgroup.closure (Set.range ι) = ⊤) (f : X → k) :
     coboundary k G X f ∈ locallyFiniteCharacters k G X ↔
       f ∘ (SchreierGraph.equiv X ι).symm ∈ (toSimpleGraph (V := X) ι).almostConst k := by
-  sorry
+  change _ ↔ {p : SchreierGraph X ι × SchreierGraph X ι | (toSimpleGraph ι).Adj p.1 p.2 ∧
+    f p.1.toVertex ≠ f p.2.toVertex}.Finite
+  constructor
+  · -- An edge along which `f` changes comes from a generator `ι s` and a point of the support
+    -- of the coboundary at `ι s`.
+    rintro ⟨-, hfin⟩
+    refine (Set.finite_iUnion fun s ↦
+      ((hfin (ι s)).image fun x ↦ (ofVertex x, ofVertex (ι s • x))).union
+        ((hfin (ι s)).image fun x ↦ (ofVertex (ι s • x), ofVertex x))).subset ?_
+    rintro ⟨a, b⟩ ⟨hab, hne⟩
+    dsimp only at hab hne
+    obtain ⟨-, ⟨⟨s, hs⟩⟩ | ⟨⟨s, hs⟩⟩⟩ := (SimpleGraph.fromRel_adj _ _ _).1 hab
+    · subst hs
+      refine Set.mem_iUnion.2 ⟨s, Or.inl ⟨a.toVertex, ?_, rfl⟩⟩
+      rw [Function.mem_support, coboundary_apply, sub_ne_zero]
+      exact fun h ↦ hne h.symm
+    · subst hs
+      refine Set.mem_iUnion.2 ⟨s, Or.inr ⟨b.toVertex, ?_, rfl⟩⟩
+      rw [Function.mem_support, coboundary_apply, sub_ne_zero]
+      exact hne
+  · -- The support of the coboundary at a generator is in the set of edges along which `f` changes.
+    intro hE
+    refine mem_locallyFiniteCharacters_of_closure (coboundary_mem_characters f) hι ?_
+    rintro _ ⟨s, rfl⟩
+    refine ((hE.image Prod.fst).image SchreierGraph.toVertex).subset fun x hx ↦ ?_
+    have hfx : f (ι s • x) ≠ f x := by simpa [coboundary_apply, sub_eq_zero] using hx
+    refine ⟨ofVertex x, ⟨(ofVertex x, ofVertex (ι s • x)), ⟨?_, hfx.symm⟩, rfl⟩, rfl⟩
+    refine (SimpleGraph.fromRel_adj _ _ _).2 ⟨fun h ↦ hfx ?_, Or.inl ⟨⟨s, rfl⟩⟩⟩
+    rw [show ι s • x = x from congrArg SchreierGraph.toVertex h.symm]
+
+/-- Dividing by the line through a nonzero vector lowers the dimension by one. -/
+private theorem finrank_quotient_span_singleton {M : Type*} [AddCommGroup M] [Module k M]
+    {v : M} (hv : v ≠ 0) : Module.finrank k (M ⧸ k ∙ v) = Module.finrank k M - 1 := by
+  by_cases hM : Module.Finite k M
+  · have := Submodule.finrank_quotient_add_finrank (k ∙ v)
+    rw [finrank_span_singleton hv] at this
+    omega
+  · have : ¬Module.Finite k (M ⧸ k ∙ v) := fun _ ↦
+      hM (Module.Finite.of_submodule_quotient (k ∙ v))
+    rw [Module.finrank_of_not_finite hM, Module.finrank_of_not_finite this]
 
 /-- For a transitive action on an infinite set whose Schreier graph, for a finite generating
 family, has `n` ends, the locally finite coboundaries modulo the coboundaries of finitely
@@ -72,6 +114,83 @@ theorem finrank_locallyFiniteCoboundaries_quotient [IsPretransitive G X] [Infini
       (locallyFiniteCoboundaries k G X ⧸
         (finiteCoboundaries k G X).comap (locallyFiniteCoboundaries k G X).subtype) =
       n - 1 := by
-  sorry
+  set Γ := toSimpleGraph (V := X) ι
+  set e := SchreierGraph.equiv X ι
+  have : Infinite (SchreierGraph X ι) := Infinite.of_injective _ e.injective
+  set A := Γ.almostConst k
+  set F := (LinearMap.range (Finsupp.lcoeFun : (SchreierGraph X ι →₀ k) →ₗ[k] _ → k)).comap
+    A.subtype
+  have hA (f : X → k) : coboundary k G X f ∈ locallyFiniteCharacters k G X ↔ f ∘ e.symm ∈ A :=
+    coboundary_mem_locallyFiniteCharacters_iff k hι f
+  -- `Ψ a` is the coboundary of `a`, read as a function on `X`
+  let Ψ : A →ₗ[k] locallyFiniteCoboundaries k G X :=
+    LinearMap.codRestrict _ (coboundary k G X ∘ₗ LinearMap.funLeft k k e ∘ₗ A.subtype)
+      fun a ↦ ⟨(hA _).2 (by
+        convert a.property using 1
+        exact funext fun x ↦ congrArg (a : SchreierGraph X ι → k) (e.apply_symm_apply x)),
+        ⟨_, rfl⟩⟩
+  have hΨ : Function.Surjective Ψ := by
+    rintro ⟨_, hχ, f, rfl⟩
+    refine ⟨⟨f ∘ e.symm, (hA f).1 hχ⟩, Subtype.ext ?_⟩
+    exact congrArg (coboundary k G X) (funext fun x ↦ congrArg f (e.symm_apply_apply x))
+  have hΨa (a : A) : (Ψ a : G → X → k) = coboundary k G X ((a : SchreierGraph X ι → k) ∘ e) :=
+    rfl
+  set N := (finiteCoboundaries k G X).comap (locallyFiniteCoboundaries k G X).subtype
+  let Φ := N.mkQ ∘ₗ Ψ
+  have hΦ : Function.Surjective Φ := (Submodule.mkQ_surjective N).comp hΨ
+  let c : A := ⟨1, (hA 1).1 (by
+    rw [show coboundary k G X 1 = 0 by ext; simp]
+    exact zero_mem _)⟩
+  have hker : LinearMap.ker Φ = F ⊔ k ∙ c := by
+    refine le_antisymm (fun a ha ↦ ?_)
+      (sup_le (fun a ha ↦ ?_) ((Submodule.span_singleton_le_iff_mem _ _).2 ?_))
+    · rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
+        Submodule.Quotient.mk_eq_zero, Submodule.mem_comap] at ha
+      obtain ⟨h, hh⟩ := ha
+      obtain ⟨x₀⟩ := ‹Infinite X›.nonempty
+      -- `a ∘ e - h` has zero coboundary, so it is constant since the action is transitive
+      have hconst (x : X) : (a : SchreierGraph X ι → k) (e x) - h x =
+          (a : SchreierGraph X ι → k) (e x₀) - h x₀ := by
+        obtain ⟨g, rfl⟩ := exists_smul_eq G x₀ x
+        have := congrFun (congrFun hh g) x₀
+        rw [LinearMap.comp_apply, Submodule.subtype_apply, hΨa] at this
+        simp only [coboundary_apply, Finsupp.lcoeFun_apply, Function.comp_apply] at this
+        exact sub_eq_sub_iff_sub_eq_sub.2 this.symm
+      refine Submodule.mem_sup.2 ⟨a - ((a : SchreierGraph X ι → k) (e x₀) - h x₀) • c,
+        ⟨Finsupp.equivMapDomain e h, ?_⟩, _,
+        Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self c), sub_add_cancel _ _⟩
+      ext v
+      obtain ⟨x, rfl⟩ := e.surjective v
+      simp [c, ← hconst x]
+    · obtain ⟨h, hh⟩ := ha
+      rw [Submodule.subtype_apply] at hh
+      rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
+        Submodule.Quotient.mk_eq_zero, Submodule.mem_comap]
+      refine ⟨Finsupp.equivMapDomain e.symm h, ?_⟩
+      rw [LinearMap.comp_apply, Submodule.subtype_apply, hΨa, ← hh]
+      congr 1
+    · rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
+        Submodule.Quotient.mk_eq_zero, Submodule.mem_comap]
+      refine ⟨0, ?_⟩
+      rw [map_zero, Submodule.subtype_apply, hΨa]
+      ext
+      simp [c]
+  -- the constant function `1` is not finitely supported since `X` is infinite
+  have hc : F.mkQ c ≠ 0 := by
+    rw [Ne, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
+    rintro ⟨h, hh⟩
+    refine Set.infinite_univ (h.support.finite_toSet.subset fun v _ ↦ ?_)
+    rw [Finset.mem_coe, Finsupp.mem_support_iff, ← Finsupp.lcoeFun_apply (R := k), hh]
+    exact one_ne_zero
+  calc Module.finrank k (locallyFiniteCoboundaries k G X ⧸ N)
+      = Module.finrank k (A ⧸ LinearMap.ker Φ) :=
+        (Φ.quotKerEquivOfSurjective hΦ).symm.finrank_eq
+    _ = Module.finrank k ((A ⧸ F) ⧸ k ∙ F.mkQ c) := by
+        rw [hker, ← (Submodule.quotientQuotientEquivQuotient F _ le_sup_left).finrank_eq,
+          Submodule.map_sup, Submodule.mkQ_map_self, bot_sup_eq, Submodule.map_span,
+          Set.image_singleton]
+    _ = n - 1 := by
+        rw [finrank_quotient_span_singleton k hc,
+          Γ.finrank_almostConst_quotient k (connected_toSimpleGraph ι hι) hn]
 
 end MulAction

@@ -112,6 +112,38 @@ theorem locallyFiniteCharacters_le_characters :
     locallyFiniteCharacters k G X ≤ characters k G X :=
   fun _ hχ ↦ hχ.1
 
+variable {k G X} in
+/-- A character is locally finite as soon as `χ g` has finite support for every `g` in a set that
+generates `G`. -/
+theorem mem_locallyFiniteCharacters_of_closure {χ : G → X → k} (hχ : χ ∈ characters k G X)
+    {s : Set G} (hs : Subgroup.closure s = ⊤) (h : ∀ g ∈ s, (Function.support (χ g)).Finite) :
+    χ ∈ locallyFiniteCharacters k G X := by
+  refine ⟨hχ, fun g ↦ ?_⟩
+  have h1 : ∀ x, χ 1 x = 0 := fun x ↦ by simpa using hχ 1 1 x
+  have hg : g ∈ Subgroup.closure s := hs ▸ Subgroup.mem_top g
+  induction hg using Subgroup.closure_induction with
+  | mem g hg => exact h g hg
+  | one => simp [Function.support, h1]
+  | mul g₁ g₂ _ _ ih₁ ih₂ =>
+    -- `χ (g₁ * g₂) x = χ g₂ x + χ g₁ (g₂ • x)`.
+    refine (ih₂.union (ih₁.preimage (MulAction.injective g₂).injOn)).subset fun x hx ↦ ?_
+    by_contra hn
+    simp only [Set.mem_union, Function.mem_support, Set.mem_preimage, not_or, not_not] at hn
+    exact hx (by rw [hχ g₂ g₁ x, hn.1, hn.2, add_zero])
+  | inv g _ ih =>
+    -- `χ g⁻¹ x = -χ g (g⁻¹ • x)`.
+    refine (ih.preimage (MulAction.injective g⁻¹).injOn).subset fun x hx h0 ↦ hx ?_
+    have e := hχ g g⁻¹ (g⁻¹ • x)
+    rw [inv_mul_cancel, h1, smul_inv_smul, h0, zero_add] at e
+    exact e.symm
+
+variable {k G X} in
+/-- The value of a character at `x • u` is the difference of its values at `u`. -/
+theorem characters_apply_smul (χ : characters k G X) (g x : G) (u : X) :
+    (χ : G → X → k) g (x • u) = (χ : G → X → k) (g * x) u - (χ : G → X → k) x u := by
+  rw [χ.property x g u]
+  abel
+
 /-! ### Coboundaries -/
 
 /-- The **coboundary** of a function `f` on `X` is the function `fun g x ↦ f (g • x) - f x`. A
@@ -135,6 +167,25 @@ theorem coboundary_apply (f : X → k) (g : G) (x : X) :
 /-- The **finite coboundaries**: the coboundaries of the finitely supported functions. -/
 noncomputable def finiteCoboundaries : Submodule k (G → X → k) :=
   LinearMap.range (coboundary k G X ∘ₗ (Finsupp.lcoeFun : (X →₀ k) →ₗ[k] X → k))
+
+variable {k G X} in
+/-- A coboundary is a character. -/
+theorem coboundary_mem_characters (f : X → k) : coboundary k G X f ∈ characters k G X := by
+  intro g₁ g₂ x
+  simp only [coboundary_apply, mul_smul]
+  abel
+
+/-- The finite coboundaries are locally finite characters. -/
+theorem finiteCoboundaries_le_locallyFiniteCharacters :
+    finiteCoboundaries k G X ≤ locallyFiniteCharacters k G X := by
+  rintro _ ⟨f, rfl⟩
+  refine ⟨coboundary_mem_characters _, fun g ↦ ?_⟩
+  have hf : (Function.support f).Finite := by
+    rw [Finsupp.fun_support_eq]
+    exact f.support.finite_toSet
+  have h : (Function.support fun x ↦ f (g • x)).Finite :=
+    hf.preimage (MulAction.injective g).injOn
+  exact (h.union hf).subset (Function.support_sub _ _)
 
 /-- The **locally finite coboundaries**: the locally finite characters that are coboundaries. -/
 def locallyFiniteCoboundaries : Submodule k (G → X → k) :=
@@ -177,14 +228,56 @@ zero. -/
 theorem mem_range_coboundary_iff (χ : characters k G X) :
     (χ : G → X → k) ∈ LinearMap.range (coboundary k G X) ↔
       ∀ u : X, loopRestriction k G X u χ = 0 := by
-  sorry
+  constructor
+  · rintro ⟨f, hf⟩ u
+    ext h
+    simp [← hf, mem_stabilizer_iff.mp h.property]
+  · intro hχ
+    have hloop : ∀ (z : X) (h : G), h • z = z → (χ : G → X → k) h z = 0 := fun z h hh ↦ by
+      simpa using DFunLike.congr_fun (hχ z) (Additive.ofMul (⟨h, hh⟩ : stabilizer G z))
+    -- A potential: fix a point `r y` in the orbit of each `y`, and `τ y` with `τ y • r y = y`.
+    let r : X → X := fun y ↦ Quotient.out (Quotient.mk (orbitRel G X) y)
+    have hr : ∀ y, ∃ g : G, g • r y = y := fun y ↦ by
+      obtain ⟨g, hg⟩ := Quotient.mk_out (s := orbitRel G X) y
+      refine ⟨g⁻¹, ?_⟩
+      simp only [r, ← hg, inv_smul_smul]
+    choose τ hτ using hr
+    have hrs : ∀ (g : G) (y : X), r (g • y) = r y := fun g y ↦
+      congrArg Quotient.out (Quotient.sound ⟨g, rfl⟩)
+    refine ⟨fun y ↦ (χ : G → X → k) (τ y) (r y), ?_⟩
+    funext g y
+    rw [coboundary_apply, hrs]
+    conv_rhs => rw [← hτ y, characters_apply_smul]
+    congr 1
+    have hh : ((τ (g • y))⁻¹ * (g * τ y)) • r y = r y := by
+      have h2 := hτ (g • y)
+      rw [hrs] at h2
+      rw [mul_smul, mul_smul, hτ y, inv_smul_eq_iff, h2]
+    have e := χ.property ((τ (g • y))⁻¹ * (g * τ y)) (τ (g • y)) (r y)
+    rw [mul_inv_cancel_left, hh, hloop _ _ hh, zero_add] at e
+    exact e.symm
 
 /-- For a transitive action, the kernel of the restriction to the loops at a point is the set of
 characters that are coboundaries. -/
 theorem ker_loopRestriction [IsPretransitive G X] (u : X) :
     LinearMap.ker (loopRestriction k G X u) =
       (LinearMap.range (coboundary k G X)).comap (characters k G X).subtype := by
-  sorry
+  ext χ
+  rw [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply, mem_range_coboundary_iff]
+  refine ⟨fun hχ v ↦ ?_, fun hχ ↦ hχ u⟩
+  obtain ⟨y, rfl⟩ := exists_smul_eq G u v
+  ext h
+  -- The value on a loop at `y • u` is the value on the conjugate loop at `u`.
+  have hh : (h : G) • y • u = y • u := h.property
+  have hc : (y⁻¹ * h * y) • u = u := by rw [mul_smul, mul_smul, hh, inv_smul_smul]
+  have e0 : (χ : G → X → k) (y⁻¹ * h * y) u = 0 := by
+    simpa using DFunLike.congr_fun hχ (Additive.ofMul (⟨_, hc⟩ : stabilizer G u))
+  have e1 := χ.property y h u
+  have e2 := χ.property (y⁻¹ * h * y) y u
+  rw [hc, e0, zero_add] at e2
+  simp only [← mul_assoc, mul_inv_cancel, one_mul] at e2
+  rw [e2, left_eq_add] at e1
+  simpa using e1
 
 /-- For a transitive action, a locally finite character restricts to zero on the loops at a point
 if and only if it is a coboundary. -/
@@ -247,7 +340,34 @@ theorem heightFunction_apply (u : X) (χ : characters k G X) (x : G) :
 every height function comes from a character. -/
 theorem heightFunction_bijective [IsPretransitive G X] (u : X) :
     Function.Bijective (heightFunction k G X u) := by
-  sorry
+  refine ⟨fun χ ψ h ↦ Subtype.ext <| funext fun g ↦ funext fun y ↦ ?_, fun F ↦ ?_⟩
+  · obtain ⟨x, rfl⟩ := exists_smul_eq G u y
+    have hx : ∀ z, (χ : G → X → k) z u = (ψ : G → X → k) z u := fun z ↦
+      congrFun (congrArg Subtype.val h) z
+    rw [characters_apply_smul, characters_apply_smul, hx, hx]
+  · obtain ⟨hF1, κ, hκ⟩ := F.property
+    choose σ hσ using fun y : X ↦ exists_smul_eq G u y
+    -- The difference `F (g * x) - F x` depends only on the point `x • u`.
+    have key : ∀ (g x : G) (y : X), x • u = y →
+        (F : G → k) (g * x) - (F : G → k) x =
+          (F : G → k) (g * σ y) - (F : G → k) (σ y) := by
+      intro g x y hxy
+      have hh : x⁻¹ * σ y ∈ stabilizer G u := by
+        rw [mem_stabilizer_iff, mul_smul, hσ, ← hxy, inv_smul_smul]
+      have e1 := hκ (g * x) ⟨_, hh⟩
+      have e2 := hκ x ⟨_, hh⟩
+      simp only [mul_assoc, mul_inv_cancel_left] at e1 e2
+      rw [e1, e2]
+      abel
+    refine ⟨⟨fun g y ↦ (F : G → k) (g * σ y) - (F : G → k) (σ y), ?_⟩, ?_⟩
+    · intro g₁ g₂ y
+      simp only
+      rw [← key g₂ (g₁ * σ y) (g₁ • y) (by rw [mul_smul, hσ]), mul_assoc]
+      abel
+    · apply Subtype.ext
+      funext x
+      change (F : G → k) (x * σ u) - (F : G → k) (σ u) = (F : G → k) x
+      rw [← key x 1 u (one_smul G u), mul_one, hF1, sub_zero]
 
 /-- For a transitive action, the characters are the height functions at a point: `χ` corresponds
 to `x ↦ χ x u`. -/
@@ -265,6 +385,19 @@ theorem mem_locallyFiniteCharacters_iff_heightFunction [IsPretransitive G X] (u 
       ∀ g : G, ((fun x : G ↦ x • u) ''
         {x | (heightFunction k G X u χ : G → k) (g * x) ≠
           (heightFunction k G X u χ : G → k) x}).Finite := by
-  sorry
+  have hset : ∀ g : G, (fun x : G ↦ x • u) ''
+      {x | (heightFunction k G X u χ : G → k) (g * x) ≠ (heightFunction k G X u χ : G → k) x} =
+      Function.support ((χ : G → X → k) g) := by
+    intro g
+    ext y
+    obtain ⟨x, rfl⟩ := exists_smul_eq G u y
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Function.mem_support, heightFunction_apply]
+    constructor
+    · rintro ⟨z, hz, hzy⟩
+      rwa [← hzy, characters_apply_smul, sub_ne_zero]
+    · intro h
+      exact ⟨x, by rwa [characters_apply_smul, sub_ne_zero] at h, rfl⟩
+  simp only [hset]
+  exact and_iff_right χ.property
 
 end MulAction

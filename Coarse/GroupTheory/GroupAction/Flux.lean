@@ -75,6 +75,17 @@ theorem flux_coboundary_eq_zero {k : Type*} [CommRing k] [Group G] [MulAction G 
     (hf : (Function.support f).Finite) {U : Set (G × X)} (hU : IsPartialTranslation U)
     (hU' : Prod.snd '' U = (fun p : G × X ↦ p.1 • p.2) '' U) :
     flux (coboundary k G X f) U = 0 := by
-  sorry
+  have hfin : ∀ φ : G × X → X, Set.InjOn φ U →
+      (U ∩ Function.support fun p ↦ f (φ p)).Finite := fun φ hφ ↦
+    Set.Finite.of_finite_image (hf.subset (by rintro _ ⟨p, hp, rfl⟩; exact hp.2))
+      (hφ.mono Set.inter_subset_left)
+  have hsub : ∑ᶠ p ∈ U, (f (p.1 • p.2) - f p.2) =
+      ∑ᶠ p ∈ U, f (p.1 • p.2) - ∑ᶠ p ∈ U, f p.2 := by
+    simp only [finsum_mem_def, Set.indicator_sub]
+    exact finsum_sub_distrib
+      (by simpa [Function.HasFiniteSupport, Set.support_indicator] using hfin _ hU.injOn_smul)
+      (by simpa [Function.HasFiniteSupport, Set.support_indicator] using hfin _ hU.injOn_snd)
+  simp only [flux, coboundary_apply]
+  rw [hsub, ← finsum_mem_image hU.injOn_smul, ← finsum_mem_image hU.injOn_snd, hU', sub_self]
 
 end MulAction
