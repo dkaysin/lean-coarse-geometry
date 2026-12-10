@@ -1586,23 +1586,17 @@ attribute [blueprint "Module.End.entrySupport_mul_subset" (notReady := true) (la
     one of the terms is. -/)]
   Module.End.entrySupport_mul_subset Module.End.entrySupport_add_subset
 
-attribute [blueprint "Finsupp.diagonal" (notReady := true)
-  (title := /-- Diagonal endomorphism -/)
-  (statement := /-- The \emph{diagonal endomorphism} of a function $F \colon X \to k$ is the
-    endomorphism of $k[X]$ with $e_x \mapsto F(x)\, e_x$. The map $F \mapsto \operatorname{diag} F$
-    is a homomorphism of $k$-algebras from the functions on $X$, with pointwise operations, to the
-    endomorphisms of $k[X]$. -/)]
-  Finsupp.diagonal
-
-attribute [blueprint "Module.End.entry_lie_diagonal" (notReady := true) (latexEnv := "lemma")
+attribute [blueprint "Module.End.entry_lie_lsmul" (notReady := true) (latexEnv := "lemma")
   (title := /-- Commutator with a diagonal endomorphism -/)
-  (statement := /-- For a function $F \colon X \to k$ and an endomorphism $T$ of $k[X]$, the
-    commutator $[\operatorname{diag} F, T] = \operatorname{diag} F \cdot T - T \cdot
-    \operatorname{diag} F$ has the entry $(F(x) - F(y))\, T_{xy}$ at $(x, y)$. In particular its
-    support lies in the support of $T$. -/)
+  (statement := /-- The \emph{diagonal endomorphism} $\operatorname{diag} F$ of a function
+    $F \colon X \to k$ is the endomorphism of $k[X]$ with $e_x \mapsto F(x)\, e_x$, pointwise
+    multiplication by $F$. For an endomorphism $T$ of $k[X]$, the commutator
+    $[\operatorname{diag} F, T] = \operatorname{diag} F \cdot T - T \cdot \operatorname{diag} F$
+    has the entry $(F(x) - F(y))\, T_{xy}$ at $(x, y)$. In particular its support lies in the
+    support of $T$. -/)
   (proof := /-- The coefficient of $e_x$ in $\operatorname{diag} F\,(T e_y)$ is $F(x)\, T_{xy}$, and
     $T (\operatorname{diag} F\, e_y) = F(y)\, T e_y$ has the coefficient $F(y)\, T_{xy}$. -/)]
-  Module.End.entry_lie_diagonal Module.End.entrySupport_lie_diagonal_subset
+  Module.End.entry_lie_lsmul Module.End.entrySupport_lie_lsmul_subset
 
 attribute [blueprint "CoarseSpace.translationAlgebra" (notReady := true)
   (title := /-- Translation algebra, Roe Def.~4.2 -/)
@@ -1628,19 +1622,19 @@ attribute [blueprint "CoarseSpace.invariantTranslationAlgebra" (notReady := true
     $\rho_h$ for every $h \in H$. -/)]
   CoarseSpace.invariantTranslationAlgebra
 
-attribute [blueprint "CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra" (notReady := true)
+attribute [blueprint "CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra" (notReady := true)
   (latexEnv := "lemma")
   (title := /-- Commutators with diagonal endomorphisms stay invariant -/)
   (statement := /-- Let a group $H$ act on a coarse space $X$, and let $F \colon X \to k$ be a
     function such that for every $h \in H$ the difference $F(h \cdot x) - F(x)$ does not depend on
     $x$. If $T$ lies in the invariant translation algebra, so does $[\operatorname{diag} F, T]$. -/)
   (proof := /-- The support of the commutator lies in that of $T$
-    (Lemma~\ref{Module.End.entry_lie_diagonal}), so it is controlled. Let $F(h \cdot x) = F(x) + c$
+    (Lemma~\ref{Module.End.entry_lie_lsmul}), so it is controlled. Let $F(h \cdot x) = F(x) + c$
     for all $x$. Then $\operatorname{diag} F \cdot \rho_h = \rho_h \cdot (\operatorname{diag} F +
     c)$. As $T$ commutes with $\rho_h$ and with the scalar $c$, the commutator $[\operatorname{diag}
     F, T]$ commutes with $\rho_h$. -/)
-  (proofUses := ["Module.End.entry_lie_diagonal"])]
-  CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra
+  (proofUses := ["Module.End.entry_lie_lsmul"])]
+  CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra
 
 attribute [blueprint "MonoidAlgebra.leftTranslation" (notReady := true)
   (title := /-- Left translations of the group algebra -/)

@@ -18,8 +18,10 @@ products with invariant endomorphisms on both sides. If moreover the action is f
 uniformly controlled, an endomorphism of $k[X]$ that commutes with the invariant translation
 algebra is a finite linear combination of the maps induced by the elements of $H$.
 
-A function $F$ on $X$ gives the diagonal endomorphism $x \mapsto F(x)\,x$. Its commutator with
-$T$ has the entry $(F(x) - F(y))\,T_{xy}$ at $(x, y)$, so its support lies in that of $T$. If
+A function $F$ on $X$ gives the diagonal endomorphism $x \mapsto F(x)\,x$. This is the action of
+the functions on $X$ on $k[X]$ by pointwise multiplication, Mathlib's \texttt{Algebra.lsmul}. Its
+commutator with $T$ has the entry $(F(x) - F(y))\,T_{xy}$ at $(x, y)$, so its support lies in that
+of $T$. If
 $F(h \cdot x) - F(x)$ does not depend on $x$ for each $h \in H$, the commutator of an invariant
 endomorphism is invariant.
 
@@ -58,9 +60,7 @@ entries.
 
 \inputleannode{Module.End.entrySupport_mul_subset}
 
-\inputleannode{Finsupp.diagonal}
-
-\inputleannode{Module.End.entry_lie_diagonal}
+\inputleannode{Module.End.entry_lie_lsmul}
 
 \section*{The translation algebra}
 
@@ -114,11 +114,11 @@ bounded (Roe, Proposition 2.19(b)).
   the support of $TJ$ lies in $(H \cdot B')^2$. For $JT$ argue in the same way with $E^{-1}$.
 \end{proof}
 
-\inputleannode{CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra}
+\inputleannode{CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra}
 
 \begin{theorem}[Commutant of the invariant translation algebra]
   \label{CoarseSpace.exists_eq_sum_lmapDomain_of_commute}
-  \uses{CoarseSpace.invariantTranslationAlgebra, Finsupp.diagonal}
+  \uses{CoarseSpace.invariantTranslationAlgebra}
   Let a group $H$ act freely on a connected coarse space $X$ by a uniformly controlled action.
   If an endomorphism $C$ of $k[X]$ commutes with every element of the invariant translation
   algebra, then $C = \sum_{h} c_h\, \rho_h$ for a finitely supported function $c \colon H \to k$.

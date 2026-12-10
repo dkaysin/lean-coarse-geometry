@@ -6,6 +6,7 @@ Authors: Dmitry Kaysin
 module
 
 public import Mathlib.Algebra.Algebra.Pi
+public import Mathlib.Algebra.Algebra.Tower
 public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.Basic.Rel
@@ -16,22 +17,24 @@ public import Mathlib.LinearAlgebra.Finsupp.Defs
 # Entries of endomorphisms of a free module
 
 An endomorphism `T` of the free module `X →₀ k` has an entry at each pair of points of `X`: the
-coefficient of `x` in the image of `y`. This file defines the entries, the set of pairs at which
-the entry is nonzero, and the diagonal endomorphism of a function on `X`.
+coefficient of `x` in the image of `y`. This file defines the entries and the set of pairs at
+which the entry is nonzero.
+
+The *diagonal endomorphism* of a function `F : X → k` is pointwise multiplication by `F`. It is
+`Algebra.lsmul k k (X →₀ k) F`, for the action `Finsupp.pointwiseModule` of the functions on the
+finitely supported functions.
 
 ## Main definitions
 
 * `Module.End.entry T x y`: the coefficient of `x` in `T (Finsupp.single y 1)`.
 * `Module.End.entrySupport T`: the pairs `(x, y)` with `T.entry x y ≠ 0`.
-* `Finsupp.diagonal`: the algebra homomorphism from the functions `X → k` to the endomorphisms
-  of `X →₀ k`, pointwise multiplication.
 
 ## Main statements
 
 * `Module.End.entrySupport_mul_subset`: the support of a product lies in the composition of the
   supports.
-* `Module.End.entry_lie_diagonal`: the commutator of `Finsupp.diagonal F` and `T` has the entry
-  `(F x - F y) * T.entry x y` at `(x, y)`.
+* `Module.End.entry_lie_lsmul`: the commutator of the diagonal endomorphism of `F` and `T` has
+  the entry `(F x - F y) * T.entry x y` at `(x, y)`.
 
 ## Implementation notes
 
@@ -133,38 +136,18 @@ theorem entrySupport_one_subset : (1 : Module.End k (X →₀ k)).entrySupport �
 
 end CommSemiring
 
-end Module.End
-
-/-- The diagonal endomorphism of a function `F : X → k`: pointwise multiplication by `F` on the
-free module `X →₀ k`. It is a homomorphism of algebras from the functions on `X`. -/
-def Finsupp.diagonal [CommSemiring k] : (X → k) →ₐ[k] Module.End k (X →₀ k) where
-  toFun F :=
-    { toFun := fun v ↦ F • v
-      map_add' := smul_add F
-      map_smul' := fun c v ↦ by ext x; simp [mul_left_comm] }
-  map_one' := by ext; simp
-  map_mul' F F' := by ext; simp [mul_assoc]
-  map_zero' := by ext; simp
-  map_add' F F' := by ext; simp [add_mul]
-  commutes' c := by ext; simp [Algebra.algebraMap_eq_smul_one]
-
-@[simp] theorem Finsupp.diagonal_apply [CommSemiring k] (F : X → k) (v : X →₀ k) (x : X) :
-    Finsupp.diagonal F v x = F x * v x := rfl
-
-namespace Module.End
-
 variable [CommRing k]
 
-/-- The commutator of the diagonal endomorphism of `F` and `T` has the entry
+/-- The commutator of pointwise multiplication by `F` and `T` has the entry
 `(F x - F y) * T.entry x y` at `(x, y)`. -/
-theorem entry_lie_diagonal (F : X → k) (T : Module.End k (X →₀ k)) (x y : X) :
-    ⁅Finsupp.diagonal F, T⁆.entry x y = (F x - F y) * T.entry x y := by
+theorem entry_lie_lsmul (F : X → k) (T : Module.End k (X →₀ k)) (x y : X) :
+    ⁅Algebra.lsmul k k (X →₀ k) F, T⁆.entry x y = (F x - F y) * T.entry x y := by
   sorry
 
-/-- The support of the commutator of a diagonal endomorphism and `T` lies in the support of
-`T`. -/
-theorem entrySupport_lie_diagonal_subset (F : X → k) (T : Module.End k (X →₀ k)) :
-    ⁅Finsupp.diagonal F, T⁆.entrySupport ⊆ T.entrySupport := by
+/-- The support of the commutator of pointwise multiplication by `F` and `T` lies in the support
+of `T`. -/
+theorem entrySupport_lie_lsmul_subset (F : X → k) (T : Module.End k (X →₀ k)) :
+    ⁅Algebra.lsmul k k (X →₀ k) F, T⁆.entrySupport ⊆ T.entrySupport := by
   sorry
 
 end Module.End

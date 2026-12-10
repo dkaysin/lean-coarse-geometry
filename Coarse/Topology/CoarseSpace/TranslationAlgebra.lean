@@ -29,8 +29,8 @@ on `X`, the invariant translation algebra consists of those that commute with th
 
 * `Metric.mem_translationAlgebra_iff`: on a pseudometric space, an endomorphism has controlled
   support if and only if it has finite propagation.
-* `CoarseSpace.lie_diagonal_mem_invariantTranslationAlgebra`: the commutator with the diagonal
-  endomorphism of a function that the action changes by constants preserves the invariant
+* `CoarseSpace.lie_lsmul_mem_invariantTranslationAlgebra`: the commutator with pointwise
+  multiplication by a function that the action changes by constants preserves the invariant
   translation algebra.
 * `MonoidAlgebra.leftTranslation_mem_invariantTranslationAlgebra`: the left translations of a
   group algebra lie in the invariant translation algebra of right multiplication by a subgroup.
@@ -93,13 +93,13 @@ def invariantTranslationAlgebra (H : Type*) [Group H] [MulAction H X] :
 end Algebra
 
 /-- If a function `F` on `X` satisfies `F (h • x) = F x + κ h` for all `h` and `x`, then the
-commutator of the diagonal endomorphism of `F` with an element of the invariant translation
+commutator of pointwise multiplication by `F` with an element of the invariant translation
 algebra lies in the invariant translation algebra. -/
-theorem lie_diagonal_mem_invariantTranslationAlgebra {k X H : Type*} [CommRing k] [CoarseSpace X]
+theorem lie_lsmul_mem_invariantTranslationAlgebra {k X H : Type*} [CommRing k] [CoarseSpace X]
     [Group H] [MulAction H X] {F : X → k} {κ : H → k}
     (hF : ∀ (h : H) (x : X), F (h • x) = F x + κ h) {T : Module.End k (X →₀ k)}
     (hT : T ∈ invariantTranslationAlgebra k X H) :
-    ⁅Finsupp.diagonal F, T⁆ ∈ invariantTranslationAlgebra k X H := by
+    ⁅Algebra.lsmul k k (X →₀ k) F, T⁆ ∈ invariantTranslationAlgebra k X H := by
   sorry
 
 end CoarseSpace
