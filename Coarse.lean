@@ -38,6 +38,7 @@ public import Coarse.Topology.Bornology.MetricallyProperSMul
 public import Coarse.Topology.CoarseSpace.Algebra.UniformlyControlledSMul
 public import Coarse.Topology.CoarseSpace.Basic
 public import Coarse.Topology.CoarseSpace.CoarseEquiv.Defs
+public import Coarse.Topology.CoarseSpace.Connected
 public import Coarse.Topology.CoarseSpace.Defs
 public import Coarse.Topology.CoarseSpace.Metric.Basic
 public import Coarse.Topology.CoarseSpace.Metric.QuasiIsometry

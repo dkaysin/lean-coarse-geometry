@@ -44,9 +44,8 @@ translation algebra for a space of bounded geometry and a uniform module; for th
 $X$ this hypothesis is uniform local finiteness. Roe's involution on these algebras is not in
 this chapter. Nothing else of Roe's section is lost.
 
-Connected coarse structures and uniformly controlled actions are those of
-Chapter~\ref{chap:coarse-actions}, which has no nodes yet: the statements below name them in
-words.
+Connected coarse structures are those of Definition~\ref{CoarseSpace.IsConnectedSpace}. Uniformly
+controlled actions are those of Chapter~\ref{chap:coarse-actions}.
 
 \section*{Entries and supports}
 
@@ -86,14 +85,15 @@ $H$ on $X \times X$.
 
 \begin{definition}[Endomorphisms supported near one orbit]
   \label{CoarseSpace.orbitLocal}
-  \uses{CoarseSpace.invariantTranslationAlgebra}
+  \uses{CoarseSpace.invariantTranslationAlgebra, CoarseSpace.IsConnectedSpace,
+    CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
   Let a group $H$ act on a connected coarse space $X$. The elements $T$ of the invariant
   translation algebra whose support lies in $(H \cdot B) \times (H \cdot B)$ for some bounded
   set $B \subseteq X$ form a submodule of the endomorphisms of $k[X]$.
 \end{definition}
 
 It is closed under sums because, in a connected coarse space, the union of two bounded sets is
-bounded (Roe, Proposition 2.19(b)).
+bounded (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}).
 
 \begin{lemma}[Absorption]
   \label{CoarseSpace.mul_mem_orbitLocal_left}
@@ -104,12 +104,13 @@ bounded (Roe, Proposition 2.19(b)).
   \plannedlean{CoarseSpace.mul_mem_orbitLocal_right}
 \end{lemma}
 \begin{proof}
+  \uses{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
   Both products lie in the invariant translation algebra. Let $E$ be the union of the support
   of $T$ and the diagonal; it is controlled and invariant under $H$. Let the support of $J$ lie
   in $(H \cdot B)^2$ with $B$ bounded, and put $B' = E[B] = \{x : (x, b) \in E$ for some
-  $b \in B\}$. Then $B \subseteq B'$, and $B'$ is bounded, since $B' \times B'$ lies in
-  $E \circ (B \times B) \circ E^{-1}$ (Roe, Proposition 2.19(a)). If $(TJ)_{xz} \ne 0$, there is
-  $y$ with $T_{xy} \ne 0$ and $J_{yz} \ne 0$
+  $b \in B\}$. Then $B \subseteq B'$, and $B'$ is bounded
+  (Lemma~\ref{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}). If $(TJ)_{xz} \ne 0$,
+  there is $y$ with $T_{xy} \ne 0$ and $J_{yz} \ne 0$
   (Lemma~\ref{Module.End.entrySupport_mul_subset}). Then $z \in H \cdot B$ and $y = h \cdot b$
   with $b \in B$. As $E$ is invariant, $(h^{-1} \cdot x, b) \in E$, so $x \in H \cdot B'$. Hence
   the support of $TJ$ lies in $(H \cdot B')^2$. For $JT$ argue in the same way with $E^{-1}$.
@@ -119,7 +120,7 @@ bounded (Roe, Proposition 2.19(b)).
 
 \begin{theorem}[Commutant of the invariant translation algebra]
   \label{CoarseSpace.exists_eq_sum_lmapDomain_of_commute}
-  \uses{CoarseSpace.invariantTranslationAlgebra}
+  \uses{CoarseSpace.invariantTranslationAlgebra, CoarseSpace.IsConnectedSpace}
   Let a group $H$ act freely on a connected coarse space $X$ by a uniformly controlled action.
   If an endomorphism $C$ of $k[X]$ commutes with every element of the invariant translation
   algebra, then $C = \sum_{h} c_h\, \rho_h$ for a finitely supported function $c \colon H \to k$.
