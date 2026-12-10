@@ -9,20 +9,13 @@ structure of a pseudometric space with the metric notions of Chapter~\ref{chap:q
 and it ends with the \v{S}varc--Milnor lemma as a coarse equivalence, without constants, word
 metric or finite generation.
 
-\paragraph{Differences from Roe.} Roe's coarse structure is a collection of controlled sets;
-Lean's \texttt{CoarseSpace} stores the filter of their complements, an equivalent encoding. Roe
-calls the coarse structures of his Definition 2.11 connected, and coarsely connected where there
-is danger of confusion. This chapter says connected. The coarsely connected spaces of
-Chapter~\ref{chap:geodesic-spaces} are another notion, that of Cornulier--de la Harpe: two points
-are joined by a chain with steps of bounded length. A pseudometric space is always connected in
-Roe's sense, and need not be coarsely connected in theirs. Roe writes $E[B]$ for the set of the
-points $x$ with $(x, b) \in E$ for some $b \in B$. Here $E[B]$ is the image of $B$ under $E$ as a
-relation, the points $y$ with $(b, y) \in E$, which is Roe's set for $E^{-1}$. His
-Proposition 2.19 holds for both, since $E^{-1}$ is controlled when $E$ is.
-
 \section*{Coarse structures and coarse maps}
 
 \inputleannode{CoarseSpace}
+
+\paragraph{Differences from Roe.} Roe's coarse structure is a collection of controlled sets;
+Lean's \texttt{CoarseSpace} stores the filter of their complements, an equivalent encoding.
+
 \inputleannode{IsCoarselyClose}
 \inputleannode{IsCoarseMap}
 \inputleannode{CoarseEquiv}
@@ -64,7 +57,19 @@ spaces is coarse Lipschitz) and are not formalized.
 The coarse structure of a pseudometric space is connected: the distance is constant on a
 singleton of $X \times X$.
 
+\paragraph{Differences from Roe.} Roe calls the coarse structures of his Definition 2.11
+connected, and coarsely connected where there is danger of confusion. This chapter says
+connected. The coarsely connected spaces of Chapter~\ref{chap:geodesic-spaces} are another
+notion, that of Cornulier--de la Harpe: two points are joined by a chain with steps of bounded
+length. A pseudometric space is always connected in Roe's sense, and need not be coarsely
+connected in theirs.
+
 \inputleannode{CoarseSpace.IsCoarselyBounded.union_of_isConnectedSpace}
+
+\paragraph{Differences from Roe.} Roe writes $E[B]$ for the set of the points $x$ with
+$(x, b) \in E$ for some $b \in B$. Here $E[B]$ is the image of $B$ under $E$ as a relation, the
+points $y$ with $(b, y) \in E$, which is Roe's set for $E^{-1}$. His Proposition 2.19 holds for
+both, since $E^{-1}$ is controlled when $E$ is.
 
 \section*{Uniformly controlled actions}
 

@@ -65,16 +65,15 @@ Geodesics are defined in Chapter~\ref{chap:geodesic-spaces}
 
 \inputleannode{Metric.HasSlimTrianglesWith}
 
-L\"oh and Bridson--Haefliger call a geodesic space with $\delta$-slim triangles
-$\delta$-hyperbolic. Here that name belongs to the four-point condition, and the constants of
-the two notions differ.
-
-Bridson--Haefliger prove Theorem~\ref{Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith} through
-thin triangles and the
+\paragraph{Differences from L\"oh and Bridson--Haefliger.} L\"oh and Bridson--Haefliger call a
+geodesic space with $\delta$-slim triangles $\delta$-hyperbolic. Here that name belongs to the
+four-point condition, and the constants of the two notions differ. Bridson--Haefliger prove
+Theorem~\ref{Metric.isHyperbolic_iff_exists_hasSlimTrianglesWith} through thin triangles and the
 insize of a triangle (Definition III.H.1.16, Propositions III.H.1.17 and III.H.1.22). The two
-lemmas below go directly between slim triangles and the four-point condition instead,
-so neither thin triangles nor insize is needed, and the constant is
-$3\delta$ in both directions. The first of them uses the following comparison of the Gromov
+lemmas below go directly between slim triangles and the four-point condition instead, so neither
+thin triangles nor insize is needed, and the constant is $3\delta$ in both directions.
+
+The first of these lemmas uses the following comparison of the Gromov
 product $(x \cdot y)_p$ with the distance from $p$ to a geodesic from $x$ to $y$
 (Dru\c{t}u--Kapovich, Lemma 11.22), which Chapter~\ref{chap:gromov-boundary} uses again.
 
@@ -93,9 +92,10 @@ Quasi-geodesics are defined in Chapter~\ref{chap:geodesic-spaces}
 
 \inputleannode{Metric.HasSlimQuasiGeodesicTrianglesWith}
 
-L\"oh takes $c, b > 0$; here $c, b \ge 0$, as for quasi-geodesics. A geodesic is a
-$(1, 0)$-quasi-geodesic and conversely, so $\delta$-slim $(1, 0)$-quasi-geodesic triangles are
-$\delta$-slim geodesic triangles (Definition~\ref{Metric.HasSlimTrianglesWith}).
+\paragraph{Differences from L\"oh's definition.} L\"oh takes $c, b > 0$ (Definition 7.2.5); here $c,
+b \ge 0$, as for quasi-geodesics. A geodesic is a $(1, 0)$-quasi-geodesic and conversely, so
+$\delta$-slim $(1, 0)$-quasi-geodesic triangles are $\delta$-slim geodesic triangles
+(Definition~\ref{Metric.HasSlimTrianglesWith}).
 
 \inputleannode{Metric.IsQuasiHyperbolic}
 

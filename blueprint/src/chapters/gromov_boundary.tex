@@ -71,13 +71,13 @@ the four-point condition. Reasons: this needs no rays, geodesics or properness, 
 condition the project uses; L\"oh herself notes that outside proper hyperbolic spaces her boundary
 is too large to be useful; and it is the definition used for general hyperbolic spaces. Nothing is
 lost where L\"oh uses the boundary: for proper geodesic hyperbolic spaces both are in canonical
-bijection with the classes of geodesic rays, by L\"oh's Theorem 8.3.4 and Bridson--Haefliger's
-Lemma III.H.3.13, and the topologies agree (Bridson--Haefliger, Remark III.H.3.17 (6) and
-Exercise III.H.3.18 (4)). That comparison is not formalized. How the invariance under
-quasi-isometries is proved with rays, and why the sequences make it shorter, is explained in the
-section on quasi-isometric embeddings below. Bridson--Haefliger's equivalence is the
-one above; Dru\c{t}u--Kapovich take $(x_n \cdot y_n)_p \to \infty$ along the diagonal, which is
-equivalent for sequences converging at infinity.
+bijection with the classes of geodesic rays, by L\"oh's Theorem 8.3.4 and Bridson--Haefliger's Lemma
+III.H.3.13, and the topologies agree (Bridson--Haefliger, Remark III.H.3.17 (6) and Exercise
+III.H.3.18 (4)). That comparison is not formalized. How the invariance under quasi-isometries is
+proved with rays, and why the sequences make it shorter, is explained after
+Theorem~\ref{Metric.IsQuasiIsometricEmbedding.isUniformEmbedding_gromovBoundaryMap}.
+Bridson--Haefliger's equivalence is the one above; Dru\c{t}u--Kapovich take $(x_n \cdot y_n)_p \to
+\infty$ along the diagonal, which is equivalent for sequences converging at infinity.
 
 \begin{lemma}[Bounded spaces, L\"oh Ex.~8.3.5]
   \label{Metric.GromovBoundary.isEmpty_of_boundedSpace}
@@ -120,7 +120,8 @@ equivalent for sequences converging at infinity.
   the supremum over all sequences with $[x_n] = \xi$ and $[y_n] = \eta$.
 \end{definition}
 
-Dru\c{t}u--Kapovich take the infimum over representatives instead; by
+\paragraph{Differences from Dru\c{t}u--Kapovich.} Dru\c{t}u--Kapovich take the infimum over
+representatives instead; by
 Lemma~\ref{Metric.GromovBoundary.min_gromovProduct_le} (the third statement) the two differ by at
 most $2\delta$, which does not change the uniformity below.
 
@@ -174,9 +175,11 @@ form a basis of a uniform structure for each $p$. The Gromov products of boundar
 base points differ by at most their distance, so all base points give the same uniform structure,
 and the definition chooses none. The intersection of all $V_{p, R}$ is the diagonal (part (3)), so
 the structure is Hausdorff. It is countably generated ($R \in \N$), hence metrizable; a visual
-metric (Bridson--Haefliger, Proposition III.H.3.21) is not planned. Bridson--Haefliger state the
-basis for proper geodesic spaces, where it gives the topology of their Definition III.H.3.5; the
-argument above uses only the four-point condition.
+metric (Bridson--Haefliger, Proposition III.H.3.21) is not planned.
+
+\paragraph{Differences from Bridson--Haefliger.} Bridson--Haefliger state the basis for proper
+geodesic spaces, where it gives the topology of their Definition III.H.3.5; the argument above uses
+only the four-point condition.
 
 \section*{Quasi-isometric embeddings and the boundary}
 
@@ -190,35 +193,6 @@ because the Gromov product $(x \cdot y)_p$ is, up to $2\delta$, the distance fro
 from $x$ to $y$, and geodesics are carried to quasi-geodesics close to geodesics (stability,
 Theorem~\ref{Metric.HasSlimTrianglesWith.exists_hausdorffDist_le}). Working with the uniform
 structure of the boundary avoids their use of sequences, properness and compactness.
-
-\paragraph{Differences from the proofs with rays.} L\"oh and Bridson--Haefliger define the boundary
-by rays and prove the invariance there.
-\begin{itemize}
-  \item \emph{L\"oh} (Proposition 8.3.3, boundary of quasi-geodesic rays up to finite Hausdorff
-        distance). The map $[\gamma] \mapsto [f \circ \gamma]$ is well defined, injective, and
-        unchanged when $f$ moves a bounded distance, by the bounds of $f$ alone, with no
-        hyperbolicity; so a quasi-isometry induces a bijection. Continuity is left as an exercise
-        (8.E.14), and it is where the work lies: the topology is uniform convergence of
-        representatives on compact sets, and $f$ is not continuous, so $f \circ \gamma_n$ need not
-        converge to $f \circ \gamma$ when $\gamma_n$ converges to $\gamma$; other representatives,
-        close to geodesic rays, have to be found.
-  \item \emph{Bridson--Haefliger} (Theorem III.H.3.9, geodesic rays in proper geodesic hyperbolic
-        spaces). Each quasi-geodesic ray is first replaced by a geodesic ray at finite Hausdorff
-        distance, starting at any given point (Lemma III.H.3.1: geodesics from the base point to
-        points far along the ray stay close to it by stability, and Arzel\`a--Ascoli, which needs
-        properness, gives a limiting ray). The class of a ray $c$ is sent to that of the geodesic
-        ray straightening $f \circ c$. Continuity uses the neighbourhoods of Lemma III.H.3.6 (rays
-        from the base point within a fixed distance of a given ray at time $n$): rays close up to
-        time $n$ have images close up to time about $n/\lambda$, and stability with thin
-        triangles makes their straightenings fellow-travel up to a time that tends to infinity
-        with $n$.
-\end{itemize}
-Both routes use stability, as the route here does. The proof here does not need the straightening
-of rays, and so neither properness nor Arzel\`a--Ascoli, nor a topology built from convergent
-sequences of rays: the estimate of
-Lemma~\ref{Metric.IsQuasiIsometricEmbedding.exists_gromovProduct_le} gives uniform continuity
-directly. Dru\c{t}u--Kapovich also prove their Theorem 11.108 on the sequential boundary and
-transfer it to rays through the homeomorphism of the two boundaries (their Theorem 11.104).
 
 \section*{Gromov products and geodesics}
 
@@ -320,6 +294,35 @@ $(x \cdot y)_p + 2\delta$.
   $\partial X$.
 \end{proof}
 
+\paragraph{Differences from L\"oh and Bridson--Haefliger.} L\"oh and Bridson--Haefliger define the
+boundary by rays and prove the invariance there.
+\begin{itemize}
+  \item \emph{L\"oh} (Proposition 8.3.3, boundary of quasi-geodesic rays up to finite Hausdorff
+        distance). The map $[\gamma] \mapsto [f \circ \gamma]$ is well defined, injective, and
+        unchanged when $f$ moves a bounded distance, by the bounds of $f$ alone, with no
+        hyperbolicity; so a quasi-isometry induces a bijection. Continuity is left as an exercise
+        (8.E.14), and it is where the work lies: the topology is uniform convergence of
+        representatives on compact sets, and $f$ is not continuous, so $f \circ \gamma_n$ need not
+        converge to $f \circ \gamma$ when $\gamma_n$ converges to $\gamma$; other representatives,
+        close to geodesic rays, have to be found.
+  \item \emph{Bridson--Haefliger} (Theorem III.H.3.9, geodesic rays in proper geodesic hyperbolic
+        spaces). Each quasi-geodesic ray is first replaced by a geodesic ray at finite Hausdorff
+        distance, starting at any given point (Lemma III.H.3.1: geodesics from the base point to
+        points far along the ray stay close to it by stability, and Arzel\`a--Ascoli, which needs
+        properness, gives a limiting ray). The class of a ray $c$ is sent to that of the geodesic
+        ray straightening $f \circ c$. Continuity uses the neighbourhoods of Lemma III.H.3.6 (rays
+        from the base point within a fixed distance of a given ray at time $n$): rays close up to
+        time $n$ have images close up to time about $n/\lambda$, and stability with thin
+        triangles makes their straightenings fellow-travel up to a time that tends to infinity
+        with $n$.
+\end{itemize}
+Both routes use stability, as the route here does. The proof here does not need the straightening
+of rays, and so neither properness nor Arzel\`a--Ascoli, nor a topology built from convergent
+sequences of rays: the estimate of
+Lemma~\ref{Metric.IsQuasiIsometricEmbedding.exists_gromovProduct_le} gives uniform continuity
+directly. Dru\c{t}u--Kapovich also prove their Theorem 11.108 on the sequential boundary and
+transfer it to rays through the homeomorphism of the two boundaries (their Theorem 11.104).
+
 \begin{corollary}[Quasi-isometries, Bridson--Haefliger Thm.~III.H.3.9, L\"oh Prop.~8.3.3]
   \label{Metric.IsQuasiIsometry.gromovBoundaryEquiv}
   \uses{Metric.IsQuasiIsometry, Metric.GromovBoundary.map, Metric.GromovBoundary.instUniformSpace,
@@ -357,12 +360,8 @@ $(x \cdot y)_p + 2\delta$.
 
 \section*{The boundary of a hyperbolic group}
 
-L\"oh (Definition 8.3.8) defines the boundary of a finitely generated group as that of its Cayley
-graph for a finite generating set. Here it is the boundary of $(G, d_P)$, the group with the word
-metric of a finite generating family $P$; no new definition is needed. It is the boundary of the
-geometric realisation of the Cayley graph, by Corollary~\ref{Isometry.gromovBoundaryEquiv} applied
-to
-the vertex map.
+The boundary of a hyperbolic group is the boundary of $(G, d_P)$, the group with the word metric
+of a finite generating family $P$; no new definition is needed.
 
 \begin{theorem}[Independence of the generating family, cf.\ L\"oh Def.~8.3.8]
   \label{Group.Generators.WithWordMetric.gromovBoundaryEquiv}
@@ -398,3 +397,8 @@ the vertex map.
   to $[x_n]$, since $h_P \circ \iota_P = \mathrm{id}$ and boundary maps compose
   (Lemma~\ref{Metric.GromovBoundary.map_eq_of_hasFiniteDist}).
 \end{proof}
+
+\paragraph{Differences from L\"oh's definition.} L\"oh (Definition 8.3.8) defines the boundary of
+a finitely generated group as that of its Cayley graph for a finite generating set. That is the
+boundary here: the boundary of $(G, d_P)$ is that of the geometric realisation of the Cayley graph,
+by Corollary~\ref{Isometry.gromovBoundaryEquiv} applied to the vertex map.

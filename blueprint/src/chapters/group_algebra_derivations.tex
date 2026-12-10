@@ -13,19 +13,13 @@ homomorphisms of the centraliser by a space whose dimension is read off the ends
 conjugacy diagram (Theorems~\ref{MonoidAlgebra.classDerivationsQuotientEquivAdmissible}
 and~\ref{MonoidAlgebra.finrank_classQuasiInnerDerivations_quotient}).
 
-\paragraph{Differences from the references.} The references describe derivations by additive
-functions on the morphisms of the conjugation groupoid. This chapter uses the characters of the
-conjugation action of Chapter~\ref{chap:group-action-characters}, which are these functions
-written on $G \times G$, and reaches Mathlib's group cohomology through crossed homomorphisms.
-The references conjugate on the right; this chapter uses the left action $g \cdot x = gxg^{-1}$,
-as Mathlib does. Arutyunov--Mishchenko state their Theorem 3 for a finitely presented group and
-complex coefficients; the proof below uses neither. Mathlib's derivations
-(\texttt{Derivation}) are defined for commutative algebras only; the derivations of an algebra
-with values in itself are defined here in the same way, as linear maps with the Leibniz rule.
-
 \section*{Derivations of an associative algebra}
 
 \inputleannode{AlgDerivation}
+
+Mathlib's derivations (\texttt{Derivation}) are defined for commutative algebras only. The
+derivations of an algebra with values in itself are defined here in the same way, as linear maps
+with the Leibniz rule.
 
 The map $a \mapsto ca - ac$ is a derivation: $c(ab) - (ab)c = (ca - ac)\,b + a\,(cb - bc)$.
 
@@ -36,6 +30,14 @@ field. The stabiliser of $u$ is its centraliser $C_G(u)$, and the orbits are the
 classes.
 
 \inputleannode{MonoidAlgebra.derivationsEquivLocallyFiniteCharacters}
+
+\paragraph{Differences from the references.} The references describe derivations by additive
+functions on the morphisms of the conjugation groupoid. This chapter uses the characters of the
+conjugation action of Chapter~\ref{chap:group-action-characters}, which are these functions
+written on $G \times G$, and reaches Mathlib's group cohomology through crossed homomorphisms.
+The references conjugate on the right; this chapter uses the left action $g \cdot x = gxg^{-1}$,
+as Mathlib does. Arutyunov--Mishchenko state their Theorem 3 for a finitely presented group and
+complex coefficients; the proof uses neither.
 
 \inputleannode{MonoidAlgebra.quasiInnerDerivations}
 
@@ -52,23 +54,26 @@ and the Schreier graph of this action for a family $\iota$ is the conjugacy diag
 
 \inputleannode{MonoidAlgebra.classDerivations}
 
-Naianzin and Arutyunov call a derivation quasi-inner when its character
-vanishes on all loops; by Lemma~\ref{MulAction.mem_range_coboundary_iff} this is the same as
-having a potential.
+\paragraph{Differences from Naianzin--Arutyunov.} Naianzin and Arutyunov call a derivation
+quasi-inner when its character vanishes on all loops; by
+Lemma~\ref{MulAction.mem_range_coboundary_iff} this is the same as having a potential.
 
 \inputleannode{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}
 
 \inputleannode{MonoidAlgebra.classDerivationsQuotientEquivAdmissible}
 
-Naianzin and Arutyunov define the admissible homomorphisms at $u$ through the locally finite
-characters on the whole group that vanish outside the class of $u$. By the extension by zero in
-the proof of Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}, these
-give the same homomorphisms as the locally finite characters of the action on $[u]$.
+\paragraph{Differences from Naianzin--Arutyunov.} Naianzin and Arutyunov define the admissible
+homomorphisms at $u$ through the locally finite characters on the whole group that vanish outside
+the class of $u$. By the extension by zero in the proof of
+Theorem~\ref{MonoidAlgebra.classDerivationsEquivLocallyFiniteCharacters}, these give the same
+homomorphisms as the locally finite characters of the action on $[u]$.
 
 \inputleannode{MonoidAlgebra.finrank_classQuasiInnerDerivations_quotient}
 
-Naianzin and Arutyunov state the theorem for complex coefficients. The dimension does not depend
-on the generating family, since the number of ends does not.
+The dimension does not depend on the generating family, since the number of ends does not.
+
+\paragraph{Differences from Naianzin--Arutyunov.} Naianzin and Arutyunov state the theorem for
+complex coefficients.
 
 \inputleannode{MonoidAlgebra.outerDerivationsEquivDirectSum}
 

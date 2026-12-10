@@ -19,15 +19,6 @@ For a group $G$ the group algebra $k[G]$ acts by left multiplication inside the 
 algebra of $G$. The last section has the uniform translation algebra, whose entries are bounded
 (Roe, Remark 4.5).
 
-\paragraph{Differences from Roe's definition.} Roe defines the translation algebra of a geometric
-module over $X$: a free module with a basis and a proper map from the basis to $X$. This chapter
-uses only the free module on $X$ itself, which is the case Roe writes $A(X)$, and does not assume
-that $X$ is uniformly discrete, since the definition does not use it. Roe's modules are right
-modules and his matrices act on the left, so the entries are the same. Roe defines the uniform
-translation algebra for a space of bounded geometry and a uniform module; for the free module on
-$X$ this hypothesis is uniform local finiteness. Roe's involution on these algebras is not in
-this chapter. Nothing else of Roe's section is lost.
-
 Connected coarse structures are those of Definition~\ref{CoarseSpace.IsConnectedSpace}, uniformly
 controlled actions those of Definition~\ref{UniformlyControlledSMul}, and sets bounded modulo a
 group those of Definition~\ref{CoarseSpace.IsCoarselyBoundedMod}.
@@ -59,6 +50,13 @@ entries.
 It is a subalgebra by Lemma~\ref{Module.End.entrySupport_mul_subset}: the union and the
 composition of two controlled sets are controlled, the support of a scalar lies in the diagonal,
 and the diagonal is controlled. The diagonal endomorphisms lie in it for the same reason.
+
+\paragraph{Differences from Roe's definition.} Roe defines the translation algebra of a geometric
+module over $X$: a free module with a basis and a proper map from the basis to $X$. This chapter
+uses only the free module on $X$ itself, which is the case Roe writes $A(X)$, and does not assume
+that $X$ is uniformly discrete, since the definition does not use it. Roe's modules are right
+modules and his matrices act on the left, so the entries are the same. Roe's involution on these
+algebras is not in this chapter. Nothing else of Roe's section is lost.
 
 \inputleannode{Metric.mem_translationAlgebra_iff}
 
@@ -123,3 +121,7 @@ $\|(ST)_{xz}\| = \|\sum_y S_{xy} T_{yz}\| \le n\, C_S C_T$. It contains the diag
 of every bounded function and, for a group as in
 Lemma~\ref{MonoidAlgebra.lmul_mem_invariantTranslationAlgebra}, the image of the
 group algebra, whose elements have finitely many distinct entries.
+
+\paragraph{Differences from Roe's definition.} Roe defines the uniform translation algebra for a
+space of bounded geometry and a uniform module. For the free module on $X$ this hypothesis is
+uniform local finiteness.

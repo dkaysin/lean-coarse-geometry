@@ -23,11 +23,12 @@ after Roe's Definition 3.25.
 
 \inputleannode{Metric.HasBoundedGeometry}
 
-Nowak--Yu define bounded geometry for uniformly discrete spaces only. Here the two conditions
-are independent, as in Cornulier--de la Harpe, who state both for pseudometric spaces
-(Definitions 3.C.1 and 3.D.1) and call the second \emph{uniformly locally finite}. Their
-conjunction gets no name here (L\"oh, Definition 5.6.11, calls it a \emph{UDBG space}). Bounded geometry alone does not make a space
-uniformly discrete: $\{n\} \cup \{n + 1/n\}$, $n \ge 1$, in $\R$ is a counterexample.
+\paragraph{Differences from Nowak--Yu.} Nowak--Yu define bounded geometry for uniformly discrete
+spaces only. Here the two conditions are independent, as in Cornulier--de la Harpe, who state both
+for pseudometric spaces (Definitions 3.C.1 and 3.D.1) and call the second \emph{uniformly locally
+finite}. Their conjunction gets no name here (L\"oh, Definition 5.6.11, calls it a \emph{UDBG
+space}). Bounded geometry alone does not make a space uniformly discrete: $\{n\} \cup \{n + 1/n\}$,
+$n \ge 1$, in $\R$ is a counterexample.
 
 \inputleannode{Group.Generators.WithWordMetric.hasBoundedGeometry}
 
@@ -40,16 +41,16 @@ Lipschitz bound needs neither injectivity nor a uniformly discrete codomain.
 
 \section*{Coarse spaces}
 
-\paragraph{Roe's definition.} Let $X$ be a coarse space. For $E \subseteq X \times X$ and
-$S \subseteq X$, the \emph{$E$-capacity} $\operatorname{cap}_E(S) \in \N \cup \{\infty\}$ is the
-largest size of an $E$-separated subset of $S$ (Roe, Definition 3.1). A \emph{gauge} is a
-symmetric $E$ containing the diagonal $\Delta$. A set $F \subseteq X \times X$ is \emph{uniform}
-with respect to a gauge $E$ if $\operatorname{cap}_E(F[E_x])$ and
-$\operatorname{cap}_E(F^{-1}[E_x])$ are bounded uniformly in $x$, where
-$F[A] = \{y \mid \exists a \in A,\ (y, a) \in F\}$ (Definition 3.5). The uniform sets form a
-coarse structure $\mathcal{U}_E$, the \emph{universal bounded geometry structure} based on $E$
-(Proposition 3.7, Definition 3.8), and $X$ has \emph{bounded geometry} if its coarse structure
-is contained in $\mathcal{U}_E$ for some controlled gauge $E$ (Definition 3.9).
+Roe defines bounded geometry of a coarse space as follows. Let $X$ be a coarse space. For $E
+\subseteq X \times X$ and $S \subseteq X$, the \emph{$E$-capacity} $\operatorname{cap}_E(S) \in \N
+\cup \{\infty\}$ is the largest size of an $E$-separated subset of $S$ (Roe, Definition 3.1). A
+\emph{gauge} is a symmetric $E$ containing the diagonal $\Delta$. A set $F \subseteq X \times X$ is
+\emph{uniform} with respect to a gauge $E$ if $\operatorname{cap}_E(F[E_x])$ and
+$\operatorname{cap}_E(F^{-1}[E_x])$ are bounded uniformly in $x$, where $F[A] = \{y \mid \exists a
+\in A,\ (y, a) \in F\}$ (Definition 3.5). The uniform sets form a coarse structure $\mathcal{U}_E$,
+the \emph{universal bounded geometry structure} based on $E$ (Proposition 3.7, Definition 3.8), and
+$X$ has \emph{bounded geometry} if its coarse structure is contained in $\mathcal{U}_E$ for some
+controlled gauge $E$ (Definition 3.9).
 
 The definitions below state the same notion with four simplifications, listed after them with
 the reason for each and the argument that nothing is lost. None of them is forced by Lean:
@@ -72,8 +73,7 @@ definition does not need.
   gauge $E$.
 \end{definition}
 
-\subsection*{Differences from Roe's definition}
-
+\paragraph{Differences from Roe's definition.} The four simplifications are the following.
 \begin{enumerate}
   \item \emph{No universal bounded geometry structure.} Roe says that the coarse structure is
         contained in $\mathcal{U}_E$. Stated literally in Lean, this needs $\mathcal{U}_E$ as
@@ -134,20 +134,18 @@ not defined here.
 Every set is separated for the diagonal, which gives the second form of the definition. The
 diagonal is controlled, so a uniformly locally finite coarse space has bounded geometry.
 
-\subsection*{Differences from Roe's definitions}
-
-Roe calls a coarse space with this condition \emph{uniformly discrete} (Definition 3.24), and a
-subset $S$ of a coarse space \emph{uniformly locally finite} if, for each controlled set, its
-balls contain boundedly many points of $S$ (Definition 3.25). The definition above is
-Definition 3.24, and Definition 3.25 for $S = X$. It takes the name of Definition 3.25, because
-for a metric space ``uniformly discrete'' means a gap between distinct points, another
-condition. In Example 2.44 he defines, on a set $X$, the coarse
+\paragraph{Differences from Roe's definitions.} Roe calls a coarse space with this condition
+\emph{uniformly discrete} (Definition 3.24), and a subset $S$ of a coarse space \emph{uniformly
+locally finite} if, for each controlled set, its balls contain boundedly many points of $S$
+(Definition 3.25). The definition above is Definition 3.24, and Definition 3.25 for $S = X$. It
+takes the name of Definition 3.25, because for a metric space ``uniformly discrete'' means a gap
+between distinct points, another condition. In Example 2.44 he defines, on a set $X$, the coarse
 structure whose controlled sets $E$ have sections $E_x$ and $E^x = E^{-1}[\{x\}]$ of uniformly
-bounded size, and Definition 3.8 identifies it with $\mathcal{U}_\Delta$. Here, as in item 1,
-that coarse structure is not built: the definition says that every controlled set of the given
-coarse structure satisfies Roe's condition, which is containment in $\mathcal{U}_\Delta$.
-Only the sections $F_x$ are bounded, not $F^x$: the sections $F^x$ are the balls of the
-controlled set $F^{-1}$ (item 4).
+bounded size, and Definition 3.8 identifies it with $\mathcal{U}_\Delta$. Here, as in item 1, that
+coarse structure is not built: the definition says that every controlled set of the given coarse
+structure satisfies Roe's condition, which is containment in $\mathcal{U}_\Delta$. Only the sections
+$F_x$ are bounded, not $F^x$: the sections $F^x$ are the balls of the controlled set $F^{-1}$ (item
+4).
 
 \section*{Comparison on metric spaces}
 

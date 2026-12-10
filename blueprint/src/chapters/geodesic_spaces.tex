@@ -11,14 +11,6 @@ Def.~3.B.5; their name for our coarsely geodesic spaces is \emph{large-scale geo
 section shows that L\"oh's quasi-geodesic spaces are exactly the coarsely geodesic spaces
 (Theorem~\ref{Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace}).
 
-\paragraph{Why chains.} The chain hypothesis replaces quasi-geodesic paths in the \v{S}varc--Milnor
-lemma (Chapter~\ref{chap:svarc-milnor}). It makes the proof a finite counting argument, needs no
-theory of geodesic spaces, and holds for word metrics themselves ($r = L = 1$, $C = 0$), so the
-corollaries follow by letting a group act on itself. No generality is lost: in every pseudometric
-space the chain condition is equivalent, with other constants, to L\"oh's (non-continuous)
-quasi-geodesic condition (Definition 5.3.4,
-Theorem~\ref{Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace}).
-
 \section*{Geodesics}
 
 Mathlib has no geodesics. Here a geodesic is an isometric map from an interval, as in L\"oh and
@@ -33,6 +25,15 @@ Bridson--Haefliger.
 \inputleannode{Metric.IsCoarselyConnectedSpaceWith}
 
 \inputleannode{Metric.IsCoarselyGeodesicSpaceWith}
+
+\paragraph{Differences from L\"oh.} L\"oh states the \v{S}varc--Milnor lemma for quasi-geodesic
+spaces (Proposition 5.4.1). Chapter~\ref{chap:svarc-milnor} assumes a coarsely geodesic space
+instead. The chain hypothesis makes the proof a finite counting argument, needs no theory of
+geodesic spaces, and holds for word metrics themselves ($r = L = 1$, $C = 0$), so the corollaries
+follow by letting a group act on itself. No generality is lost: in every pseudometric space the
+chain condition is equivalent, with other constants, to L\"oh's (non-continuous) quasi-geodesic
+condition (Definition 5.3.4,
+Theorem~\ref{Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace}).
 
 \inputleannode{SimpleGraph.Walk.dist_le_mul_length}
 

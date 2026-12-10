@@ -21,18 +21,6 @@ group, its height function (Theorem~\ref{MulAction.charactersEquivHeightFunction
 locally finite character has a flux through a partial translation
 (Definition~\ref{MulAction.flux}).
 
-\paragraph{Differences from the references.} Arutyunov--Mishchenko and Naianzin--Arutyunov work
-with the action groupoid of conjugation and call an additive function on its morphisms a
-character. Houghton has the same functions for any transitive action on an infinite set, with
-values in an abelian group, under the name of $G$-finite homomorphisms of the covering groupoid.
-This chapter takes any action of a group on a set and writes a character as a function on
-$G \times X$; the groupoid is not formalized. The references use right actions or right
-cosets; this chapter uses left actions, as Mathlib does, and a pair $(g, x)$ stands for the
-morphism from $x$ to $g \cdot x$. Naianzin--Arutyunov write this morphism $(gx, g)$. Houghton
-counts ends by partitions into almost invariant sets; this chapter counts the ends of the Schreier
-graph of a finite generating family, as Chapter~\ref{chap:schreier-graphs} does. Height functions,
-partial translations and the flux are not in the references.
-
 Throughout, $G$ is a group acting on a set $X$ and $k$ is a commutative ring. The stabiliser
 of a point $u$ is written $G_u$, and $\operatorname{Hom}(G_u, k)$ is the $k$-module of
 homomorphisms from $G_u$ to the additive group of $k$.
@@ -46,6 +34,16 @@ $\chi(g_2 g_1, \cdot)$ lies in the union of the support of $\chi(g_1, \cdot)$ an
 under $g_1$ of the support of $\chi(g_2, \cdot)$, and the support of $\chi(g^{-1}, \cdot)$ is the
 image under $g$ of the support of $\chi(g, \cdot)$. So a character is locally finite as soon as
 $\chi(g, \cdot)$ has finite support for $g$ in a generating set.
+
+\paragraph{Differences from the references.} Arutyunov--Mishchenko and Naianzin--Arutyunov work
+with the action groupoid of conjugation and call an additive function on its morphisms a
+character. Houghton has the same functions for any transitive action on an infinite set, with
+values in an abelian group, under the name of $G$-finite homomorphisms of the covering groupoid.
+This chapter takes any action of a group on a set and writes a character as a function on
+$G \times X$; the groupoid is not formalized. The references use right actions or right
+cosets; this chapter uses left actions, as Mathlib does, and a pair $(g, x)$ stands for the
+morphism from $x$ to $g \cdot x$. Naianzin--Arutyunov write this morphism $(gx, g)$. Height
+functions, partial translations and the flux, later in the chapter, are not in the references.
 
 \inputleannode{MulAction.coboundary}
 
@@ -113,3 +111,7 @@ With Theorem~\ref{MulAction.quotientEquivAdmissible} this describes
 $H^1(G, k[X])$ for a transitive action on an infinite set whose Schreier graph has $n$ ends:
 it is an extension of the admissible homomorphisms at a point by a space of dimension $n - 1$.
 When the admissible homomorphisms have finite dimension $a$, its dimension is $n - 1 + a$.
+
+\paragraph{Differences from Houghton.} Houghton counts ends by partitions into almost invariant
+sets; this chapter counts the ends of the Schreier graph of a finite generating family, as
+Chapter~\ref{chap:schreier-graphs} does.
