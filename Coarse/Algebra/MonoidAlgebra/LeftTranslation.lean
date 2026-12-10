@@ -49,7 +49,14 @@ def leftTranslation [Monoid G] : MonoidAlgebra k G →ₐ[k] Module.End k (G →
 
 /-- The left translations of the group algebra act faithfully on the free module `G →₀ k`. -/
 theorem leftTranslation_injective [Group G] : Function.Injective (leftTranslation k G) := by
-  sorry
+  have key (a : MonoidAlgebra k G) : leftTranslation k G a (Finsupp.single 1 1) = a.coeff := by
+    induction a using MonoidAlgebra.induction_on with
+    | of g => simp [leftTranslation]
+    | add x y hx hy => simp [hx, hy]
+    | smul r x hx => simp [hx]
+  intro a b hab
+  apply MonoidAlgebra.coeff_injective
+  rw [← key a, hab, key b]
 
 end MonoidAlgebra
 
