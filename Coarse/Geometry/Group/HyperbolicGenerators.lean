@@ -7,7 +7,9 @@ module
 
 public import Coarse.Geometry.Group.Hyperbolic
 public import Coarse.Geometry.Group.WordMetricBounds
-public import Coarse.Topology.MetricSpace.QuasiHyperbolic
+public import Coarse.Combinatorics.SimpleGraph.Realization
+public import Coarse.Geometry.Group.CayleyGraphMetric
+public import Coarse.Topology.MetricSpace.HyperbolicInvariance
 
 /-!
 # Hyperbolicity does not depend on the generating family
@@ -70,7 +72,30 @@ theorem IsHyperbolicWith.isHyperbolic [Finite ι] {P : Generators G ι} {δ : �
 satisfies the four-point condition. -/
 theorem isQuasiHyperbolic_iff [Finite ι] (P : Generators G ι) :
     Metric.IsQuasiHyperbolic P.WithWordMetric ↔ Metric.IsHyperbolic P.WithWordMetric := by
-  sorry
+  -- The vertex map into the geometric realisation of the Cayley graph is an isometry with
+  -- quasi-dense range, and the realisation is geodesic.
+  let ι (x : P.WithWordMetric) : P.cayleySimpleGraph.Realization :=
+    SimpleGraph.Realization.vertex _ x.ofWordMetric
+  have hι : Isometry ι := Isometry.of_dist_eq fun x y ↦ by
+    rw [SimpleGraph.Realization.dist_vertex, dist_cayleySimpleGraph, WithWordMetric.dist_eq]
+  obtain ⟨c, hc⟩ := SimpleGraph.Realization.quasiDenseRange_vertex (G := P.cayleySimpleGraph)
+  have hcι (y : P.cayleySimpleGraph.Realization) : ∃ x, dist (ι x) y ≤ c :=
+    let ⟨v, hv⟩ := hc y
+    ⟨WithWordMetric.toWordMetric P v, hv⟩
+  refine ⟨fun h ↦ ?_, fun ⟨δ, hδ⟩ ↦ ?_⟩
+  · -- A quasi-inverse of `ι` makes the realisation quasi-hyperbolic; it then has slim triangles
+    -- and satisfies the four-point condition, which passes to the word metric along `ι`.
+    obtain ⟨g, hg, -, -⟩ := (Metric.isQuasiIsometry_iff_quasiDenseRange.2
+      ⟨hι.isQuasiIsometricEmbedding, ⟨c, hcι⟩⟩).exists_quasiInverse
+    have : Metric.IsQuasiHyperbolic P.cayleySimpleGraph.Realization := hg.isQuasiHyperbolic
+    obtain ⟨δ, hδ⟩ := Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith.1 this
+    exact ⟨_, hδ.isHyperbolicWith.of_isometry hι⟩
+  · -- The realisation satisfies the four-point condition, so it has slim triangles and is
+    -- quasi-hyperbolic; then so is the word metric, along `ι`.
+    have : Metric.IsQuasiHyperbolic P.cayleySimpleGraph.Realization :=
+      Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith.2
+        ⟨_, (hδ.of_isometry_of_quasiDenseRange hι hcι).hasSlimTrianglesWith⟩
+    exact hι.isQuasiIsometricEmbedding.isQuasiHyperbolic
 
 /-- A group is hyperbolic if and only if the word metric of a given finite generating family is
 quasi-hyperbolic.
@@ -78,12 +103,22 @@ quasi-hyperbolic.
 [C. Löh, *Geometric Group Theory*][loeh2017], Definition 7.3.1. -/
 theorem isHyperbolic_iff_isQuasiHyperbolic [Finite ι] (P : Generators G ι) :
     Group.IsHyperbolic G ↔ Metric.IsQuasiHyperbolic P.WithWordMetric := by
-  sorry
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · -- The word metric of a family `Q` given by the definition is quasi-hyperbolic, and the word
+    -- metric of `P` is quasi-isometric to it.
+    obtain ⟨n, Q, δ, hQ⟩ := Group.IsHyperbolic.exists_isHyperbolicWith G
+    have : Metric.IsHyperbolic Q.WithWordMetric := ⟨δ, (isHyperbolicWith_iff_withWordMetric Q).1 hQ⟩
+    have := (isQuasiHyperbolic_iff Q).2 this
+    exact (WithWordMetric.isQuasiIsometry_congr P Q).isQuasiIsometricEmbedding.isQuasiHyperbolic
+  · obtain ⟨δ, hδ⟩ := ((isQuasiHyperbolic_iff P).1 h).exists_isHyperbolicWith
+    exact ((isHyperbolicWith_iff_withWordMetric P).2 hδ).isHyperbolic
 
 /-- A group is hyperbolic if and only if its word metric for a given finite generating family
 `P` is `δ`-hyperbolic for some `δ`. -/
 theorem isHyperbolic_iff [Finite ι] (P : Generators G ι) :
     Group.IsHyperbolic G ↔ ∃ δ, P.IsHyperbolicWith δ := by
-  sorry
+  rw [isHyperbolic_iff_isQuasiHyperbolic P, isQuasiHyperbolic_iff P]
+  exact ⟨fun ⟨h⟩ ↦ h.imp fun _ ↦ (isHyperbolicWith_iff_withWordMetric P).2,
+    fun h ↦ ⟨h.imp fun _ ↦ (isHyperbolicWith_iff_withWordMetric P).1⟩⟩
 
 end Group.Generators

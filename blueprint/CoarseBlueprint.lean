@@ -363,13 +363,18 @@ attribute [blueprint "SimpleGraph.Realization"
     symmetric, since both sides expand to the least of the four numbers
     $d(p, a) + d_\Gamma(a, b) + d(b, q)$ over the endpoints $a$ of the edge of $p$ and $b$ of
     the edge of $q$. It vanishes only on the diagonal: each of these numbers is positive, and two
-    points of one edge at distance $0$ have the same parameter. For the triangle inequality, each
-    number in the formula is the length of a path made of a piece of an edge, a walk in $\Gamma$
-    and a piece of an edge, and the distance is the least such length. A path from $p$ to $q$
-    followed by a path from $q$ to $r$ is a path from $p$ to $r$; if it meets a vertex, cutting
-    it at its first and last vertex shows that it is at least one of the numbers of the formula
-    for $p$ and $r$, and otherwise the three points lie inside one edge and the inequality is that
-    of $\mathbb{R}$. -/)]
+    points of one edge at distance $0$ have the same parameter. For the triangle inequality
+    $d(p, r) \le d(p, q) + d(q, r)$, first let $r$ be a vertex. If $q$ is a vertex too, this is
+    the triangle inequality of $d_\Gamma$, through the endpoints of the edge of $p$. If $q$ lies
+    at parameter $s$ on the edge from $v$ to $v'$, then $d(p, v) \le d(p, q) + s$ and
+    $d(p, v') \le d(p, q) + 1 - s$, by the formula when $p$ lies off that edge (using
+    $d(p, v) \le d(p, v') + 1$) and by comparing parameters when it lies inside; adding
+    $d_\Gamma(v, r)$ or $d_\Gamma(v', r)$ gives the inequality. Now let $r$ lie at parameter $s$
+    on the edge from $v$ to $v'$. If $q$ lies off that edge, $d(q, r)$ is
+    $\min\{d(q, v) + s,\ d(q, v') + 1 - s\}$, while $d(p, r) \le d(p, v) + s$ and
+    $d(p, r) \le d(p, v') + 1 - s$; apply the case of a vertex to $d(p, v)$ and $d(p, v')$. If $q$
+    lies inside that edge at parameter $s'$, then $d(q, r) = |s - s'|$, and changing the parameter
+    from $s'$ to $s$ changes each term of the formula for $d(p, \cdot)$ by at most $|s - s'|$. -/)]
   SimpleGraph.Realization SimpleGraph.Realization.vertex SimpleGraph.Realization.instMetricSpace
 
 attribute [blueprint "SimpleGraph.Realization.dist_vertex"
@@ -387,15 +392,16 @@ attribute [blueprint "SimpleGraph.Realization.isGeodesicSpace"
   (latexEnv := "lemma")
   (title := /-- The realisation is geodesic, cf.\ Bridson--Haefliger I.1.9 -/)
   (statement := /-- The geometric realisation of a preconnected graph is a geodesic space. -/)
-  (proof := /-- If $p, q$ lie inside one edge, the segment of the edge between them is a
-    geodesic. Otherwise take endpoints $a, b$ attaining the minimum in the formula for $d(p, q)$
-    and a walk $a = w_0, \dots, w_n = b$ with $n = d_\Gamma(a, b)$. Run from $p$ to $a$ along its
-    edge, then along the edges $w_i w_{i+1}$ at unit speed, then from $b$ to $q$. This map
-    $\gamma$ is defined on $[0, d(p, q)]$, $1$-Lipschitz on each piece and hence everywhere, and
-    joins $p$ to $q$. A $1$-Lipschitz map $\gamma \colon [0, \ell] \to X$ with
-    $d(\gamma(0), \gamma(\ell)) = \ell$ is isometric: for $s \le t$,
-    $d(\gamma(s), \gamma(t)) \ge \ell - d(\gamma(0), \gamma(s)) - d(\gamma(t), \gamma(\ell)) \ge
-    \ell - s - (\ell - t) = t - s$. -/)]
+  (proof := /-- A segment of an edge, parametrised by arc length, is a geodesic. Geodesics are
+    concatenated: a geodesic from $x$ to $y$ followed by one from $y$ to $z$ is a geodesic from $x$
+    to $z$ when $d(x, y) + d(y, z) = d(x, z)$, since for parameters on the two sides the distance
+    is at most the length through $y$ and at least what the endpoints leave over. Two vertices are
+    joined by a geodesic by induction along a shortest walk, one edge at a time. A point at
+    parameter $t$ on the edge from $u$ to $u'$ is joined to a vertex $v$ through the endpoint
+    attaining the minimum in $d(p, v)$, reading the edge from that endpoint. If $p$ and $q$ lie
+    inside one edge, the segment between them is a geodesic; otherwise a geodesic from $p$ to the
+    endpoint of the edge of $q$ attaining the minimum in the formula, followed by the segment of
+    that edge, is one. -/)]
   SimpleGraph.Realization.isGeodesicSpace
 
 /-! ## Word metrics and Cayley graphs
@@ -712,8 +718,7 @@ attribute [blueprint "Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange"
     replaced by the images, so each Gromov product, half a sum of three distances, changes by at
     most $3C$. The four-point condition for $w', x', y', z'$ in $X$, transported by the isometry,
     gives $(x \cdot z)_w \ge (fx' \cdot fz')_{fw'} - 3C \ge \min\{(fx' \cdot fy')_{fw'}, (fy' \cdot
-    fz')_{fw'}\} - \delta - 3C \ge \min\{(x \cdot y)_w, (y \cdot z)_w\} - \delta - 6C$. -/)
-  (proofUses := [])]
+    fz')_{fw'}\} - \delta - 3C \ge \min\{(x \cdot y)_w, (y \cdot z)_w\} - \delta - 6C$. -/)]
   Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange
 
 attribute [blueprint "Metric.HasSlimTrianglesWith"
@@ -953,15 +958,7 @@ attribute [blueprint "Group.Generators.isQuasiHyperbolic_iff"
     (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}) and satisfies the
     four-point condition (Lemma~\ref{Metric.HasSlimTrianglesWith.isHyperbolicWith}). It passes to
     the isometric image of $(G, d_P)$ with the same constant (restriction to a subspace,
-    \texttt{Metric.IsHyperbolicWith.of\_isometry}). -/)
-  (proofUses := ["SimpleGraph.Realization", "SimpleGraph.Realization.dist_vertex",
-    "SimpleGraph.Realization.isGeodesicSpace", "Group.Generators.dist_cayleySimpleGraph",
-    "Metric.isQuasiIsometry_iff_quasiDenseRange", "Group.Generators.isCoarselyGeodesicSpaceWith",
-    "Metric.IsGeodesicSpace.isCoarselyGeodesicSpaceWith",
-    "Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange",
-    "Metric.IsHyperbolicWith.hasSlimTrianglesWith", "Metric.HasSlimTrianglesWith.isHyperbolicWith",
-    "Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith",
-    "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic"])]
+    \texttt{Metric.IsHyperbolicWith.of\_isometry}). -/)]
   Group.Generators.isQuasiHyperbolic_iff
 
 attribute [blueprint "Group.Generators.isHyperbolic_iff_isQuasiHyperbolic"
@@ -976,11 +973,7 @@ attribute [blueprint "Group.Generators.isHyperbolic_iff_isQuasiHyperbolic"
     $(G, d_P)$ is quasi-hyperbolic (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
     ``If'': by Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} the word metric of $P$ satisfies
     the four-point condition, so $G$ is hyperbolic
-    (\texttt{Group.Generators.IsHyperbolicWith.isHyperbolic}). -/)
-  (proofUses := ["Group.Generators.isQuasiHyperbolic_iff",
-    "Group.Generators.WithWordMetric.isQuasiIsometry_congr",
-    "Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic",
-    "Group.Generators.isCoarselyGeodesicSpaceWith"])]
+    (\texttt{Group.Generators.IsHyperbolicWith.isHyperbolic}). -/)]
   Group.Generators.isHyperbolic_iff_isQuasiHyperbolic
 
 attribute [blueprint "Group.Generators.isHyperbolic_iff"
@@ -991,9 +984,7 @@ attribute [blueprint "Group.Generators.isHyperbolic_iff"
   (proof := /-- By Theorem~\ref{Group.Generators.isHyperbolic_iff_isQuasiHyperbolic}, $G$ is
     hyperbolic if and only if the word metric of $P$ is quasi-hyperbolic, and by
     Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} this holds if and only if that word metric
-    satisfies the four-point condition with some constant. -/)
-  (proofUses := ["Group.Generators.isHyperbolic_iff_isQuasiHyperbolic",
-    "Group.Generators.isQuasiHyperbolic_iff"])]
+    satisfies the four-point condition with some constant. -/)]
   Group.Generators.isHyperbolic_iff
 
 /-! ## The Gromov boundary

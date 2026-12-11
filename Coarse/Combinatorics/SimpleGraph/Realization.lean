@@ -230,14 +230,160 @@ protected theorem _root_.SimpleGraph.Realization.dist_comm (p q : G.Realization)
 /-- The vertex map of the geometric realisation preserves distances: the distance between two
 vertices is their graph distance. -/
 theorem _root_.SimpleGraph.Realization.dist_vertex (u v : V) :
-    dist (vertex G u) (vertex G v) = G.dist u v := by
-  sorry
+    dist (vertex G u) (vertex G v) = G.dist u v :=
+  rfl
+
+/-! ### The triangle inequality -/
+
+/-- A representative that does not lie inside the edge of the dart `e`. -/
+private def OffEdge (p : Rep G) (e : G.Dart) : Prop :=
+  ∀ d t, p = .inr (d, t) → d ≠ e ∧ d ≠ e.symm
+
+/-- Every point either lies inside the edge of `e`, with a parameter read from `e.fst`, or has a
+representative off that edge. -/
+private theorem exists_rep (x : G.Realization) (e : G.Dart) :
+    (∃ t, x = mk G (.inr (e, t))) ∨ ∃ p, x = mk G p ∧ OffEdge p e := by
+  induction x using SimpleGraph.Realization.ind with
+  | mk p =>
+    rcases p with u | ⟨d, t⟩
+    · exact .inr ⟨_, rfl, fun _ _ h ↦ by cases h⟩
+    by_cases h₁ : d = e
+    · exact .inl ⟨t, by rw [h₁]⟩
+    by_cases h₂ : d = e.symm
+    · refine .inl ⟨flipParam t, ?_⟩
+      rw [h₂, ← mk_flip e (flipParam t)]
+      congr
+      exact Subtype.ext (by simp)
+    exact .inr ⟨_, rfl, fun d' t' h ↦ by cases h; exact ⟨h₁, h₂⟩⟩
+
+private theorem dist_vertex_le [hG : Fact G.Preconnected] (x : G.Realization) (v w : V) :
+    dist x (vertex G v) ≤ dist x (vertex G w) + G.dist w v := by
+  have h (a : V) : (G.dist a v : ℝ) ≤ G.dist a w + G.dist w v := by
+    exact_mod_cast (hG.out a w).dist_triangle_left v
+  induction x using SimpleGraph.Realization.ind with
+  | mk p =>
+    rw [vertex, vertex, dist_mk, dist_mk]
+    rcases p with u | ⟨d, t⟩
+    · exact h u
+    · simp only [repDist, distVertex]
+      rw [← min_add_add_right]
+      exact min_le_min (by linarith [h d.fst]) (by linarith [h d.snd])
+
+private theorem dist_of_offEdge {p : Rep G} {e : G.Dart} (hp : OffEdge p e)
+    (s : Set.Ioo (0 : ℝ) 1) :
+    dist (mk G p) (mk G (.inr (e, s))) =
+      min (dist (mk G p) (vertex G e.fst) + s) (dist (mk G p) (vertex G e.snd) + (1 - s)) := by
+  rw [vertex, vertex, dist_mk, dist_mk, dist_mk]
+  rcases p with u | ⟨d, t⟩
+  · rfl
+  · obtain ⟨h₁, h₂⟩ := hp d t rfl
+    have h₃ : e ≠ d.symm := fun h ↦ h₂ (by rw [h, SimpleGraph.Dart.symm_symm])
+    simp only [repDist, Ne.symm h₁, h₃, ↓reduceIte]
+
+private theorem dist_inr_inr (e : G.Dart) (t s : Set.Ioo (0 : ℝ) 1) :
+    dist (mk G (.inr (e, t))) (mk G (.inr (e, s))) = |(t : ℝ) - s| := by
+  rw [dist_mk]
+  simp [repDist]
+
+private theorem dist_inr_vertex (e : G.Dart) (t : Set.Ioo (0 : ℝ) 1) :
+    dist (mk G (.inr (e, t))) (vertex G e.fst) = t ∧
+      dist (mk G (.inr (e, t))) (vertex G e.snd) = 1 - t := by
+  have h₁ : G.dist e.fst e.snd = 1 := SimpleGraph.dist_eq_one_iff_adj.2 e.adj
+  have h₂ : G.dist e.snd e.fst = 1 := SimpleGraph.dist_eq_one_iff_adj.2 e.adj.symm
+  have := t.property.1
+  have := t.property.2
+  rw [vertex, vertex, dist_mk, dist_mk]
+  simp only [repDist, distVertex, SimpleGraph.dist_self, h₁, h₂, Nat.cast_zero, Nat.cast_one,
+    add_zero]
+  exact ⟨min_eq_left (by linarith), min_eq_right (by linarith)⟩
+
+/-- A path to a point of the edge of `e` through an endpoint is at least as long as the
+distance. -/
+private theorem dist_inr_le [Fact G.Preconnected] (x : G.Realization) (e : G.Dart)
+    (s : Set.Ioo (0 : ℝ) 1) :
+    dist x (mk G (.inr (e, s))) ≤ dist x (vertex G e.fst) + s ∧
+      dist x (mk G (.inr (e, s))) ≤ dist x (vertex G e.snd) + (1 - s) := by
+  have := s.property.1
+  have := s.property.2
+  rcases exists_rep x e with ⟨t, rfl⟩ | ⟨p, rfl, hp⟩
+  · obtain ⟨h₁, h₂⟩ := dist_inr_vertex e t
+    have := t.property.1
+    have := t.property.2
+    rw [dist_inr_inr, h₁, h₂]
+    constructor <;> rw [abs_le] <;> constructor <;> linarith
+  · rw [dist_of_offEdge hp]
+    exact ⟨min_le_left _ _, min_le_right _ _⟩
+
+/-- The distance to an endpoint of an edge is at most the distance to a point of the edge plus
+the distance from that point to the endpoint. -/
+private theorem dist_vertex_le_inr [Fact G.Preconnected] (x : G.Realization) (e : G.Dart)
+    (s : Set.Ioo (0 : ℝ) 1) :
+    dist x (vertex G e.fst) ≤ dist x (mk G (.inr (e, s))) + s ∧
+      dist x (vertex G e.snd) ≤ dist x (mk G (.inr (e, s))) + (1 - s) := by
+  have := s.property.1
+  have := s.property.2
+  rcases exists_rep x e with ⟨t, rfl⟩ | ⟨p, rfl, hp⟩
+  · obtain ⟨h₁, h₂⟩ := dist_inr_vertex e t
+    rw [dist_inr_inr, h₁, h₂]
+    constructor <;> linarith [le_abs_self ((t : ℝ) - s), neg_abs_le ((t : ℝ) - s)]
+  · have h₁ : G.dist e.fst e.snd = 1 := SimpleGraph.dist_eq_one_iff_adj.2 e.adj
+    have h₂ : G.dist e.snd e.fst = 1 := SimpleGraph.dist_eq_one_iff_adj.2 e.adj.symm
+    have ha := dist_vertex_le (mk G p) e.fst e.snd
+    have hb := dist_vertex_le (mk G p) e.snd e.fst
+    rw [h₂, Nat.cast_one] at ha
+    rw [h₁, Nat.cast_one] at hb
+    rw [dist_of_offEdge hp]
+    constructor
+    · have := le_min (show dist (mk G p) (vertex G e.fst) - s ≤
+          dist (mk G p) (vertex G e.fst) + s by linarith)
+        (show dist (mk G p) (vertex G e.fst) - s ≤
+          dist (mk G p) (vertex G e.snd) + (1 - s) by linarith)
+      linarith
+    · have := le_min (show dist (mk G p) (vertex G e.snd) - (1 - s) ≤
+          dist (mk G p) (vertex G e.fst) + s by linarith)
+        (show dist (mk G p) (vertex G e.snd) - (1 - s) ≤
+          dist (mk G p) (vertex G e.snd) + (1 - s) by linarith)
+      linarith
+
+/-- The triangle inequality when the third point is a vertex. -/
+private theorem dist_vertex_le_add [Fact G.Preconnected] (x y : G.Realization) (v : V) :
+    dist x (vertex G v) ≤ dist x y + dist y (vertex G v) := by
+  induction y using SimpleGraph.Realization.ind with
+  | mk q =>
+    rcases q with w | ⟨e, s⟩
+    · rw [show mk G (.inl w) = vertex G w from rfl, SimpleGraph.Realization.dist_vertex]
+      exact dist_vertex_le x v w
+    · have h₁ := dist_vertex_le x v e.fst
+      have h₂ := dist_vertex_le x v e.snd
+      obtain ⟨h₃, h₄⟩ := dist_vertex_le_inr x e s
+      have h₅ : dist (mk G (.inr (e, s))) (vertex G v) =
+          min ((s : ℝ) + G.dist e.fst v) (1 - s + G.dist e.snd v) := rfl
+      rw [h₅, ← min_add_add_left]
+      exact le_min (by linarith) (by linarith)
 
 /-- The triangle inequality for the distance of the geometric realisation of a preconnected
 graph. -/
 protected theorem _root_.SimpleGraph.Realization.dist_triangle [Fact G.Preconnected]
     (p q r : G.Realization) : dist p r ≤ dist p q + dist q r := by
-  sorry
+  induction r using SimpleGraph.Realization.ind with
+  | mk r =>
+    rcases r with v | ⟨e, s⟩
+    · exact dist_vertex_le_add p q v
+    rcases exists_rep q e with ⟨t', rfl⟩ | ⟨q, rfl, hq⟩
+    · -- `q` lies inside the edge of `r`.
+      rw [dist_inr_inr]
+      rcases exists_rep p e with ⟨t, rfl⟩ | ⟨p, rfl, hp⟩
+      · rw [dist_inr_inr, dist_inr_inr]
+        exact abs_sub_le _ _ _
+      · rw [dist_of_offEdge hp, dist_of_offEdge hp, ← min_add_add_right]
+        exact min_le_min (by linarith [neg_abs_le ((t' : ℝ) - s)])
+          (by linarith [le_abs_self ((t' : ℝ) - s)])
+    · -- A shortest path from `q` to `r` leaves through an endpoint of the edge of `r`.
+      obtain ⟨h₁, h₂⟩ := dist_inr_le p e s
+      have h₃ := dist_vertex_le_add p (mk G q) e.fst
+      have h₄ := dist_vertex_le_add p (mk G q) e.snd
+      rw [dist_of_offEdge hq, ← min_add_add_left]
+      exact le_min (by linarith) (by linarith)
 
 protected theorem _root_.SimpleGraph.Realization.eq_of_dist_eq_zero [hG : Fact G.Preconnected]
     {p q : G.Realization} (h : dist p q = 0) : p = q := by
@@ -277,12 +423,178 @@ variable [Fact G.Preconnected]
 /-- Every point of the geometric realisation is within `1 / 2` of a vertex, so the vertex map has
 quasi-dense range. -/
 theorem _root_.SimpleGraph.Realization.quasiDenseRange_vertex : QuasiDenseRange (vertex G) := by
-  sorry
+  refine ⟨1 / 2, fun p ↦ ?_⟩
+  induction p using SimpleGraph.Realization.ind with
+  | mk p =>
+    rcases p with v | ⟨d, t⟩
+    · exact ⟨v, by rw [show mk G (.inl v) = vertex G v from rfl, dist_self]; positivity⟩
+    -- A point of an edge is within `1 / 2` of the nearer endpoint.
+    rcases le_total (t : ℝ) (1 / 2) with ht | ht
+    · refine ⟨d.fst, ?_⟩
+      rw [vertex, dist_mk]
+      simp only [repDist, SimpleGraph.dist_self, Nat.cast_zero, zero_add, NNReal.coe_div,
+        NNReal.coe_one, NNReal.coe_ofNat]
+      exact (min_le_left _ _).trans ht
+    · refine ⟨d.snd, ?_⟩
+      rw [vertex, dist_mk]
+      simp only [repDist, SimpleGraph.dist_self, Nat.cast_zero, zero_add, NNReal.coe_div,
+        NNReal.coe_one, NNReal.coe_ofNat]
+      exact (min_le_right _ _).trans (by linarith)
+
+/-! ### Geodesics -/
+
+/-- The point of the edge of `e` at parameter `τ`, read from `e.fst`; outside `(0, 1)`, an
+endpoint. -/
+private noncomputable def edgePoint (e : G.Dart) (τ : ℝ) : G.Realization :=
+  if h : 0 < τ ∧ τ < 1 then mk G (.inr (e, ⟨τ, h.1, h.2⟩))
+  else if τ ≤ 0 then vertex G e.fst else vertex G e.snd
+
+omit [Fact G.Preconnected] in
+private theorem edgePoint_zero (e : G.Dart) : edgePoint e 0 = vertex G e.fst := by
+  simp [edgePoint]
+
+omit [Fact G.Preconnected] in
+private theorem edgePoint_one (e : G.Dart) : edgePoint e 1 = vertex G e.snd := by
+  simp [edgePoint]
+
+omit [Fact G.Preconnected] in
+private theorem edgePoint_coe (e : G.Dart) (s : Set.Ioo (0 : ℝ) 1) :
+    edgePoint e s = mk G (.inr (e, s)) := by
+  simp [edgePoint, s.property.1, s.property.2]
+
+private theorem dist_edgePoint_vertex (e : G.Dart) {σ : ℝ} (hσ : σ ∈ Set.Icc (0 : ℝ) 1) :
+    dist (edgePoint e σ) (vertex G e.fst) = σ ∧ dist (edgePoint e σ) (vertex G e.snd) = 1 - σ := by
+  have h₁ : G.dist e.fst e.snd = 1 := SimpleGraph.dist_eq_one_iff_adj.2 e.adj
+  have h₂ : G.dist e.snd e.fst = 1 := SimpleGraph.dist_eq_one_iff_adj.2 e.adj.symm
+  rcases hσ.1.eq_or_lt with rfl | h0
+  · simp [edgePoint_zero, SimpleGraph.Realization.dist_vertex, h₁]
+  rcases hσ.2.lt_or_eq with h1 | rfl
+  · exact edgePoint_coe e ⟨σ, h0, h1⟩ ▸ dist_inr_vertex e ⟨σ, h0, h1⟩
+  · simp [edgePoint_one, SimpleGraph.Realization.dist_vertex, h₂]
+
+private theorem dist_edgePoint (e : G.Dart) {τ τ' : ℝ} (hτ : τ ∈ Set.Icc (0 : ℝ) 1)
+    (hτ' : τ' ∈ Set.Icc (0 : ℝ) 1) : dist (edgePoint e τ) (edgePoint e τ') = |τ - τ'| := by
+  obtain ⟨hτ₁, hτ₂⟩ := dist_edgePoint_vertex e hτ
+  rcases hτ'.1.eq_or_lt with rfl | h0'
+  · rw [edgePoint_zero, hτ₁, sub_zero, abs_of_nonneg hτ.1]
+  rcases hτ'.2.lt_or_eq with h1' | rfl
+  swap
+  · rw [edgePoint_one, hτ₂, abs_sub_comm, abs_of_nonneg (by linarith [hτ.2])]
+  obtain ⟨hτ'₁, hτ'₂⟩ := dist_edgePoint_vertex e hτ'
+  rcases hτ.1.eq_or_lt with rfl | h0
+  · rw [edgePoint_zero, dist_comm, hτ'₁, zero_sub, abs_neg, abs_of_nonneg hτ'.1]
+  rcases hτ.2.lt_or_eq with h1 | rfl
+  · rw [edgePoint_coe e ⟨τ, h0, h1⟩, edgePoint_coe e ⟨τ', h0', h1'⟩, dist_inr_inr]
+  · rw [edgePoint_one, dist_comm, hτ'₂, abs_of_nonneg (by linarith)]
+
+/-- A segment of an edge is a geodesic. -/
+private theorem isGeodesic_edgePoint (e : G.Dart) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hb : b ≤ 1) : IsGeodesic (edgePoint e) a b (edgePoint e a) (edgePoint e b) where
+  le := hab
+  apply_left := rfl
+  apply_right := rfl
+  dist_eq _ hs _ hs' :=
+    dist_edgePoint e ⟨ha.trans hs.1, hs.2.trans hb⟩ ⟨ha.trans hs'.1, hs'.2.trans hb⟩
+
+/-- Two vertices are joined by a geodesic along a shortest walk. -/
+private theorem exists_isGeodesic_vertex (u v : V) :
+    ∃ γ : ℝ → G.Realization, IsGeodesic γ 0 (G.dist u v) (vertex G u) (vertex G v) := by
+  obtain ⟨p, hp⟩ := ((Fact.out : G.Preconnected) u v).exists_walk_length_eq_dist
+  induction p with
+  | @nil u =>
+    refine ⟨fun _ ↦ vertex G u, ?_⟩
+    rw [SimpleGraph.dist_self, Nat.cast_zero]
+    exact ⟨le_rfl, rfl, rfl, fun s hs s' hs' ↦ by
+      rw [dist_self, le_antisymm hs.2 hs.1, le_antisymm hs'.2 hs'.1, sub_self, abs_zero]⟩
+  | @cons u w v h q ih =>
+    -- The first edge, then a geodesic along the rest of the walk.
+    have hq : q.length = G.dist w v := by
+      have h₁ := SimpleGraph.dist_le q
+      have h₂ := (SimpleGraph.Adj.reachable h).dist_triangle_left v
+      rw [SimpleGraph.dist_eq_one_iff_adj.2 h, ← hp, SimpleGraph.Walk.length_cons] at h₂
+      omega
+    obtain ⟨γ, hγ⟩ := ih hq
+    have hseg := isGeodesic_edgePoint ⟨(u, w), h⟩ le_rfl zero_le_one le_rfl
+    rw [edgePoint_zero, edgePoint_one] at hseg
+    have hγ' := hγ.comp_sub 1
+    rw [zero_add] at hγ'
+    have hsum : dist (vertex G u) (vertex G w) + dist (vertex G w) (vertex G v) =
+        dist (vertex G u) (vertex G v) := by
+      simp only [SimpleGraph.Realization.dist_vertex, SimpleGraph.dist_eq_one_iff_adj.2 h, ← hp,
+        SimpleGraph.Walk.length_cons, hq, Nat.cast_add, Nat.cast_one]
+      ring
+    have hlen : (G.dist u v : ℝ) = G.dist w v + 1 := by
+      rw [← hp, SimpleGraph.Walk.length_cons, hq, Nat.cast_add, Nat.cast_one]
+    exact ⟨_, hlen ▸ hseg.piecewise hγ' hsum⟩
+
+/-- A point of an edge is joined to a vertex by a geodesic, if a shortest path leaves the edge
+through `d.fst`. -/
+private theorem exists_isGeodesic_inr_vertex (d : G.Dart)
+    (t : Set.Ioo (0 : ℝ) 1) (v : V)
+    (h : dist (mk G (.inr (d, t))) (vertex G v) = t + G.dist d.fst v) :
+    ∃ (γ : ℝ → G.Realization) (a b : ℝ), IsGeodesic γ a b (mk G (.inr (d, t))) (vertex G v) := by
+  have hseg := (isGeodesic_edgePoint d le_rfl t.property.1.le t.property.2.le).symm
+  rw [edgePoint_zero, edgePoint_coe] at hseg
+  obtain ⟨γ, hγ⟩ := exists_isGeodesic_vertex (G := G) d.fst v
+  have hγ' := hγ.comp_sub t
+  rw [zero_add] at hγ'
+  refine ⟨_, _, _, hseg.piecewise hγ' ?_⟩
+  rw [(dist_inr_vertex d t).1, SimpleGraph.Realization.dist_vertex, h]
+
+/-- Every point is joined to a vertex by a geodesic. -/
+private theorem exists_isGeodesic_to_vertex (x : G.Realization) (v : V) :
+    ∃ (γ : ℝ → G.Realization) (a b : ℝ), IsGeodesic γ a b x (vertex G v) := by
+  induction x using SimpleGraph.Realization.ind with
+  | mk p =>
+    rcases p with u | ⟨d, t⟩
+    · obtain ⟨γ, hγ⟩ := exists_isGeodesic_vertex (G := G) u v
+      exact ⟨γ, _, _, hγ⟩
+    have hdist : dist (mk G (.inr (d, t))) (vertex G v) =
+        min ((t : ℝ) + G.dist d.fst v) (1 - t + G.dist d.snd v) := rfl
+    rcases min_choice ((t : ℝ) + G.dist d.fst v) (1 - t + G.dist d.snd v) with h | h
+    · exact exists_isGeodesic_inr_vertex d t v (hdist.trans h)
+    · -- Read the point from the other endpoint of its edge.
+      rw [← mk_flip] at hdist ⊢
+      refine exists_isGeodesic_inr_vertex d.symm (flipParam t) v (hdist.trans ?_)
+      rw [h, coe_flipParam, SimpleGraph.Dart.fst_symm]
+
+/-- A point is joined to a point of the edge of `e` by a geodesic, if a shortest path enters the
+edge through `e.fst`. -/
+private theorem exists_isGeodesic_of_dist_eq (x : G.Realization)
+    (e : G.Dart) (s : Set.Ioo (0 : ℝ) 1)
+    (h : dist x (mk G (.inr (e, s))) = dist x (vertex G e.fst) + s) :
+    ∃ (γ : ℝ → G.Realization) (a b : ℝ), IsGeodesic γ a b x (mk G (.inr (e, s))) := by
+  obtain ⟨γ, a, b, hγ⟩ := exists_isGeodesic_to_vertex x e.fst
+  have hseg := (isGeodesic_edgePoint e le_rfl s.property.1.le s.property.2.le).comp_sub b
+  rw [edgePoint_zero, edgePoint_coe, zero_add] at hseg
+  refine ⟨_, _, _, hγ.piecewise hseg ?_⟩
+  rw [dist_comm (vertex G e.fst), (dist_inr_vertex e s).1, h]
 
 /-- The geometric realisation of a preconnected graph is a geodesic space.
 
 [M. Bridson, A. Haefliger, *Metric Spaces of Non-Positive Curvature*][bridson1999], I.1.9. -/
 instance _root_.SimpleGraph.Realization.isGeodesicSpace : IsGeodesicSpace G.Realization := by
-  sorry
+  refine ⟨fun x y ↦ ?_⟩
+  induction y using SimpleGraph.Realization.ind with
+  | mk q =>
+    rcases q with v | ⟨e, s⟩
+    · exact exists_isGeodesic_to_vertex x v
+    rcases exists_rep x e with ⟨t, rfl⟩ | ⟨p, rfl, hp⟩
+    · -- Both points lie inside one edge.
+      rcases le_total (t : ℝ) s with hts | hts
+      · have hseg := isGeodesic_edgePoint e t.property.1.le hts s.property.2.le
+        rw [edgePoint_coe, edgePoint_coe] at hseg
+        exact ⟨_, _, _, hseg⟩
+      · have hseg := (isGeodesic_edgePoint e s.property.1.le hts t.property.2.le).symm
+        rw [edgePoint_coe, edgePoint_coe] at hseg
+        exact ⟨_, _, _, hseg⟩
+    have hdist := dist_of_offEdge hp s
+    rcases min_choice (dist (mk G p) (vertex G e.fst) + s)
+        (dist (mk G p) (vertex G e.snd) + (1 - s)) with h | h
+    · exact exists_isGeodesic_of_dist_eq _ e s (hdist.trans h)
+    · -- A shortest path enters the edge through `e.snd`: read the edge from there.
+      rw [← mk_flip] at hdist ⊢
+      refine exists_isGeodesic_of_dist_eq _ e.symm (flipParam s) (hdist.trans ?_)
+      rw [h, coe_flipParam, SimpleGraph.Dart.fst_symm]
 
 end Metric

@@ -25,6 +25,8 @@ by a geodesic. A *geodesic segment* from `x` to `x'` is the image of a geodesic 
 
 ## Main statements
 
+* `Metric.IsGeodesic.piecewise`: a geodesic from `x` to `y` followed by a geodesic from `y` to `z`
+  is a geodesic from `x` to `z` if `y` lies between `x` and `z`.
 * `Metric.IsGeodesicSegment.dist_add_dist`: a point of a geodesic segment from `x` to `x'` lies
   between `x` and `x'`.
 * `Metric.IsGeodesicSegment.exists_dist_eq`: a geodesic segment from `x` to `x'` has a point at
@@ -110,6 +112,58 @@ theorem symm (hγ : IsGeodesic γ t t' x x') :
   dist_eq s hs s' hs' := by
     rw [hγ.dist_eq _ ⟨by linarith [hs.2], by linarith [hs.1]⟩ _
       ⟨by linarith [hs'.2], by linarith [hs'.1]⟩, sub_sub_sub_cancel_left, abs_sub_comm]
+
+/-- A geodesic on `[t, t']`, with its parameter shifted by `c`, is a geodesic on
+`[t + c, t' + c]`. -/
+theorem comp_sub (hγ : IsGeodesic γ t t' x x') (c : ℝ) :
+    IsGeodesic (fun s ↦ γ (s - c)) (t + c) (t' + c) x x' where
+  le := by linarith [hγ.le]
+  apply_left := by simpa using hγ.apply_left
+  apply_right := by simpa using hγ.apply_right
+  dist_eq s hs s' hs' := by
+    rw [hγ.dist_eq _ ⟨by linarith [hs.1], by linarith [hs.2]⟩ _
+      ⟨by linarith [hs'.1], by linarith [hs'.2]⟩, sub_sub_sub_cancel_right]
+
+/-- A geodesic from `x` to `y` on `[t, t']` followed by a geodesic from `y` to `z` on `[t', t'']`
+is a geodesic from `x` to `z` on `[t, t'']` if `y` lies between `x` and `z`. -/
+theorem piecewise {γ' : ℝ → X} {t'' : ℝ} {z : X} (hγ : IsGeodesic γ t t' x x')
+    (hγ' : IsGeodesic γ' t' t'' x' z) (h : dist x x' + dist x' z = dist x z) :
+    IsGeodesic (fun s ↦ if s ≤ t' then γ s else γ' s) t t'' x z := by
+  have hl := hγ.sub_eq_dist
+  have hl' := hγ'.sub_eq_dist
+  -- Two parameters `s ≤ s'` on different sides of `t'`: the distance is at most the length of the
+  -- path through `x'`, and at least what the endpoints leave over.
+  have hmix {s s' : ℝ} (hs : s ∈ Set.Icc t t') (hs' : s' ∈ Set.Icc t' t'') :
+      dist (γ s) (γ' s') = s' - s := by
+    have h₁ := hγ.dist_eq t (Set.left_mem_Icc.2 hγ.le) s hs
+    have h₂ := hγ.dist_eq s hs t' (Set.right_mem_Icc.2 hγ.le)
+    have h₃ := hγ'.dist_eq t' (Set.left_mem_Icc.2 hγ'.le) s' hs'
+    have h₄ := hγ'.dist_eq s' hs' t'' (Set.right_mem_Icc.2 hγ'.le)
+    rw [hγ.apply_left, abs_sub_comm, abs_of_nonneg (by linarith [hs.1])] at h₁
+    rw [hγ.apply_right, abs_of_nonpos (by linarith [hs.2])] at h₂
+    rw [hγ'.apply_left, abs_sub_comm, abs_of_nonneg (by linarith [hs'.1])] at h₃
+    rw [hγ'.apply_right, abs_of_nonpos (by linarith [hs'.2])] at h₄
+    refine le_antisymm ?_ ?_
+    · linarith [dist_triangle (γ s) x' (γ' s')]
+    · linarith [dist_triangle4 x (γ s) (γ' s') z]
+  have hle {s s' : ℝ} (hs : s ∈ Set.Icc t t'') (hs' : s' ∈ Set.Icc t t'') (hss' : s ≤ s') :
+      dist (if s ≤ t' then γ s else γ' s) (if s' ≤ t' then γ s' else γ' s') = s' - s := by
+    split_ifs with h₁ h₂ h₂
+    · rw [hγ.dist_eq s ⟨hs.1, h₁⟩ s' ⟨hs'.1, h₂⟩, abs_of_nonpos (by linarith)]
+      ring
+    · exact hmix ⟨hs.1, h₁⟩ ⟨by linarith, hs'.2⟩
+    · linarith
+    · rw [hγ'.dist_eq s ⟨by linarith, hs.2⟩ s' ⟨by linarith, hs'.2⟩, abs_of_nonpos (by linarith)]
+      ring
+  refine ⟨hγ.le.trans hγ'.le, by simp [hγ.le, hγ.apply_left], ?_, fun s hs s' hs' ↦ ?_⟩
+  · split_ifs with h'
+    · have ht : t'' = t' := le_antisymm h' hγ'.le
+      rw [← hγ'.apply_right, ht, hγ.apply_right, hγ'.apply_left]
+    · exact hγ'.apply_right
+  · rcases le_total s s' with hss' | hss'
+    · rw [hle hs hs' hss', abs_of_nonpos (by linarith)]
+      ring
+    · rw [dist_comm, hle hs' hs hss', abs_of_nonneg (by linarith)]
 
 end IsGeodesic
 
