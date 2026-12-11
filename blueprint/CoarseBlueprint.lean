@@ -10,6 +10,7 @@ import Coarse.Combinatorics.Quiver.ConjDiagram
 import Coarse.Combinatorics.Quiver.SchreierGraph.Character
 import Coarse.Combinatorics.Quiver.SchreierGraph.Ends
 import Coarse.Combinatorics.SimpleGraph.Ends.AlmostConst
+import Coarse.Combinatorics.SimpleGraph.Realization
 import Coarse.Geometry.Group.CayleyGraphMetric
 import Coarse.Geometry.Group.CayleySimpleGraph
 import Coarse.Geometry.Group.Hyperbolic
@@ -321,8 +322,7 @@ attribute [blueprint "Metric.isCoarselyGeodesicSpace_iff_isQuasiGeodesicSpace"
 /-! ## Graphs as metric spaces
 
 Blueprint nodes of the chapter `graph_metrics.tex`, for
-`Coarse/Combinatorics/SimpleGraph/WithDist.lean`. The geometric realisation is not
-formalized yet.
+`Coarse/Combinatorics/SimpleGraph/{WithDist, Realization}.lean`.
 -/
 
 attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
@@ -341,6 +341,68 @@ attribute [blueprint "SimpleGraph.WithDist" (title := /-- The graph metric -/)
   SimpleGraph.WithDist SimpleGraph.WithDist.instMetricSpace
   SimpleGraph.WithDist.isCoarselyGeodesicSpaceWith SimpleGraph.Iso.isometry_withDist
   SimpleGraph.Preconnected.finite_setOf_dist_le
+
+attribute [blueprint "SimpleGraph.Realization"
+  (title := /-- Geometric realisation, cf.\ Bridson--Haefliger Def.~I.1.9 -/)
+  (statement := /-- Let $\Gamma$ be a simple graph with vertex set $V$ and graph distance
+    $d_\Gamma$. Its \emph{geometric realisation} $|\Gamma|$ is obtained from a copy of $[0, 1]$
+    for each edge by gluing the endpoints of the copy for the edge $\{u, u'\}$ to the vertices $u$
+    and $u'$. A point of $|\Gamma|$ is a vertex, or the point at parameter $s \in (0, 1)$ on the
+    edge from $u$ to $u'$, which is the point at parameter $1 - s$ on the edge from $u'$ to $u$.
+    Each vertex $v$ is a point of $|\Gamma|$, which defines the \emph{vertex map}
+    $V \to |\Gamma|$. The distance from a point $p$ to a vertex $v$ is $d_\Gamma(u, v)$ if $p$ is
+    the vertex $u$, and
+    \[ d(p, v) = \min\{s + d_\Gamma(u, v),\ 1 - s + d_\Gamma(u', v)\} \]
+    if $p$ is at parameter $s$ on the edge from $u$ to $u'$. The distance from $p$ to the point
+    $q$ at parameter $t$ on the edge from $v$ to $v'$ is the difference of the parameters of $p$
+    and $q$, read from the same endpoint, if $p$ lies inside the same edge, and
+    $\min\{d(p, v) + t,\ d(p, v') + 1 - t\}$ otherwise. If $\Gamma$ is preconnected, this
+    distance is a metric. -/)
+  (proof := /-- The formula does not depend on the endpoint from which a parameter is read:
+    exchanging the endpoints of an edge exchanges the two terms of each minimum. It is
+    symmetric, since both sides expand to the least of the four numbers
+    $d(p, a) + d_\Gamma(a, b) + d(b, q)$ over the endpoints $a$ of the edge of $p$ and $b$ of
+    the edge of $q$. It vanishes only on the diagonal: each of these numbers is positive, and two
+    points of one edge at distance $0$ have the same parameter. For the triangle inequality
+    $d(p, r) \le d(p, q) + d(q, r)$, first let $r$ be a vertex. If $q$ is a vertex too, this is
+    the triangle inequality of $d_\Gamma$, through the endpoints of the edge of $p$. If $q$ lies
+    at parameter $s$ on the edge from $v$ to $v'$, then $d(p, v) \le d(p, q) + s$ and
+    $d(p, v') \le d(p, q) + 1 - s$, by the formula when $p$ lies off that edge (using
+    $d(p, v) \le d(p, v') + 1$) and by comparing parameters when it lies inside; adding
+    $d_\Gamma(v, r)$ or $d_\Gamma(v', r)$ gives the inequality. Now let $r$ lie at parameter $s$
+    on the edge from $v$ to $v'$. If $q$ lies off that edge, $d(q, r)$ is
+    $\min\{d(q, v) + s,\ d(q, v') + 1 - s\}$, while $d(p, r) \le d(p, v) + s$ and
+    $d(p, r) \le d(p, v') + 1 - s$; apply the case of a vertex to $d(p, v)$ and $d(p, v')$. If $q$
+    lies inside that edge at parameter $s'$, then $d(q, r) = |s - s'|$, and changing the parameter
+    from $s'$ to $s$ changes each term of the formula for $d(p, \cdot)$ by at most $|s - s'|$. -/)]
+  SimpleGraph.Realization SimpleGraph.Realization.vertex SimpleGraph.Realization.instMetricSpace
+
+attribute [blueprint "SimpleGraph.Realization.dist_vertex"
+  (latexEnv := "lemma")
+  (title := /-- Vertices of the realisation -/)
+  (statement := /-- The vertex map of a graph $\Gamma$ preserves distances: the distance in
+    $|\Gamma|$ between two vertices is their graph distance. If $\Gamma$ is preconnected, every
+    point of $|\Gamma|$ is within $\frac12$ of a vertex; in particular the vertex map has
+    quasi-dense range. -/)
+  (proof := /-- The first statement holds by definition. A point at parameter $s$ on the edge
+    from $u$ to $u'$ is at distance $\min\{s, 1 - s\} \le \frac12$ from $u$ or $u'$. -/)]
+  SimpleGraph.Realization.dist_vertex SimpleGraph.Realization.quasiDenseRange_vertex
+
+attribute [blueprint "SimpleGraph.Realization.isGeodesicSpace"
+  (latexEnv := "lemma")
+  (title := /-- The realisation is geodesic, cf.\ Bridson--Haefliger I.1.9 -/)
+  (statement := /-- The geometric realisation of a preconnected graph is a geodesic space. -/)
+  (proof := /-- A segment of an edge, parametrised by arc length, is a geodesic. Geodesics are
+    concatenated: a geodesic from $x$ to $y$ followed by one from $y$ to $z$ is a geodesic from $x$
+    to $z$ when $d(x, y) + d(y, z) = d(x, z)$, since for parameters on the two sides the distance
+    is at most the length through $y$ and at least what the endpoints leave over. Two vertices are
+    joined by a geodesic by induction along a shortest walk, one edge at a time. A point at
+    parameter $t$ on the edge from $u$ to $u'$ is joined to a vertex $v$ through the endpoint
+    attaining the minimum in $d(p, v)$, reading the edge from that endpoint. If $p$ and $q$ lie
+    inside one edge, the segment between them is a geodesic; otherwise a geodesic from $p$ to the
+    endpoint of the edge of $q$ attaining the minimum in the formula, followed by the segment of
+    that edge, is one. -/)]
+  SimpleGraph.Realization.isGeodesicSpace
 
 /-! ## Word metrics and Cayley graphs
 
@@ -645,6 +707,20 @@ attribute [blueprint "Metric.IsHyperbolicWith"
     Bridson--Haefliger, Definition III.H.1.20. -/)]
   Metric.IsHyperbolicWith Metric.IsHyperbolic
 
+attribute [blueprint "Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange"
+  (latexEnv := "lemma")
+  (title := /-- Four-point condition from a quasi-dense subspace -/)
+  (statement := /-- Let $f \colon X \to Y$ be an isometric map of pseudometric spaces such that
+    every point of $Y$ is within $C$ of a point of $f(X)$. If $X$ satisfies the four-point condition
+    with constant $\delta$, then $Y$ satisfies it with constant $\delta + 6C$. -/)
+  (proof := /-- Given $w, x, y, z \in Y$, choose $w', x', y', z' \in X$ whose images are within $C$
+    of them. Each distance between two of the four points changes by at most $2C$ when they are
+    replaced by the images, so each Gromov product, half a sum of three distances, changes by at
+    most $3C$. The four-point condition for $w', x', y', z'$ in $X$, transported by the isometry,
+    gives $(x \cdot z)_w \ge (fx' \cdot fz')_{fw'} - 3C \ge \min\{(fx' \cdot fy')_{fw'}, (fy' \cdot
+    fz')_{fw'}\} - \delta - 3C \ge \min\{(x \cdot y)_w, (y \cdot z)_w\} - \delta - 6C$. -/)]
+  Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange
+
 attribute [blueprint "Metric.HasSlimTrianglesWith"
   (title := /-- Slim triangles, L\"oh Def.~7.2.1, Bridson--Haefliger Def.~III.H.1.1 -/)
   (statement := /-- A \emph{geodesic triangle} with vertices $x, y, z$ in a pseudometric space $X$
@@ -856,6 +932,50 @@ attribute [blueprint "Group.Generators.IsHyperbolicWith"
     finite generating family. -/)]
   Group.Generators.IsHyperbolicWith Group.IsHyperbolic
 
+attribute [blueprint "Group.Generators.isQuasiHyperbolic_iff"
+  (title := /-- Four-point condition and quasi-hyperbolicity for word metrics -/)
+  (statement := /-- Let $P$ be a finite generating family of a group $G$. The word metric of $P$ is
+    quasi-hyperbolic if and only if it satisfies the four-point condition with some constant
+    $\delta$. -/)
+  (proof := /-- The Cayley graph of $P$ is connected, as $P$ generates $G$; write $|P|$ for its
+    geometric realisation (Definition~\ref{SimpleGraph.Realization}) and $\iota \colon (G, d_P) \to
+    |P|$ for the vertex map. By Lemma~\ref{SimpleGraph.Realization.dist_vertex} and
+    Theorem~\ref{Group.Generators.dist_cayleySimpleGraph}, $\iota$ is isometric and every point of
+    $|P|$ is within $\frac12$ of its image, so it is a quasi-isometry
+    (Theorem~\ref{Metric.isQuasiIsometry_iff_quasiDenseRange}); $|P|$ is geodesic
+    (Lemma~\ref{SimpleGraph.Realization.isGeodesicSpace}) and $(G, d_P)$ is coarsely geodesic
+    (Lemma~\ref{Group.Generators.isCoarselyGeodesicSpaceWith}).
+
+    ``If'': by Lemma~\ref{Metric.IsHyperbolicWith.of_isometry_of_quasiDenseRange}, $|P|$ satisfies
+    the four-point condition with constant $\delta + 3$, so it has slim triangles
+    (Lemma~\ref{Metric.IsHyperbolicWith.hasSlimTrianglesWith}) and is quasi-hyperbolic
+    (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}); then so is $(G, d_P)$,
+    through $\iota$ (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
+
+    ``Only if'': a quasi-inverse of $\iota$ is a quasi-isometric embedding $|P| \to (G, d_P)$, and
+    $|P|$ is coarsely geodesic, so $|P|$ is quasi-hyperbolic
+    (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}), has slim triangles
+    (Theorem~\ref{Metric.isQuasiHyperbolic_iff_exists_hasSlimTrianglesWith}) and satisfies the
+    four-point condition (Lemma~\ref{Metric.HasSlimTrianglesWith.isHyperbolicWith}). It passes to
+    the isometric image of $(G, d_P)$ with the same constant (restriction to a subspace,
+    \texttt{Metric.IsHyperbolicWith.of\_isometry}). -/)]
+  Group.Generators.isQuasiHyperbolic_iff
+
+attribute [blueprint "Group.Generators.isHyperbolic_iff_isQuasiHyperbolic"
+  (title := /-- Hyperbolic groups, cf.\ L\"oh Def.~7.3.1 -/)
+  (statement := /-- Let $P$ be a finite generating family of a group $G$. Then $G$ is hyperbolic if
+    and only if the word metric of $P$ is quasi-hyperbolic. -/)
+  (proof := /-- ``Only if'': some finite generating family $Q$ has a word metric satisfying the
+    four-point condition, which is then quasi-hyperbolic
+    (Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff}). The identity $(G, d_P) \to (G, d_Q)$ is
+    a quasi-isometry (Corollary~\ref{Group.Generators.WithWordMetric.isQuasiIsometry_congr}) and
+    $(G, d_P)$ is coarsely geodesic (Lemma~\ref{Group.Generators.isCoarselyGeodesicSpaceWith}), so
+    $(G, d_P)$ is quasi-hyperbolic (Lemma~\ref{Metric.IsQuasiIsometricEmbedding.isQuasiHyperbolic}).
+    ``If'': by Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} the word metric of $P$ satisfies
+    the four-point condition, so $G$ is hyperbolic
+    (\texttt{Group.Generators.IsHyperbolicWith.isHyperbolic}). -/)]
+  Group.Generators.isHyperbolic_iff_isQuasiHyperbolic
+
 attribute [blueprint "Group.Generators.isHyperbolic_iff"
   (title := /-- Independence of the generating family -/)
   (statement := /-- For a finite generating family $P$ of $G$, $G$ is hyperbolic if and only if it
@@ -864,9 +984,7 @@ attribute [blueprint "Group.Generators.isHyperbolic_iff"
   (proof := /-- By Theorem~\ref{Group.Generators.isHyperbolic_iff_isQuasiHyperbolic}, $G$ is
     hyperbolic if and only if the word metric of $P$ is quasi-hyperbolic, and by
     Theorem~\ref{Group.Generators.isQuasiHyperbolic_iff} this holds if and only if that word metric
-    satisfies the four-point condition with some constant. -/)
-  (proofUses := ["Group.Generators.isHyperbolic_iff_isQuasiHyperbolic",
-    "Group.Generators.isQuasiHyperbolic_iff"])]
+    satisfies the four-point condition with some constant. -/)]
   Group.Generators.isHyperbolic_iff
 
 /-! ## The Gromov boundary
